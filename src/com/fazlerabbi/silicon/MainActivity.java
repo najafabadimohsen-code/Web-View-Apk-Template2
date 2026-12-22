@@ -29,6 +29,7 @@ import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.print.PrintManager;
 import android.provider.MediaStore;
+import android.provider.Settings;
 import android.util.DisplayMetrics;
 import android.view.KeyEvent;
 import android.view.View;
@@ -101,6 +102,7 @@ public class MainActivity extends Activity {
 
         webView.setBackgroundColor(0xFF0B1020);
         webView.addJavascriptInterface(new Bridge(), "Native");
+        webView.addJavascriptInterface(new KavoshDevice(), "KavoshBridge");
         webView.setWebChromeClient(new ChromeClient());
         webView.setWebViewClient(new WebViewClient() {
             @Override
@@ -190,7 +192,6 @@ public class MainActivity extends Activity {
         runOnUiThread(() -> webView.evaluateJavascript(js, null));
     }
 
-    // ==================== بهبود یافته: File Chooser ====================
     private class ChromeClient extends WebChromeClient {
 
         @Override
@@ -201,7 +202,6 @@ public class MainActivity extends Activity {
             }
             fileCallback = callback;
 
-            // درخواست مجوز خواندن فایل اگر لازم باشد
             if (Build.VERSION.SDK_INT <= 28 && !has(Manifest.permission.READ_EXTERNAL_STORAGE)) {
                 requestPermissions(new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, REQ_READ_STORAGE);
                 return true;
@@ -212,7 +212,6 @@ public class MainActivity extends Activity {
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
                 intent.setType("*/*");
 
-                // پشتیبانی از چندین نوع فایل (CSV, DXF, TIFF)
                 String[] mimeTypes = {"text/csv", "application/dxf", "image/tiff", "*/*"};
                 intent.putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes);
                 intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
@@ -220,13 +219,13 @@ public class MainActivity extends Activity {
                 startActivityForResult(Intent.createChooser(intent, "انتخاب فایل (CSV, DXF, TIFF)"), REQ_FILE);
                 return true;
             } catch (Exception e) {
+                if (fileCallback != null) fileCallback.onReceiveValue(null);
                 fileCallback = null;
                 toast("خطا در باز کردن انتخابگر فایل");
                 return false;
             }
         }
 
-        // بقیه متدهای WebChromeClient (Geolocation, Permission, JsAlert و ...) همانند قبل باقی می‌مانند
         @Override
         public void onPermissionRequest(final PermissionRequest request) {
             runOnUiThread(() -> {
@@ -282,7 +281,6 @@ public class MainActivity extends Activity {
         }
     }
 
-    // ==================== onActivityResult ====================
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         if (requestCode == REQ_FILE) {
@@ -306,13 +304,19 @@ public class MainActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
     }
 
-    // ==================== onRequestPermissionsResult ====================
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         if (requestCode == REQ_READ_STORAGE) {
             if (fileCallback != null) {
-                // بعد از گرفتن مجوز دوباره فایل‌چوزر را باز می‌کنیم
+                boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+                if (!granted) {
+                    fileCallback.onReceiveValue(null);
+                    fileCallback = null;
+                    toast("مجوز خواندن فایل رد شد");
+                    return;
+                }
                 Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
                 intent.setType("*/*");
                 intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"text/csv", "application/dxf", "image/tiff", "*/*"});
                 startActivityForResult(Intent.createChooser(intent, "انتخاب فایل"), REQ_FILE);
@@ -320,7 +324,6 @@ public class MainActivity extends Activity {
             return;
         }
 
-        // بقیه موارد مجوزها (MEDIA, LOCATION, DOWNLOAD و ...) همانند قبل
         if (requestCode == REQ_MEDIA) {
             if (pendingMediaRequest != null) {
                 boolean allGranted = grantResults.length > 0;
@@ -355,14 +358,19 @@ public class MainActivity extends Activity {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
     }
 
-    // ==================== Bridge (بدون تغییر عمده) ====================
-    private class Bridge {
-        // تمام متدهای Bridge قبلی را دقیقاً کپی کنید (deviceInfo, toastMsg, vibrate, copyText و ...)
-        // برای صرفه‌جویی در فضا، فقط بخش‌های مهم را اینجا نگه داشتم.
-        // شما می‌توانید تمام متدهای Bridge را از فایل قبلی خود کپی کنید.
+    /** شناسهٔ ثابت گوشی برای لایسنس. با پاک‌کردن برنامه عوض نمی‌شود. */
+    private class KavoshDevice {
+        @JavascriptInterface
+        public String deviceId() {
+            String id = Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID);
+            return id == null ? "" : id;
+        }
     }
 
-    // ==================== Lifecycle ====================
+    private class Bridge {
+        // تمام متدهای Bridge قبلی را دقیقاً کپی کنید (deviceInfo, toastMsg, vibrate, copyText و ...)
+    }
+
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
         if (keyCode == KeyEvent.KEYCODE_BACK && webView.canGoBack()) {
