@@ -96,12 +96,25 @@ jobs:
           sed -i 's/android:targetSdkVersion="27"/android:targetSdkVersion="34"/' AndroidManifest.xml
           cat AndroidManifest.xml
 
-      - run: gradle :app:assembleDebug
+      - run: gradle :app:assembleRelease
 
-      - name: Rename APK
-        run: mv app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/KavoshNegar.apk
+      - name: Sign APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" sign \
+            --ks "$RUNNER_TEMP/release.jks" \
+            --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass "pass:$STORE_PASSWORD" \
+            --key-pass "pass:$KEY_PASSWORD" \
+            --out KavoshNegar.apk \
+            app/build/outputs/apk/release/app-release-unsigned.apk
 
       - uses: actions/upload-artifact@v4
         with:
           name: KavoshNegar
-          path: app/build/outputs/apk/debug/KavoshNegar.apk
+          path: KavoshNegar.apk
