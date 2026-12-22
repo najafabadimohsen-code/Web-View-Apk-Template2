@@ -59,11 +59,11 @@ jobs:
           }
 
           android {
-              namespace = "com.fazlerabbi.silicon"
+              namespace = "ir.najafabadi.kavoshnegar"
               compileSdk = 34
 
               defaultConfig {
-                  applicationId = "com.fazlerabbi.silicon"
+                  applicationId = "ir.najafabadi.kavoshnegar"
                   minSdk = 23
                   targetSdk = 34
                   versionCode = 1
