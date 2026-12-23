@@ -400,7 +400,7 @@ body.map-full .container{padding:0!important;max-width:none}
           <div style="position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;border:2px solid #facc15;box-shadow:0 1px 3px rgba(0,0,0,.35)"><div style="position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#facc15"></div></div>
           <div id="cad-wp-readout" style="position:absolute;left:50%;top:50%;transform:translate(-50%,calc(-21px - 100% - 8px));direction:ltr;color:#fff;background:rgba(0,0,0,.78);border:1px solid rgba(250,204,21,.85);border-radius:999px;padding:4px 10px;font:700 11px ui-monospace,monospace;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.35)"></div>
         </div>
-        <div id="cad-survey-panel" style="display:none;position:absolute;top:56px;right:8px;bottom:10px;width:min(340px,calc(100% - 130px));z-index:12;background:rgba(255,255,255,.96);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.28);overflow:auto;direction:rtl;padding:10px 12px;color:#0f172a"></div>
+        <div id="cad-survey-panel" style="display:none;position:absolute;inset:10px;z-index:20;background:#1c1c1e;border-radius:28px;box-shadow:0 16px 40px rgba(0,0,0,.45);overflow:auto;direction:rtl;padding:14px 16px 22px;color:#f5f5f7"></div>
         <input id="cad-kml-file" type="file" accept=".kml,.xml,text/xml,application/vnd.google-earth.kml+xml" style="display:none">
 
         <div id="cad-info" style="position:absolute;bottom:10px;left:10px;background:rgba(0,0,0,.72);color:#fff;padding:6px 10px;border-radius:8px;font-size:.72rem;display:none;font-family:monospace;direction:ltr">
@@ -2254,37 +2254,47 @@ function surveyPaintList(){
   const delIco='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2"><path d="M4 7h16M9 7V5h6v2M8 7l1 13h6l1-13"/></svg>';
   const head=(sec,title,n)=>{
     const open=surveyOpenSec===sec;
-    return '<button type="button" data-sv="sec" data-id="'+sec+'" style="width:100%;display:flex;align-items:center;gap:8px;border:none;background:'+(open?'#e0f2fe':'#f1f5f9')+';border-radius:10px;padding:8px 10px;margin-top:8px;cursor:pointer;font-weight:800;font-size:13px;text-align:right"><span style="flex:1">'+title+' ('+n+')</span><span>'+(open?'▾':'◂')+'</span></button>';
+    return '<button type="button" data-sv="sec" data-id="'+sec+'" style="width:100%;display:flex;align-items:center;gap:8px;border:none;background:transparent;color:#f5f5f7;padding:14px 14px;cursor:pointer;font-weight:600;font-size:17px;text-align:right"><span style="flex:1">'+title+' ('+n+')</span><span style="color:#8e8e93;font-size:18px">'+(open?'⌄':'›')+'</span></button>';
   };
-  let html='<div style="display:flex;justify-content:space-between;align-items:center"><b>نقاط و مسیرها</b><button type="button" data-sv="close" style="border:none;background:#e2e8f0;border-radius:8px;padding:4px 10px;cursor:pointer">بستن</button></div>';
+  const ico=(d)=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
+  let html='<div style="display:flex;justify-content:flex-start"><button type="button" data-sv="close" style="border:none;background:#3a3a3c;color:#fff;border-radius:20px;padding:8px 16px;cursor:pointer;font-weight:600;font-size:15px">بستن</button></div>';
+  html+='<div style="font-size:32px;font-weight:800;letter-spacing:-.03em;margin:8px 2px 16px">نقاط و مسیرها</div>';
+  html+='<div style="background:#2c2c2e;border-radius:14px;overflow:hidden">';
   html+=head('wp','نقاط',survey.waypoints.length);
   if(surveyOpenSec==='wp'){
-    if(!survey.waypoints.length) html+='<div style="font-size:12px;color:#64748b;padding:6px 4px">نقطه‌ای ثبت نشده است.</div>';
+    if(!survey.waypoints.length) html+='<div style="font-size:13px;color:#8e8e93;padding:4px 14px 10px">نقطه‌ای ثبت نشده است.</div>';
     survey.waypoints.forEach(wp=>{
       const vis=wp.isVisible!==false, open=surveyOpenRow===wp.id;
-      html+='<div style="border-bottom:1px solid #e2e8f0;padding:4px 0;font-size:12px"><div style="display:flex;align-items:center;gap:4px"><button type="button" data-sv="row" data-id="'+esc(wp.id)+'" style="flex:1;min-width:0;border:none;background:none;text-align:right;font-weight:700;cursor:pointer;padding:4px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(wp.name)+'</button>';
+      html+='<div style="border-top:1px solid rgba(255,255,255,.08);padding:4px 8px;font-size:14px;color:#f5f5f7"><div style="display:flex;align-items:center;gap:4px"><button type="button" data-sv="row" data-id="'+esc(wp.id)+'" style="flex:1;min-width:0;border:none;background:none;color:#f5f5f7;text-align:right;font-weight:700;cursor:pointer;padding:4px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(wp.name)+'</button>';
       html+='<button type="button" data-sv="eye" data-id="'+esc(wp.id)+'" title="'+(vis?'مخفی کردن':'نمایش')+'" style="'+ib+';background:'+(vis?'#dcfce7':'#e2e8f0')+'">'+(vis?eyeOn:eyeOff)+'</button><button type="button" data-sv="edit" data-id="'+esc(wp.id)+'" title="ویرایش" style="'+ib+';background:#dbeafe">'+editIco+'</button><button type="button" data-sv="go" data-id="'+esc(wp.id)+'" title="روی نقشه" style="'+ib+';background:#dbeafe">'+goIco+'</button><button type="button" data-sv="del" data-id="'+esc(wp.id)+'" title="حذف" style="'+ib+';background:#fee2e2">'+delIco+'</button></div>';
-      if(open) html+='<div style="direction:ltr;text-align:left;color:#334155;padding:2px 2px 4px">E '+Number(wp.easting).toFixed(1)+' &nbsp; N '+Number(wp.northing).toFixed(1)+' &nbsp; '+esc(wp.zone)+esc(wp.hemisphere)+'</div>';
+      if(open) html+='<div style="direction:ltr;text-align:left;color:#a1a1aa;padding:2px 8px 6px">E '+Number(wp.easting).toFixed(1)+' &nbsp; N '+Number(wp.northing).toFixed(1)+' &nbsp; '+esc(wp.zone)+esc(wp.hemisphere)+'</div>';
       html+='</div>';
     });
   }
+  html+='<div style="height:1px;background:rgba(255,255,255,.1);margin:0 14px"></div>';
   html+=head('tr','مسیرها',survey.tracks.length);
   if(surveyOpenSec==='tr'){
-    if(!survey.tracks.length) html+='<div style="font-size:12px;color:#64748b;padding:6px 4px">مسیری ثبت نشده است.</div>';
+    if(!survey.tracks.length) html+='<div style="font-size:13px;color:#8e8e93;padding:4px 14px 10px">مسیری ثبت نشده است.</div>';
     survey.tracks.forEach(tr=>{
       const vis=tr.isVisible!==false, open=surveyOpenRow===tr.id;
-      html+='<div style="border-bottom:1px solid #e2e8f0;padding:4px 0;font-size:12px"><div style="display:flex;align-items:center;gap:4px"><button type="button" data-sv="tdetail" data-id="'+esc(tr.id)+'" style="flex:1;min-width:0;border:none;background:none;text-align:right;font-weight:700;cursor:pointer;padding:4px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(tr.name)+(tr.isRecording?' · ضبط':'')+'</button>';
+      html+='<div style="border-top:1px solid rgba(255,255,255,.08);padding:4px 8px;font-size:14px;color:#f5f5f7"><div style="display:flex;align-items:center;gap:4px"><button type="button" data-sv="tdetail" data-id="'+esc(tr.id)+'" style="flex:1;min-width:0;border:none;background:none;color:#f5f5f7;text-align:right;font-weight:700;cursor:pointer;padding:4px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(tr.name)+(tr.isRecording?' · ضبط':'')+'</button>';
       html+='<button type="button" data-sv="teye" data-id="'+esc(tr.id)+'" title="'+(vis?'مخفی کردن':'نمایش')+'" style="'+ib+';background:'+(vis?'#dcfce7':'#e2e8f0')+'">'+(vis?eyeOn:eyeOff)+'</button><button type="button" data-sv="tgo" data-id="'+esc(tr.id)+'" title="روی نقشه" style="'+ib+';background:#ffedd5">'+goIco+'</button><button type="button" data-sv="tdel" data-id="'+esc(tr.id)+'" title="حذف" style="'+ib+';background:#fee2e2">'+delIco+'</button></div>';
       html+='</div>';
     });
   }
-  const io='width:100%;border:none;border-radius:8px;padding:8px;cursor:pointer;font-weight:700;margin-top:6px;text-align:right';
-  html+='<div style="font-size:13px;font-weight:700;margin:12px 0 6px">ورودی و خروجی</div>';
-  html+='<button type="button" data-sv="kml-in" style="'+io+';background:#e0f2fe;color:#0369a1">ورود اطلاعات KML</button>';
-  html+='<button type="button" data-sv="kml-out" style="'+io+';background:#dcfce7;color:#166534">خروجی KML</button>';
-  html+='<button type="button" data-sv="csv-out" style="'+io+';background:#f1f5f9;color:#0f172a">خروجی CSV</button>';
-  html+='<button type="button" data-sv="dxf-out" style="'+io+';background:#ffedd5;color:#9a3412">خروجی DXF</button>';
-  html+='<div id="kml-msg" style="font-size:12px;color:#dc2626;margin-top:6px"></div>';
+  html+='</div>';
+  const io='width:100%;border:none;background:transparent;color:#3b82f6;padding:13px 14px;cursor:pointer;font-weight:600;font-size:17px;text-align:right;display:flex;align-items:center;gap:12px';
+  html+='<div style="font-size:15px;font-weight:600;color:#8e8e93;margin:18px 6px 8px">ورودی و خروجی</div>';
+  html+='<div style="background:#2c2c2e;border-radius:14px;overflow:hidden">';
+  html+='<button type="button" data-sv="kml-in" style="'+io+'">'+ico('<path d="M12 3v12"/><path d="M8 11l4 4 4-4"/><path d="M5 21h14"/>')+'ورود اطلاعات KML</button>';
+  html+='<div style="height:1px;background:rgba(255,255,255,.1);margin:0 14px"></div>';
+  html+='<button type="button" data-sv="kml-out" style="'+io+'">'+ico('<path d="M9 4h6l2 3h3v13H4V7h3l2-3z"/><circle cx="12" cy="13" r="3"/>')+'خروجی KML</button>';
+  html+='<div style="height:1px;background:rgba(255,255,255,.1);margin:0 14px"></div>';
+  html+='<button type="button" data-sv="csv-out" style="'+io+'">'+ico('<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16M4 14h16M9 4v16M15 4v16"/>')+'خروجی CSV</button>';
+  html+='<div style="height:1px;background:rgba(255,255,255,.1);margin:0 14px"></div>';
+  html+='<button type="button" data-sv="dxf-out" style="'+io+'">'+ico('<path d="M12 19V5"/><path d="M8 9l4-4 4 4"/><path d="M5 21h14"/>')+'خروجی DXF</button>';
+  html+='</div>';
+  html+='<div id="kml-msg" style="font-size:13px;color:#f87171;margin-top:8px"></div>';
   p.innerHTML=html;
 }
 function surveyTrackFacts(tr){
