@@ -31,6 +31,29 @@ header{background:#1e293b;color:#fff;padding:16px;text-align:center;font-size:1.
 .tab-icon{font-size:1.35rem;margin-bottom:2px}
 .tab-content{display:none}
 .tab-content.active{display:block}
+#tab-projects.tab-content.active{display:flex;flex-direction:column;min-height:100%;padding:6px 4px 24px}
+#tab-projects .proj-tools{display:flex;justify-content:space-between;align-items:flex-start;padding:4px 0 8px}
+#tab-projects .proj-tool{background:none;border:none;color:#f2f2f7;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;font-weight:600;flex:1;cursor:pointer;padding:4px 0}
+#tab-projects .proj-tool:disabled{opacity:.32;cursor:default}
+#tab-projects .proj-box{border:1px solid rgba(174,174,178,.4);border-radius:16px;padding:14px;margin-top:12px;text-align:right;background:transparent}
+#proj-current .proj-name{font-size:22px;font-weight:650;color:#f2f2f7}
+#proj-current .proj-date{font-size:12px;color:#aeaeb2;margin-top:4px}
+#proj-note{flex:1;min-height:180px;color:#aeaeb2;font-size:15px;white-space:pre-wrap;align-content:start}
+#proj-counts{color:#f2f2f7;font-size:13px;font-weight:600}
+#proj-status{font-size:12px;color:#aeaeb2;text-align:right;min-height:18px;margin-top:8px}
+#proj-sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:400;display:none;align-items:flex-end;justify-content:center}
+#proj-sheet.open{display:flex}
+#proj-sheet .sheet{background:#2c2c2e;color:#f2f2f7;width:min(520px,100%);border-radius:16px 16px 0 0;padding:14px 16px 22px;max-height:70vh;overflow:auto;direction:rtl}
+#proj-sheet h3{font-size:17px;margin-bottom:12px}
+#proj-sheet label{display:block;font-size:12px;color:#aeaeb2;margin:8px 0 4px}
+#proj-sheet input,#proj-sheet textarea{width:100%;background:#1c1c1e;color:#f2f2f7;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:10px;font-size:16px;direction:rtl;text-align:right}
+#proj-sheet textarea{min-height:88px;resize:vertical}
+#proj-sheet .sheet-row{display:flex;gap:8px;margin-top:14px}
+#proj-sheet .sheet-row button{flex:1;border:none;border-radius:10px;padding:12px;font-weight:700;cursor:pointer}
+#proj-sheet .ok{background:#2563eb;color:#fff}
+#proj-sheet .cancel{background:#3a3a3c;color:#f2f2f7}
+#proj-sheet .rowpick{width:100%;text-align:right;background:transparent;color:#f2f2f7;border:none;border-bottom:1px solid rgba(255,255,255,.08);padding:12px 4px;font-size:16px;cursor:pointer}
+#proj-err{color:#f87171;font-size:12px;min-height:16px;margin-top:6px}
 input[type=number],input[type=text],input[type=password],input[type=file]{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:1rem;margin-top:4px;direction:ltr;background:#fff}
 .field{margin-bottom:12px}
 .field label{font-size:.8rem;color:var(--text-sub);display:block}
@@ -282,6 +305,11 @@ body:not(.map-full) .drawer-item.active{background:rgba(37,99,235,.22)}
   </div>
   <div class="drawer-divider"></div>
   <nav class="drawer-nav">
+    <button class="drawer-item" data-tab="projects">
+      <span class="drawer-item-icon">📁</span>
+      <span class="drawer-item-text">پروژه‌ها</span>
+      <span class="drawer-item-dot"></span>
+    </button>
     <button class="drawer-item" data-tab="cad">
       <span class="drawer-item-icon">🗺️</span>
       <span class="drawer-item-text">نقشه</span>
@@ -672,6 +700,31 @@ body:not(.map-full) .drawer-item.active{background:rgba(37,99,235,.22)}
     </div>
   </div>
 
+  <div id="tab-projects" class="tab-content">
+    <div class="proj-tools">
+      <button type="button" class="proj-tool" onclick="openProjSheet('switch')"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="6" width="12" height="12" rx="2"/><rect x="10" y="4" width="12" height="12" rx="2"/></svg>تعویض</button>
+      <button type="button" class="proj-tool" onclick="openProjSheet('new')"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 5v14M5 12h14"/></svg>جدید</button>
+      <button type="button" class="proj-tool" onclick="openProjSheet('edit')"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 20h4l10-10-4-4L4 16v4z"/><path d="M13 7l4 4"/></svg>ویرایش</button>
+      <button type="button" class="proj-tool" id="proj-del" onclick="openProjSheet('delete')"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13"/></svg>حذف</button>
+      <button type="button" class="proj-tool" onclick="exportProjectZip()"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M5 20h14"/></svg>خروجی</button>
+      <button type="button" class="proj-tool" onclick="document.getElementById('proj-zip').click()"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 4v12M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>ورودی</button>
+    </div>
+    <div id="proj-current" class="proj-box"></div>
+    <div id="proj-note" class="proj-box"></div>
+    <div id="proj-status"></div>
+    <div id="proj-counts" class="proj-box"></div>
+    <input type="file" id="proj-zip" accept=".zip,application/zip" style="display:none" onchange="importProjectZip(this)">
+    <a id="proj-dl" style="display:none"></a>
+  </div>
+  <div id="proj-sheet"><div class="sheet">
+    <h3 id="proj-sheet-title"></h3>
+    <div id="proj-sheet-body"></div>
+    <div id="proj-err"></div>
+    <div class="sheet-row">
+      <button type="button" class="cancel" onclick="closeProjSheet()">انصراف</button>
+      <button type="button" class="ok" id="proj-sheet-ok" onclick="commitProjSheet()">تأیید</button>
+    </div>
+  </div></div>
   <!-- تب ۴ -->
   <div id="tab-settings" class="tab-content">
     <div class="card">
@@ -1006,7 +1059,7 @@ function loadParams(){
     if(s) P=Object.assign({},DEFAULTS,s);
   }catch(e){}
 }
-function persist(){ localStorage.setItem("mine_params",JSON.stringify(P)); }
+function persist(){ const j=JSON.stringify(P); localStorage.setItem("mine_params",j); try{ if(typeof projectId==="string") localStorage.setItem("kavosh_settings_v1:"+projectId,j); }catch(e){} }
 function fillSettingsForm(){
   document.getElementById("set-x0").value=P.x0;
   document.getElementById("set-y0").value=P.y0;
@@ -1135,7 +1188,9 @@ function restoreCSV(){
 }
 function persistCSV(fileName,pts){
   try{
-    localStorage.setItem(CSV_STORAGE_KEY,JSON.stringify({fileName:fileName,points:pts,savedAt:new Date().toISOString()}));
+    const payload=JSON.stringify({fileName:fileName,points:pts,savedAt:new Date().toISOString()});
+    localStorage.setItem(CSV_STORAGE_KEY,payload);
+    if(typeof projectId==="string") localStorage.setItem("mine_csv_points_v1:"+projectId,payload);
     return true;
   }catch(err){
     console.warn("ذخیره CSV در حافظه محلی ناموفق بود:",err);
@@ -1180,7 +1235,7 @@ function loadCSV(input){
 }
 function clearCSV(){
   POINTS=[];CENTER=null;CSV_FILE_NAME="";
-  try{localStorage.removeItem(CSV_STORAGE_KEY);}catch(err){console.warn("پاک کردن CSV از حافظه محلی ناموفق بود:",err);}
+  try{ localStorage.removeItem(CSV_STORAGE_KEY); if(typeof projectId==="string") localStorage.removeItem("mine_csv_points_v1:"+projectId); }catch(err){console.warn("پاک کردن CSV از حافظه محلی ناموفق بود:",err);}
   setCSVStatus("هیچ فایلی بارگذاری نشده است");
   const csvInput=document.getElementById('csv-file-2');
   if(csvInput) csvInput.value='';
@@ -2297,35 +2352,311 @@ function writeSurvey(id,s){ try{ localStorage.setItem(surveyBlobKey(id), JSON.st
 })();
 function saveProjects(){ try{ localStorage.setItem(PROJ_KEY, JSON.stringify({current:projectId, projects})); }catch(e){} }
 function projectName(){ const p=projects.find(x=>x.id===projectId); return p?p.name:'پروژه'; }
-function surveySave(){ writeSurvey(projectId, survey); try{ localStorage.setItem(SURVEY_KEY, JSON.stringify(survey)); }catch(e){} saveProjects(); surveyPaintList(); renderCadCanvas(); }
+function surveySave(){ writeSurvey(projectId, survey); try{ localStorage.setItem(SURVEY_KEY, JSON.stringify(survey)); }catch(e){} saveProjects(); if(typeof surveyPaintList==='function') surveyPaintList(); if(typeof renderCadCanvas==='function') renderCadCanvas(); paintProjectList(); }
+function snapshotProject(id){
+  writeSurvey(id, survey);
+  try{ localStorage.setItem('kavosh_settings_v1:'+id, JSON.stringify(P)); }catch(e){}
+  try{
+    if(typeof POINTS!=='undefined' && POINTS && POINTS.length) localStorage.setItem('mine_csv_points_v1:'+id, JSON.stringify({fileName:CSV_FILE_NAME,points:POINTS}));
+    else localStorage.removeItem('mine_csv_points_v1:'+id);
+  }catch(e){}
+}
+function applyProject(id){
+  survey=readSurvey(id);
+  try{
+    const raw=localStorage.getItem('kavosh_settings_v1:'+id)||(id==='p1'?localStorage.getItem('mine_params'):null);
+    P=Object.assign({}, DEFAULTS, raw?JSON.parse(raw):{});
+  }catch(e){ P=Object.assign({}, DEFAULTS); }
+  try{ const j=JSON.stringify(P); localStorage.setItem('mine_params', j); localStorage.setItem('kavosh_settings_v1:'+id, j); }catch(e){}
+  if(typeof fillSettingsForm==='function') fillSettingsForm();
+  POINTS=[]; CENTER=null; CSV_FILE_NAME='';
+  try{
+    const raw=localStorage.getItem('mine_csv_points_v1:'+id)||(id==='p1'?localStorage.getItem(CSV_STORAGE_KEY):null);
+    const saved=raw?JSON.parse(raw):null;
+    const pts=saved&&Array.isArray(saved.points)?saved.points.filter(p=>p&&p.id!=null&&Number.isFinite(p.e)&&Number.isFinite(p.n)&&Number.isFinite(p.z)):[];
+    if(pts.length){ setPoints(pts); CSV_FILE_NAME=String(saved.fileName||''); try{ localStorage.setItem(CSV_STORAGE_KEY, JSON.stringify({fileName:CSV_FILE_NAME,points:pts})); }catch(e){} }
+    else { try{ localStorage.removeItem(CSV_STORAGE_KEY); }catch(e){} }
+  }catch(e){}
+  if(typeof setCSVStatus==='function') setCSVStatus(CSV_FILE_NAME?('فایل فعال: '+CSV_FILE_NAME):'هیچ فایلی بارگذاری نشده است');
+  if(typeof notesTarget!=='undefined') notesTarget=null;
+  window.__mapFocusId=null;
+  saveProjects();
+  try{ if(typeof surveyPaintList==='function') surveyPaintList(); }catch(e){}
+  try{ if(typeof renderCadCanvas==='function') renderCadCanvas(); }catch(e){}
+  if(window.notesPaint) window.notesPaint();
+  paintProjectList();
+}
 function switchProject(id){
   if(!projects.some(p=>p.id===id) || id===projectId) return;
-  writeSurvey(projectId, survey);
+  snapshotProject(projectId);
   projectId=id;
-  survey=readSurvey(id);
-  if(typeof notesTarget!=='undefined') notesTarget=null;
-  surveySave();
+  applyProject(id);
 }
-function newProject(){
-  const name=prompt('نام پروژه جدید','پروژه '+(projects.length+1));
-  if(name==null) return;
-  const title=(name.trim()||('پروژه '+(projects.length+1)));
-  writeSurvey(projectId, survey);
+function projectNameTaken(title, except){
+  const n=String(title||'').trim();
+  return projects.some(p=>p.id!==except && String(p.name||'').trim()===n);
+}
+let projSheetKind='', projPickId=null;
+function openProjSheet(kind){
+  projSheetKind=kind; projPickId=null;
+  const sheet=document.getElementById('proj-sheet');
+  const title=document.getElementById('proj-sheet-title');
+  const body=document.getElementById('proj-sheet-body');
+  const ok=document.getElementById('proj-sheet-ok');
+  const err=document.getElementById('proj-err');
+  if(err) err.textContent='';
+  body.replaceChildren();
+  if(kind==='switch'||kind==='delete'){
+    title.textContent=kind==='switch'?'تعویض پروژه':'انتخاب برای حذف';
+    ok.textContent=kind==='switch'?'تعویض':'حذف';
+    ok.disabled=true;
+    projects.forEach(p=>{
+      const b=document.createElement('button');
+      b.type='button'; b.className='rowpick'; b.dataset.id=p.id;
+      b.textContent=(p.id===projectId&&kind==='switch'?'\u2713 ':'')+p.name;
+      b.onclick=()=>{ projPickId=p.id; body.querySelectorAll('.rowpick').forEach(x=>x.textContent=x.dataset.id===p.id?'\u2713 '+projects.find(q=>q.id===x.dataset.id).name:projects.find(q=>q.id===x.dataset.id).name); ok.disabled=false; };
+      body.appendChild(b);
+    });
+  }else{
+    const cur=projects.find(x=>x.id===projectId)||{};
+    title.textContent=kind==='new'?'پروژه جدید':'ویرایش';
+    ok.textContent=kind==='new'?'ساخت':'ذخیره';
+    ok.disabled=false;
+    const ln=document.createElement('label'); ln.textContent='نام';
+    const name=document.createElement('input'); name.id='proj-f-name'; name.type='text'; name.value=kind==='edit'?(cur.name||''):'';
+    const ld=document.createElement('label'); ld.textContent='شرح';
+    const note=document.createElement('textarea'); note.id='proj-f-note'; note.value=kind==='edit'?(cur.note||''):'';
+    body.append(ln,name,ld,note);
+  }
+  sheet.classList.add('open');
+}
+function closeProjSheet(){ const s=document.getElementById('proj-sheet'); if(s) s.classList.remove('open'); }
+function commitProjSheet(){
+  const err=document.getElementById('proj-err');
+  if(projSheetKind==='switch'){
+    if(!projPickId) return;
+    closeProjSheet(); switchProject(projPickId); return;
+  }
+  if(projSheetKind==='delete'){
+    if(!projPickId) return;
+    closeProjSheet(); deleteProject(projPickId); return;
+  }
+  const title=(document.getElementById('proj-f-name').value||'').trim()||(projSheetKind==='new'?'پروژه':'');
+  const note=document.getElementById('proj-f-note').value||'';
+  if(!title){ if(err) err.textContent='نام خالی است.'; return; }
+  if(projectNameTaken(title, projSheetKind==='edit'?projectId:null)){ if(err) err.textContent='این نام قبلاً استفاده شده.'; return; }
+  closeProjSheet();
+  if(projSheetKind==='new') newProject(title, note);
+  else renameProject(title, note);
+}
+function newProject(name, note){
+  const title=String(name||'').trim()||('پروژه '+(projects.length+1));
+  if(projectNameTaken(title)){ alert('این نام قبلاً استفاده شده.'); return; }
+  snapshotProject(projectId);
   const id='p'+Date.now();
-  projects.push({id, name:title});
+  projects.push({id, name:title, note:String(note||''), created:new Date().toISOString()});
   projectId=id;
   survey={waypoints:[],tracks:[]};
-  if(typeof notesTarget!=='undefined') notesTarget=null;
-  surveySave();
+  writeSurvey(id, survey);
+  try{ localStorage.setItem('kavosh_settings_v1:'+id, JSON.stringify(Object.assign({}, DEFAULTS))); }catch(e){}
+  try{ localStorage.removeItem('mine_csv_points_v1:'+id); }catch(e){}
+  applyProject(id);
 }
-function renameProject(){
-  const name=prompt('نام پروژه', projectName());
-  if(name==null) return;
-  const title=name.trim();
+function renameProject(name, note){
+  const title=String(name||'').trim();
   if(!title) return;
-  const p=projects.find(x=>x.id===projectId); if(p) p.name=title;
-  saveProjects(); surveyPaintList();
+  if(projectNameTaken(title, projectId)){ alert('این نام قبلاً استفاده شده.'); return; }
+  const p=projects.find(x=>x.id===projectId); if(p){ p.name=title; p.note=String(note||''); }
+  saveProjects(); if(typeof surveyPaintList==='function') surveyPaintList(); paintProjectList();
 }
+function deleteProject(gone){
+  if(projects.length<2) return;
+  if(!projects.some(p=>p.id===gone)) return;
+  const next=projects.find(p=>p.id!==gone);
+  projects=projects.filter(p=>p.id!==gone);
+  try{
+    localStorage.removeItem(surveyBlobKey(gone));
+    localStorage.removeItem('kavosh_settings_v1:'+gone);
+    localStorage.removeItem('mine_csv_points_v1:'+gone);
+  }catch(e){}
+  const wipe=window.notesDeleteProject?window.notesDeleteProject(gone):Promise.resolve();
+  Promise.resolve(wipe).catch(()=>{});
+  if(projectId===gone){ projectId=next.id; applyProject(next.id); }
+  else { saveProjects(); paintProjectList(); }
+}
+function paintProjectList(){
+  const cur=document.getElementById('proj-current');
+  const list=document.getElementById('proj-list');
+  const p=projects.find(x=>x.id===projectId);
+  const noteEl=document.getElementById('proj-note');
+  const counts=document.getElementById('proj-counts');
+  if(cur&&p){
+    cur.replaceChildren();
+    const name=document.createElement('div');
+    name.className='proj-name';
+    name.textContent=p.name;
+    const when=document.createElement('div');
+    when.className='proj-date';
+    when.textContent=p.created?new Date(p.created).toLocaleString('fa-IR'):'';
+    const del=document.getElementById('proj-del');
+    if(del) del.disabled=projects.length<2;
+    cur.append(name, when);
+    if(noteEl) noteEl.textContent=(p.note&&String(p.note).trim())?p.note:'بدون شرح';
+    const nWp=(survey.waypoints||[]).length, nTr=(survey.tracks||[]).length;
+    if(counts) counts.textContent='نقطه '+nWp+'    مسیر '+nTr+'    عکس …';
+    if(typeof allPhotos==='function'){
+      allPhotos().then(rows=>{
+        const el=document.getElementById('proj-counts');
+        const n=(rows||[]).filter(ph=>ph.projectId?ph.projectId===projectId:(projectId==='p1')).length;
+        if(el) el.textContent='نقطه '+nWp+'    مسیر '+nTr+'    عکس '+n;
+      }).catch(()=>{ if(counts) counts.textContent='نقطه '+nWp+'    مسیر '+nTr+'    عکس 0'; });
+    }
+  }
+  if(!list) return;
+  list.innerHTML='';
+  projects.forEach(p=>{
+    const b=document.createElement('button');
+    b.type='button'; b.className='btn btn-ghost';
+    b.style.fontWeight=p.id===projectId?'800':'500';
+    b.textContent=(p.id===projectId?'\u2713 ':'')+p.name;
+    b.onclick=()=>switchProject(p.id);
+    list.appendChild(b);
+  });
+}
+function crc32(u8){
+  let c=~0;
+  for(let i=0;i<u8.length;i++){ c^=u8[i]; for(let k=0;k<8;k++) c=(c>>>1)^(0xedb88320&-(c&1)); }
+  return (~c)>>>0;
+}
+function zipStore(files){
+  const enc=new TextEncoder(); const parts=[]; const central=[]; let offset=0;
+  files.forEach(f=>{
+    const name=enc.encode(f.name); const data=f.data; const crc=crc32(data);
+    const local=new Uint8Array(30+name.length); const v=new DataView(local.buffer);
+    v.setUint32(0,0x04034b50,true); v.setUint32(14,crc,true); v.setUint32(18,data.length,true); v.setUint32(22,data.length,true);
+    v.setUint16(26,name.length,true); local.set(name,30);
+    parts.push(local, data);
+    const cen=new Uint8Array(46+name.length); const dv=new DataView(cen.buffer);
+    dv.setUint32(0,0x02014b50,true); dv.setUint32(16,crc,true); dv.setUint32(20,data.length,true); dv.setUint32(24,data.length,true);
+    dv.setUint16(28,name.length,true); dv.setUint32(42,offset,true); cen.set(name,46);
+    central.push(cen); offset+=local.length+data.length;
+  });
+  let cenLen=0; central.forEach(c=>cenLen+=c.length);
+  const end=new Uint8Array(22); const e=new DataView(end.buffer);
+  e.setUint32(0,0x06054b50,true); e.setUint16(8,files.length,true); e.setUint16(10,files.length,true);
+  e.setUint32(12,cenLen,true); e.setUint32(16,offset,true);
+  return new Blob([...parts, ...central, end], {type:'application/zip'});
+}
+function unzipStore(buf){
+  const u8=new Uint8Array(buf); const view=new DataView(u8.buffer); const files={}; let o=0;
+  while(o+30<=u8.length && view.getUint32(o,true)===0x04034b50){
+    const method=view.getUint16(o+8,true); const comp=view.getUint32(o+18,true);
+    const nameLen=view.getUint16(o+26,true); const extra=view.getUint16(o+28,true);
+    const name=new TextDecoder().decode(u8.subarray(o+30, o+30+nameLen));
+    const start=o+30+nameLen+extra;
+    if(method!==0) throw new Error('compressed');
+    files[name]=u8.subarray(start, start+comp);
+    o=start+comp;
+  }
+  return files;
+}
+function u8ToB64(bytes){
+  let s=''; const n=0x8000;
+  for(let i=0;i<bytes.length;i+=n) s+=String.fromCharCode.apply(null, bytes.subarray(i, i+n));
+  return btoa(s);
+}
+function projStatus(text){ const el=document.getElementById('proj-status'); if(el) el.textContent=text||''; }
+async function exportProjectZip(){
+  const name=(projectName()||'project').replace(/[\\/:*?"<>|]/g,'-')+'.zip';
+  projStatus('در حال آماده‌سازی نسخه پشتیبان… لطفاً صبر کنید.');
+  await new Promise(r=>setTimeout(r, 40));
+  try{
+    snapshotProject(projectId);
+    const photos=window.notesDumpPhotos?await window.notesDumpPhotos():[];
+    const mine=(photos||[]).filter(p=>(p.projectId||'p1')===projectId);
+    const payload={v:1,id:projectId,name:projectName(),settings:P,survey:{waypoints:survey.waypoints,tracks:survey.tracks},csv:{fileName:CSV_FILE_NAME,points:POINTS}};
+    const files=[{name:'project.json', data:new TextEncoder().encode(JSON.stringify(payload))}];
+    mine.forEach(p=>{
+      const meta={}; Object.keys(p).forEach(k=>{ if(k!=='jpeg') meta[k]=p[k]; });
+      meta.projectId=projectId;
+      files.push({name:'photos/'+p.id+'.json', data:new TextEncoder().encode(JSON.stringify(meta))});
+      if(p.jpeg){
+        const bin=atob(String(p.jpeg).split(',')[1]||'');
+        const bytes=new Uint8Array(bin.length);
+        for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+        files.push({name:'photos/'+p.id+'.jpg', data:bytes});
+      }
+    });
+    const blob=zipStore(files);
+    if(window.showSaveFilePicker){
+      let handle;
+      try{
+        handle=await showSaveFilePicker({suggestedName:name, types:[{description:'Zip', accept:{'application/zip':['.zip']}}]});
+      }catch(err){
+        if(err&&err.name==='AbortError'){ projStatus('ذخیره لغو شد.'); return; }
+        throw err;
+      }
+      const writable=await handle.createWritable();
+      await writable.write(blob);
+      await writable.close();
+      projStatus('ذخیره شد.');
+      return;
+    }
+    const link=document.getElementById('proj-dl');
+    if(link._url) URL.revokeObjectURL(link._url);
+    link._url=URL.createObjectURL(blob);
+    link.href=link._url;
+    link.download=name;
+    link.textContent='انتخاب مسیر و ذخیره: '+name;
+    link.style.display='block';
+    projStatus('فایل آماده است. روی پیوند بزنید و مسیر ذخیره را انتخاب کنید.');
+  }catch(err){
+    projStatus('ذخیره انجام نشد.');
+  }
+}
+function importProjectZip(input){
+  const file=input.files&&input.files[0]; input.value='';
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=async()=>{
+    try{
+      const files=unzipStore(reader.result);
+      const raw=files['project.json']; if(!raw) throw new Error('no project');
+      const box=JSON.parse(new TextDecoder().decode(raw));
+      snapshotProject(projectId);
+      const id='p'+Date.now();
+      var restored=(box.name||'پروژه')+' (بازیابی)', rn=2;
+      while(projectNameTaken(restored)){ restored=(box.name||'پروژه')+' (بازیابی '+rn+')'; rn++; }
+      projects.push({id, name:restored});
+      const sv=box.survey||{};
+      localStorage.setItem(surveyBlobKey(id), JSON.stringify({waypoints:sv.waypoints||[], tracks:sv.tracks||[]}));
+      localStorage.setItem('kavosh_settings_v1:'+id, JSON.stringify(Object.assign({}, DEFAULTS, box.settings||{})));
+      const csv=box.csv||{};
+      if(csv.points&&csv.points.length) localStorage.setItem('mine_csv_points_v1:'+id, JSON.stringify({fileName:csv.fileName||'', points:csv.points}));
+      const list=[];
+      Object.keys(files).forEach(name=>{
+        if(!/\.json$/.test(name) || name==='project.json') return;
+        const meta=JSON.parse(new TextDecoder().decode(files[name]));
+        const jpg=files['photos/'+meta.id+'.jpg'];
+        if(!jpg) return;
+        meta.jpeg='data:image/jpeg;base64,'+u8ToB64(jpg);
+        meta.projectId=id;
+        list.push(meta);
+      });
+      if(list.length && window.notesRestorePhotos) await window.notesRestorePhotos(list, false);
+      projectId=id;
+      applyProject(id);
+      switchTab('projects');
+      alert('پروژه بازیابی شد.');
+    }catch(err){ alert('فایل زیپ خوانده نشد.'); }
+  };
+  reader.readAsArrayBuffer(file);
+}
+try{
+  if(!localStorage.getItem('kavosh_settings_v1:p1') && localStorage.getItem('mine_params')) localStorage.setItem('kavosh_settings_v1:p1', localStorage.getItem('mine_params'));
+  if(!localStorage.getItem('mine_csv_points_v1:p1') && localStorage.getItem(CSV_STORAGE_KEY)) localStorage.setItem('mine_csv_points_v1:p1', localStorage.getItem(CSV_STORAGE_KEY));
+}catch(e){}
+applyProject(projectId);
 function surveyRecording(){ return survey.tracks.some(t=>t.isRecording); }
 function surveyUniqueName(raw, taken){
   const base=String(raw==null?'':raw).trim()||'Point';
@@ -2613,14 +2944,7 @@ function surveyPaintList(){
     p.innerHTML=html;
     return;
   }
-  html+='<div style="font-size:32px;font-weight:800;letter-spacing:-.03em;margin:8px 2px 12px">نقاط و مسیرها</div>';
-  html+='<div style="background:#2c2c2e;border-radius:14px;padding:10px;margin:0 0 14px;display:flex;gap:8px;align-items:center">';
-  html+='<select id="proj-pick" style="flex:1;min-width:0;background:#1c1c1e;color:#f5f5f7;border:none;border-radius:10px;padding:10px;font-weight:700;font-size:15px">';
-  projects.forEach(pr=>{ html+='<option value="'+esc(pr.id)+'"'+(pr.id===projectId?' selected':'')+'>'+esc(pr.name)+'</option>'; });
-  html+='</select>';
-  html+='<button type="button" data-sv="proj-ren" title="تغییر نام" style="border:none;background:#3a3a3c;color:#fff;border-radius:10px;padding:10px 12px;cursor:pointer;font-weight:700">نام</button>';
-  html+='<button type="button" data-sv="proj-new" title="پروژه جدید" style="border:none;background:#2563eb;color:#fff;border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:800;font-size:18px">+</button>';
-  html+='</div>';
+  html+='<div style="font-size:32px;font-weight:800;letter-spacing:-.03em;margin:8px 2px 16px">نقاط و مسیرها</div>';
   html+='<div style="background:#2c2c2e;border-radius:14px;overflow:hidden">';
   html+=head('wp','نقاط',survey.waypoints.length);
   if(surveyOpenSec==='wp'){
@@ -2667,8 +2991,6 @@ function surveyPaintList(){
   html+='</div>';
   html+='<div id="kml-msg" style="font-size:13px;color:#f87171;margin-top:8px"></div>';
   p.innerHTML=html;
-  const sel=document.getElementById('proj-pick');
-  if(sel) sel.addEventListener('change', ()=>switchProject(sel.value));
 }
 function surveyTrackFacts(tr){
   const pts=tr.points||[];
@@ -3100,8 +3422,6 @@ document.addEventListener('click',ev=>{
   if(act==='dxf-out'){ surveyExportDxf(); return; }
   if(act==='bak-out'){ surveyExportBackup(); return; }
   if(act==='bak-in'){ const f=document.getElementById('cad-kml-file'); if(f){ surveyImportKind='bak'; f.accept='.json,application/json'; f.value=''; f.click(); } return; }
-  if(act==='proj-new'){ newProject(); return; }
-  if(act==='proj-ren'){ renameProject(); return; }
   if(act==='kml-override'){ surveyApplyKml(pendingKmlFeatures,true); return; }
   if(act==='kml-append'){ surveyApplyKml(pendingKmlFeatures,false); return; }
   if(act==='edit'){ const wp=survey.waypoints.find(w=>w.id===id); if(wp) surveyEditForm(wp); return; }
@@ -3766,9 +4086,10 @@ function initCadCanvas(){
   function allPhotos(){ return tx('readonly', s=>{ return s.getAll(); }); }
   window.allPhotos=allPhotos;
   const pinSvg='<svg width="16" height="20" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 26s8-8.2 8-14a8 8 0 1 0-16 0c0 5.8 8 14 8 14z"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/></svg>';
+  function photoOwned(p){ return (p.projectId||'p1')===(typeof projectId==='string'?projectId:'p1'); }
   function photoCounts(rows){
     const n={};
-    (rows||[]).forEach(p=>{ const id=p.waypointID||p.waypointId; if(id) n[id]=(n[id]||0)+1; });
+    (rows||[]).filter(photoOwned).forEach(p=>{ const id=p.waypointID||p.waypointId; if(id) n[id]=(n[id]||0)+1; });
     window.__wpPhotoN=n;
     return n;
   }
@@ -3811,7 +4132,10 @@ function initCadCanvas(){
     }));
   };
   window.notesDeleteFor=function(id){
-    allPhotos().then(rows=>Promise.all((rows||[]).filter(p=>p.waypointID===id).map(p=>tx('readwrite', s=>s.delete(p.id))))).catch(()=>{});
+    allPhotos().then(rows=>Promise.all((rows||[]).filter(photoOwned).filter(p=>(p.waypointID||p.waypointId)===id).map(p=>tx('readwrite', s=>s.delete(p.id))))).catch(()=>{});
+  };
+  window.notesDeleteProject=function(pid){
+    return allPhotos().then(rows=>Promise.all((rows||[]).filter(p=>(p.projectId||'p1')===pid).map(p=>tx('readwrite', s=>s.delete(p.id)))));
   };
   function setStatus(t){ const el=document.getElementById('notes-status'); if(el) el.textContent=t||''; }
   function wpById(id){ return (survey.waypoints||[]).find(w=>w.id===id)||null; }
@@ -3840,7 +4164,7 @@ function initCadCanvas(){
     const note=(wp.note||'').trim();
     allPhotos().then(rows=>{
       const nmap=photoCounts(rows);
-      const shots=(rows||[]).filter(p=>p.waypointID===wp.id).sort((a,b)=>(a.timestamp||0)-(b.timestamp||0));
+      const shots=(rows||[]).filter(photoOwned).filter(p=>(p.waypointID||p.waypointId)===wp.id).sort((a,b)=>(a.timestamp||0)-(b.timestamp||0));
       list.innerHTML='';
       const banner=document.createElement('div');
       banner.style.cssText='margin:0 0 12px;padding:12px 14px;background:#1c1c1e;border-radius:12px;line-height:1.6';
@@ -3924,7 +4248,7 @@ function initCadCanvas(){
     if(!gpsOk()){ camMsg('اول GPS را در تب موقعیت زنده بگیرید.'); return; }
     if(!headOk()){ camMsg('صبر کنید تا جهت قطب‌نما مشخص شود.'); return; }
     const s=getCadZoneSettings();
-    const rec={id:'pt-'+Date.now(), waypointID:wp.id, note:'', timestamp:Date.now(), azimuth:cadTrueHeading, easting:lastUTM.easting, northing:lastUTM.northing, elevation:typeof lastAlt==='number'?lastAlt:0, zone:s.zone, hemisphere:s.hemi||'N', blob};
+    const rec={id:'pt-'+Date.now(), projectId:projectId, waypointID:wp.id, note:'', timestamp:Date.now(), azimuth:cadTrueHeading, easting:lastUTM.easting, northing:lastUTM.northing, elevation:typeof lastAlt==='number'?lastAlt:0, zone:s.zone, hemisphere:s.hemi||'N', blob};
     tx('readwrite', st=>st.put(rec)).then(()=>{ closeCam(); setStatus('عکس ذخیره شد.'); notesPaint(); }).catch(()=>camMsg('عکس ذخیره نشد'));
   }
   function drawDial(){
