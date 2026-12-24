@@ -557,36 +557,33 @@ body:not(.map-full) .drawer-item.active{background:rgba(37,99,235,.22)}
     </div>
   </div>
 
-  <!-- تب شیب رمپ افزوده شد -->
+  <!-- تب شیب رمپ: ترک چندنقطه‌ای GPS -->
   <div id="tab-ramp" class="tab-content">
     <div class="card">
-      <div class="card-header"><span>محاسبه شیب رمپ (شیب خط)</span></div>
-      <div class="hint">ابتدا GPS را به‌روزرسانی کنید، سپس نقطه A و نقطه B را در دو موقعیت مسیر ثبت کنید. برای محاسبه، ارتفاع GPS هر دو نقطه لازم است.</div>
+      <div class="card-header"><span>برداشت مسیر رمپ</span></div>
+      <div class="hint">شروع را بزنید و روی رمپ راه بروید تا پایان. هر چند متر یک نقطهٔ GPS با ارتفاع ثبت می‌شود. شیب از برازش پایدار ارتفاع روی طول مسیر حساب می‌شود و نقطه‌های پرت کنار گذاشته می‌شوند. اگر فایل پله بار شده باشد، شمارهٔ پله و سمت معدن هم در جمله می‌آید.</div>
     </div>
     <div class="card">
-      <div class="card-header"><span>نقطه A</span></div>
-      <button class="btn" onclick="captureRampPoint('A')">ثبت نقطه A از GPS فعلی</button>
-      <div id="ramp-a-info" class="hint">هنوز ثبت نشده است</div>
-      <button class="btn btn-ghost" onclick="clearRampPoint('A')">پاک کردن نقطه A</button>
+      <div class="card-header"><span>نقاط مسیر</span></div>
+      <div class="row"><span class="label">نقاط ثبت‌شده</span><span class="value" id="ramp-n">0</span></div>
+      <div class="row"><span class="label">طول افقی</span><span class="value" id="ramp-len">--</span></div>
+      <div id="ramp-status" class="hint">شروع را بزنید و روی رمپ حرکت کنید.</div>
+      <button class="btn" id="ramp-go" onclick="rampToggle()">شروع برداشت</button>
+      <button class="btn btn-outline" onclick="rampReset()">پاک کردن مسیر</button>
     </div>
-    <div class="card">
-      <div class="card-header"><span>نقطه B</span></div>
-      <button class="btn" onclick="captureRampPoint('B')">ثبت نقطه B از GPS فعلی</button>
-      <div id="ramp-b-info" class="hint">هنوز ثبت نشده است</div>
-      <button class="btn btn-ghost" onclick="clearRampPoint('B')">پاک کردن نقطه B</button>
+    <div class="card" id="ramp-section-card" style="display:none">
+      <div class="card-header"><span>سکشن دوبعدی</span></div>
+      <canvas id="ramp-section" width="640" height="360" style="width:100%;height:auto;background:#0e0e0e;border-radius:12px;display:block"></canvas>
+      <div class="hint">محور افقی مسافت روی مسیر است و محور عمودی ارتفاع. نقطه‌های خاکستری پرت تشخیص داده شده‌اند.</div>
     </div>
     <div class="card" id="ramp-result-card" style="display:none">
-      <div class="card-header"><span>نتایج محاسبه شیب</span></div>
-      <div class="row"><span class="label">فاصله افقی</span><span class="value" id="ramp-horizontal">--</span></div>
-      <div class="row"><span class="label">اختلاف ارتفاع (B − A)</span><span class="value" id="ramp-dz">--</span></div>
-      <div class="row"><span class="label">فاصله شیب‌دار</span><span class="value" id="ramp-slope-distance">--</span></div>
-      <div class="row"><span class="label">درصد شیب</span><span class="value" id="ramp-grade">--</span></div>
-      <div class="row"><span class="label">زاویه شیب</span><span class="value" id="ramp-angle">--</span></div>
-      <div class="row"><span class="label">آزیموت از A به B</span><span class="value" id="ramp-azimuth">--</span></div>
-      <div class="row"><span class="label">وضعیت مسیر</span><span class="value" id="ramp-direction">--</span></div>
+      <div class="card-header"><span>نتیجه</span></div>
+      <div id="ramp-sentence" class="hint" style="font-size:1rem;line-height:1.9;color:var(--text-main)"></div>
+      <div class="row"><span class="label">شیب متوسط</span><span class="value" id="ramp-grade">--</span></div>
+      <div class="row"><span class="label">جهت</span><span class="value" id="ramp-az">--</span></div>
+      <div class="row"><span class="label">نقاط پذیرفته / پرت</span><span class="value" id="ramp-kept">--</span></div>
       <div id="ramp-warning" class="hint"></div>
     </div>
-    <button class="btn btn-outline" onclick="clearRampPoints()">شروع مجدد / پاکسازی نقاط</button>
   </div>
 
   <div id="tab-clino" class="tab-content" style="background:#121212;color:#fff;margin:-12px;padding:8px 16px 28px;min-height:100%;direction:rtl">
@@ -826,7 +823,7 @@ body:not(.map-full) .drawer-item.active{background:rgba(37,99,235,.22)}
           <span style="background:linear-gradient(135deg,#2563eb,#0d9488);color:#fff;min-width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem">7</span>
           <span style="font-weight:700;font-size:1rem;color:var(--text-main)">محاسبه شیب رمپ معدنی</span>
         </div>
-        <div class="hint" style="margin-top:0;line-height:1.85;font-size:.87rem">در بخش شیب رمپ، اطلاعات مربوط به مسیر را وارد کنید تا شیب محاسبه شود. واحدها و اندازه‌گیری‌های طول و ارتفاع را پیش از ثبت نتیجه کنترل کنید.</div>
+        <div class="hint" style="margin-top:0;line-height:1.85;font-size:.87rem">شیب از مسیر چندنقطه‌ای GPS حساب می‌شود. شروع و پایان را بزنید و روی رمپ راه بروید. نقاط پرت با برازش آماری حذف می‌شوند و سکشن دوبعدی مسیر نشان داده می‌شود. اگر فایل پله بار شده باشد شماره پله و سمت معدن هم نوشته می‌شود.</div>
       </div>
       <div style="margin-bottom:18px;padding-bottom:14px;border-bottom:none">
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
@@ -1138,6 +1135,7 @@ function applyLocation(pos){
   updateBench(utm.easting,utm.northing,alt);
   gpsLastUpdate=Date.now(); gpsLastPosition=pos; setGPSStatus('موقعیت GPS به‌روز است');
   if(typeof surveyOnGps==='function') surveyOnGps(lat,lon,alt);
+  if(typeof rampOnGps==='function') rampOnGps(utm, alt, acc);
   if(typeof cadNavOnGps==='function') cadNavOnGps();
 }
 function onLocationError(err){setGPSStatus('خطای GPS: '+(err&&err.message?err.message:'نامشخص'));}
@@ -1379,48 +1377,178 @@ function saveManualWaypoint(){
   manualSaveTimer=setTimeout(()=>{ ok.style.display='none'; },2000);
 }
 
-/* ---------- شیب رمپ: ثبت دو نقطه با GPS ---------- */
-let RAMP_A=null,RAMP_B=null;
-function captureRampPoint(which){
-  if(!lastUTM){alert("ابتدا با دکمه دریافت GPS، موقعیت را به‌روزرسانی کنید.");return;}
-  if(lastAlt===null||!Number.isFinite(lastAlt)){alert("ارتفاع GPS در دسترس نیست؛ بدون ارتفاع معتبر محاسبه شیب ممکن نیست.");return;}
-  const point={e:lastUTM.easting,n:lastUTM.northing,z:lastAlt,zone:lastUTM.zone,time:new Date()};
-  if(which==='A')RAMP_A=point;else RAMP_B=point;
-  renderRamp();
+/* ---------- شیب رمپ: ترک GPS، برازش تیل-سن و حذف پرت ---------- */
+const RAMP={pts:[],running:false};
+function rampFa(n, d){
+  const s=(d==null)?String(Math.round(n)):Number(n).toFixed(d);
+  return s.replace(/\d/g, ch=>'۰۱۲۳۴۵۶۷۸۹'[ch]);
 }
-function formatRampPoint(p){
-  return `Easting: ${p.e.toFixed(3)} m<br>Northing: ${p.n.toFixed(3)} m<br>ارتفاع: ${p.z.toFixed(2)} m<br>UTM Zone: ${p.zone}<br>زمان ثبت: ${p.time.toLocaleString('fa-IR')}`;
+function rampAzWord(az){
+  const w=['شمالی','شمال‌شرقی','شرقی','جنوب‌شرقی','جنوبی','جنوب‌غربی','غربی','شمال‌غربی'];
+  return w[Math.round((((az%360)+360)%360)/45)%8];
 }
-function renderRamp(){
-  document.getElementById('ramp-a-info').innerHTML=RAMP_A?formatRampPoint(RAMP_A):'هنوز ثبت نشده است';
-  document.getElementById('ramp-b-info').innerHTML=RAMP_B?formatRampPoint(RAMP_B):'هنوز ثبت نشده است';
-  const card=document.getElementById('ramp-result-card');
-  if(!RAMP_A||!RAMP_B){card.style.display='none';return;}
-  const dx=RAMP_B.e-RAMP_A.e,dy=RAMP_B.n-RAMP_A.n,dz=RAMP_B.z-RAMP_A.z;
-  const horizontal=Math.hypot(dx,dy),distance=Math.hypot(horizontal,dz);
-  document.getElementById('ramp-horizontal').innerText=horizontal.toFixed(3)+' m';
-  document.getElementById('ramp-dz').innerText=(dz>=0?'+':'')+dz.toFixed(3)+' m';
-  document.getElementById('ramp-slope-distance').innerText=distance.toFixed(3)+' m';
-  if(horizontal>0){
-    const grade=Math.abs(dz)/horizontal*100,angle=Math.atan(Math.abs(dz)/horizontal)*180/Math.PI;
-    const azimuth=(Math.atan2(dx,dy)*180/Math.PI+360)%360;
-    const gradeEl=document.getElementById('ramp-grade');
-    gradeEl.innerText=grade.toFixed(2)+'%';gradeEl.style.color=grade>12?'var(--danger)':(grade>10?'var(--accent)':'var(--success)');
-    document.getElementById('ramp-angle').innerText=angle.toFixed(2)+'°';
-    document.getElementById('ramp-azimuth').innerText=azimuth.toFixed(2)+'°';
-    document.getElementById('ramp-direction').innerText=Math.abs(dz)<0.001?'افقی':(dz>0?'سربالایی (از A به B)':'سرازیری (از A به B)');
-    const warning=document.getElementById('ramp-warning');
-    warning.innerText=grade>12?'هشدار ایمنی: شیب از حد ۱۲٪ بیشتر است.':(grade>10?'توجه ایمنی: شیب بیش از ۱۰٪ است؛ شیب معمول رمپ معدن حدود ۸ تا ۱۰٪ است.':'شیب در محدوده معمول ۸ تا ۱۰٪ یا کمتر قرار دارد.');
-    warning.style.color=grade>12?'var(--danger)':(grade>10?'var(--accent)':'var(--success)');
-  }else{
-    document.getElementById('ramp-grade').innerText='--';document.getElementById('ramp-angle').innerText='--';
-    document.getElementById('ramp-azimuth').innerText='--';document.getElementById('ramp-direction').innerText=dz===0?'افقی':'بدون فاصله افقی';
-    document.getElementById('ramp-warning').innerText='فاصله افقی صفر است؛ درصد و زاویه شیب و آزیموت قابل محاسبه نیست.';
+function rampSide(e,n){
+  if(!POINTS.length) return '';
+  const s=sectorOf(e,n);
+  const map={N:'شمال',NE:'شمال‌شرق',E:'شرق',SE:'جنوب‌شرق',S:'جنوب',SW:'جنوب‌غرب',W:'غرب',NW:'شمال‌غرب',Center:'مرکز'};
+  const side=map[s.short]||'';
+  if(!side) return '';
+  return side==='مرکز'?'در مرکز معدن':('در سمت '+side+' معدن');
+}
+function rampBench(z){
+  const bh=P.bench>0?P.bench:15;
+  return Math.round((P.ref-z)/bh);
+}
+function rampTheil(pts, s, idx){
+  const slopes=[];
+  for(let a=0;a<idx.length;a++){
+    for(let b=a+1;b<idx.length;b++){
+      const ds=s[idx[b]]-s[idx[a]];
+      if(Math.abs(ds)<0.5) continue;
+      slopes.push((pts[idx[b]].z-pts[idx[a]].z)/ds);
+    }
   }
-  card.style.display='block';
+  if(!slopes.length) return null;
+  slopes.sort((x,y)=>x-y);
+  const m=slopes[Math.floor(slopes.length/2)];
+  const ice=idx.map(i=>pts[i].z-m*s[i]).sort((x,y)=>x-y);
+  return {m:m, b:ice[Math.floor(ice.length/2)]};
 }
-function clearRampPoint(which){if(which==='A')RAMP_A=null;else RAMP_B=null;renderRamp();}
-function clearRampPoints(){RAMP_A=null;RAMP_B=null;renderRamp();}
+function rampAnalyze(pts){
+  if(pts.length<4) return null;
+  const s=[0];
+  for(let i=1;i<pts.length;i++) s.push(s[i-1]+Math.hypot(pts[i].e-pts[i-1].e, pts[i].n-pts[i-1].n));
+  const all=pts.map((_,i)=>i);
+  let fit=rampTheil(pts,s,all);
+  if(!fit) return null;
+  const res=all.map(i=>pts[i].z-(fit.m*s[i]+fit.b));
+  const sorted=res.slice().sort((a,b)=>a-b);
+  const med=sorted[Math.floor(sorted.length/2)];
+  const abs=res.map(r=>Math.abs(r-med)).sort((a,b)=>a-b);
+  const mad=abs[Math.floor(abs.length/2)]||0;
+  const lim=Math.max(1.2, 2.5*1.4826*mad);
+  let use=all.filter((_,k)=>Math.abs(res[k]-med)<=lim);
+  if(use.length<3) use=all;
+  const refit=rampTheil(pts,s,use);
+  if(refit) fit=refit;
+  const ordered=use.slice().sort((a,b)=>s[a]-s[b]);
+  const q=Math.max(1, Math.floor(ordered.length/4));
+  const avg=(arr,k)=>arr.reduce((a,i)=>a+pts[i][k],0)/arr.length;
+  const head=ordered.slice(0,q), tail=ordered.slice(-q);
+  const de=avg(tail,'e')-avg(head,'e'), dn=avg(tail,'n')-avg(head,'n');
+  let az=Math.atan2(de,dn)*180/Math.PI; if(az<0) az+=360;
+  const horiz=s[ordered[ordered.length-1]]-s[ordered[0]];
+  if(!(horiz>=8)) return {short:true, s:s, n:pts.length};
+  return {s:s, fit:fit, use:use, az:az, horiz:horiz, grade:fit.m*100, z0:pts[ordered[0]].z, z1:pts[ordered[ordered.length-1]].z, mid:{e:(avg(head,'e')+avg(tail,'e'))/2, n:(avg(head,'n')+avg(tail,'n'))/2}};
+}
+function rampDraw(an){
+  const cvs=document.getElementById('ramp-section');
+  const card=document.getElementById('ramp-section-card');
+  if(!cvs||!an||an.short||!an.fit){ if(card) card.style.display='none'; return; }
+  card.style.display='block';
+  const ctx=cvs.getContext('2d');
+  const W=cvs.width, H=cvs.height, pad=36;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#0e0e0e'; ctx.fillRect(0,0,W,H);
+  const s=an.s, pts=RAMP.pts;
+  let s0=Infinity,s1=-Infinity,z0=Infinity,z1=-Infinity;
+  pts.forEach((p,i)=>{ s0=Math.min(s0,s[i]); s1=Math.max(s1,s[i]); z0=Math.min(z0,p.z); z1=Math.max(z1,p.z); });
+  if(s1-s0<1) s1=s0+1;
+  if(z1-z0<1){ z0-=1; z1+=1; }
+  const X=v=>pad+(v-s0)/(s1-s0)*(W-pad*2);
+  const Y=v=>H-pad-(v-z0)/(z1-z0)*(H-pad*2);
+  const kept={}; an.use.forEach(i=>{ kept[i]=1; });
+  ctx.strokeStyle='#3a3a3a'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(pad,H-pad); ctx.lineTo(W-pad,H-pad); ctx.lineTo(W-pad,pad); ctx.stroke();
+  pts.forEach((p,i)=>{
+    ctx.fillStyle=kept[i]?'#5b8cff':'#6b7280';
+    ctx.beginPath(); ctx.arc(X(s[i]), Y(p.z), kept[i]?4:3, 0, Math.PI*2); ctx.fill();
+  });
+  ctx.strokeStyle='#f2c14e'; ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.moveTo(X(s0), Y(an.fit.m*s0+an.fit.b));
+  ctx.lineTo(X(s1), Y(an.fit.m*s1+an.fit.b));
+  ctx.stroke();
+  ctx.fillStyle='#9ca3af'; ctx.font='14px sans-serif'; ctx.textAlign='right';
+  ctx.fillText('ارتفاع', pad+46, pad-8);
+  ctx.fillText('مسافت', W-8, H-12);
+}
+function rampPaint(){
+  const n=document.getElementById('ramp-n');
+  const len=document.getElementById('ramp-len');
+  const go=document.getElementById('ramp-go');
+  if(n) n.textContent=String(RAMP.pts.length);
+  if(go) go.textContent=RAMP.running?'پایان برداشت':'شروع برداشت';
+  let dist=0;
+  for(let i=1;i<RAMP.pts.length;i++) dist+=Math.hypot(RAMP.pts[i].e-RAMP.pts[i-1].e, RAMP.pts[i].n-RAMP.pts[i-1].n);
+  if(len) len.textContent=RAMP.pts.length?dist.toFixed(1)+' m':'--';
+  const card=document.getElementById('ramp-result-card');
+  const an=rampAnalyze(RAMP.pts);
+  if(!card) return;
+  if(!an || an.short || !an.fit){
+    card.style.display='none';
+    rampDraw(null);
+    return;
+  }
+  const word=rampAzWord(an.az);
+  const hasCSV=POINTS.length>0;
+  let sentence;
+  if(hasCSV){
+    const b1=rampBench(an.z0), b2=rampBench(an.z1);
+    const lo=Math.min(b1,b2), hi=Math.max(b1,b2);
+    const bench=lo===hi?('رمپ روی پله '+rampFa(lo)):'رمپ بین پله '+rampFa(lo)+' تا '+rampFa(hi);
+    const side=rampSide(an.mid.e, an.mid.n);
+    sentence=bench+' دارای شیب متوسط '+rampFa(Math.abs(an.grade),1)+'٪ و جهت '+rampFa(an.az,0)+' درجه '+word+(side?(' '+side):'')+' است.';
+  }else{
+    sentence='شیب متوسط رمپ '+rampFa(Math.abs(an.grade),1)+'٪ و جهت '+rampFa(an.az,0)+' درجه '+word+' است.';
+  }
+  document.getElementById('ramp-sentence').textContent=sentence;
+  const gradeEl=document.getElementById('ramp-grade');
+  const g=Math.abs(an.grade);
+  gradeEl.textContent=g.toFixed(1)+'%';
+  gradeEl.style.color=g>12?'var(--danger)':(g>10?'var(--accent)':'var(--success)');
+  document.getElementById('ramp-az').textContent=an.az.toFixed(0)+'° '+word;
+  document.getElementById('ramp-kept').textContent=an.use.length+' / '+(RAMP.pts.length-an.use.length);
+  const warning=document.getElementById('ramp-warning');
+  warning.textContent=g>12?'هشدار ایمنی: شیب از حد ۱۲٪ بیشتر است.':(g>10?'توجه ایمنی: شیب بیش از ۱۰٪ است؛ شیب معمول رمپ معدن حدود ۸ تا ۱۰٪ است.':'شیب در محدوده معمول ۸ تا ۱۰٪ یا کمتر قرار دارد.');
+  warning.style.color=g>12?'var(--danger)':(g>10?'var(--accent)':'var(--success)');
+  card.style.display='block';
+  rampDraw(an);
+}
+function rampOnGps(utm, alt, acc){
+  if(!RAMP.running || !utm || alt==null || !isFinite(alt)) return;
+  if(acc!=null && isFinite(acc) && acc>25){
+    const st=document.getElementById('ramp-status');
+    if(st) st.textContent='دقت GPS کم است؛ این نقطه ثبت نشد.';
+    return;
+  }
+  const p={e:utm.easting, n:utm.northing, z:alt};
+  const prev=RAMP.pts[RAMP.pts.length-1];
+  if(prev && Math.hypot(p.e-prev.e, p.n-prev.n)<4) return;
+  RAMP.pts.push(p);
+  const st=document.getElementById('ramp-status');
+  if(st) st.textContent='نقطه ثبت شد. به راه رفتن ادامه دهید.';
+  rampPaint();
+}
+function rampToggle(){
+  if(RAMP.running){
+    RAMP.running=false;
+    const an=rampAnalyze(RAMP.pts);
+    document.getElementById('ramp-status').textContent=(!an||an.short)?'مسیر کوتاه است. چند متر دیگر روی رمپ راه بروید.':'محاسبه انجام شد.';
+    rampPaint();
+    return;
+  }
+  RAMP.pts=[];
+  RAMP.running=true;
+  document.getElementById('ramp-status').textContent='در حال برداشت. روی رمپ راه بروید.';
+  if(typeof fetchLocation==='function') fetchLocation();
+  rampPaint();
+}
+function rampReset(){
+  RAMP.running=false; RAMP.pts=[];
+  document.getElementById('ramp-status').textContent='مسیر پاک شد.';
+  rampPaint();
+}
 
 /* ---------- راه‌اندازی ---------- */
 loadParams();
