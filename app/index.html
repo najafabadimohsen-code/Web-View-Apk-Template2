@@ -615,7 +615,6 @@ body:not(.map-full) .drawer-item.active{background:rgba(37,99,235,.22)}
     </div>
     <div id="notes-status" style="color:#fbbf24;font-size:13px;padding:0 14px;min-height:0"></div>
     <div id="notes-locality" style="display:none;align-items:center;gap:10px;padding:8px 14px;background:#292929">
-      <button type="button" id="notes-map" title="روی نقشه" style="flex:none;background:transparent;border:none;color:#b8b8b8;width:36px;height:36px;font-size:20px;cursor:pointer;padding:0">📍</button>
       <button type="button" id="notes-loc-name" style="flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:transparent;border:none;color:#fff;padding:0;cursor:pointer;font:inherit">
         <span id="notes-title" style="font-size:20px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span>
         <span style="flex:1"></span>
@@ -3764,6 +3763,14 @@ function initCadCanvas(){
     }));
   }
   function allPhotos(){ return tx('readonly', s=>{ return s.getAll(); }); }
+  window.allPhotos=allPhotos;
+  const pinSvg='<svg width="16" height="20" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 26s8-8.2 8-14a8 8 0 1 0-16 0c0 5.8 8 14 8 14z"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/></svg>';
+  function photoCounts(rows){
+    const n={};
+    (rows||[]).forEach(p=>{ const id=p.waypointID||p.waypointId; if(id) n[id]=(n[id]||0)+1; });
+    window.__wpPhotoN=n;
+    return n;
+  }
   function blobToDataURL(blob){
     return new Promise((ok,bad)=>{
       const r=new FileReader();
@@ -3831,7 +3838,7 @@ function initCadCanvas(){
     if(title) title.textContent=wp.name||'نقطه';
     const note=(wp.note||'').trim();
     allPhotos().then(rows=>{
-      const nmap={}; (rows||[]).forEach(p=>{ if(p.waypointID) nmap[p.waypointID]=(nmap[p.waypointID]||0)+1; }); window.__wpPhotoN=nmap;
+      const nmap=photoCounts(rows);
       const shots=(rows||[]).filter(p=>p.waypointID===wp.id).sort((a,b)=>(a.timestamp||0)-(b.timestamp||0));
       list.innerHTML='';
       const banner=document.createElement('div');
@@ -3958,22 +3965,33 @@ function initCadCanvas(){
     if(dialTimer){ clearInterval(dialTimer); dialTimer=null; }
     if(notesStream){ notesStream.getTracks().forEach(t=>t.stop()); notesStream=null; }
   }
-  const notesMapBtn=document.getElementById('notes-map');
-  if(notesMapBtn) notesMapBtn.addEventListener('click', ()=>{ const wp=wpById(notesTarget); if(wp) focusWp(wp); });
   const locName=document.getElementById('notes-loc-name');
   if(locName) locName.addEventListener('click', ()=>document.getElementById('notes-edit').click());
-  document.getElementById('notes-pin').addEventListener('click', ()=>{
+  function fillPointPick(counts){
     const box=document.getElementById('notes-pick-list'); box.innerHTML='';
     (survey.waypoints||[]).forEach(w=>{
       const row=document.createElement('button'); row.type='button';
       row.style.cssText='display:flex;align-items:center;gap:10px;width:100%;background:transparent;border:none;border-bottom:1px solid #333;color:#fff;padding:12px 4px;cursor:pointer;font:inherit';
-      const n=(window.__wpPhotoN&&window.__wpPhotoN[w.id])||0;
-      row.innerHTML='<span style="color:#b8b8b8;font-size:18px">📍</span><span style="font-weight:600">'+(w.name||'نقطه').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</span><span style="flex:1"></span><span style="color:#a1a1aa">'+n+'</span>';
+      const pin=document.createElement('span');
+      pin.style.cssText='flex:none;color:#b8b8b8;display:flex';
+      pin.innerHTML=pinSvg;
+      const name=document.createElement('span');
+      name.style.fontWeight='600';
+      name.textContent=w.name||'نقطه';
+      const gap=document.createElement('span'); gap.style.flex='1';
+      const num=document.createElement('span');
+      num.style.color='#a1a1aa';
+      num.textContent=String((counts&&counts[w.id])||0);
+      row.appendChild(pin); row.appendChild(name); row.appendChild(gap); row.appendChild(num);
       row.addEventListener('click', ()=>{ notesTarget=w.id; document.getElementById('notes-pick').style.display='none'; setStatus(''); notesPaint(); });
       box.appendChild(row);
     });
     if(!box.children.length) box.textContent='نقطه‌ای نیست.';
+  }
+  document.getElementById('notes-pin').addEventListener('click', ()=>{
     document.getElementById('notes-pick').style.display='block';
+    fillPointPick(window.__wpPhotoN);
+    allPhotos().then(rows=>fillPointPick(photoCounts(rows))).catch(()=>{});
   });
   document.getElementById('notes-pick-x').addEventListener('click', ()=>document.getElementById('notes-pick').style.display='none');
   document.getElementById('notes-edit').addEventListener('click', ()=>{
