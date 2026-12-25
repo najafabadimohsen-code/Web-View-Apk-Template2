@@ -3172,13 +3172,13 @@ function surveyPaintList(){
     survey.waypoints.forEach(wp=>{
       const vis=wp.isVisible!==false, open=surveyOpenRow===wp.id, sw=surveySwipeId===wp.id;
       const nPhoto=(window.__wpPhotoN&&window.__wpPhotoN[wp.id])||0;
-      const actb='width:54px;border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0';
-      html+='<div class="sv-swipe" data-sid="'+esc(wp.id)+'" data-sw="162" style="position:relative;overflow:hidden;border-top:1px solid rgba(255,255,255,.08);touch-action:pan-y">';
-      html+='<div class="sv-acts" style="position:absolute;top:0;bottom:0;left:0;display:flex">';
-      html+='<button type="button" data-sv="del" data-id="'+esc(wp.id)+'" title="'+t('حذف')+'" style="'+actb+';background:#dc2626">'+delIco.replace('#dc2626','#fff')+'</button>';
-      html+='<button type="button" data-sv="edit" data-id="'+esc(wp.id)+'" title="'+t('ویرایش')+'" style="'+actb+';background:#2563eb">'+editIco.replace('#1d4ed8','#fff')+'</button>';
-      html+='<button type="button" data-sv="go" data-id="'+esc(wp.id)+'" title="'+t('ناوبری')+'" style="'+actb+';background:#16a34a">'+goIco.replace('#1d4ed8','#fff')+'</button></div>';
-      html+='<div class="sv-front" style="position:relative;z-index:1;background:#2c2c2e;will-change:transform;transform:translateX('+(sw?162:0)+'px);font-size:14px;color:#f5f5f7">';
+      const actb='width:40px;height:40px;border:none;border-radius:12px;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex:none;touch-action:manipulation';
+      html+='<div class="sv-swipe" data-sid="'+esc(wp.id)+'" data-sw="168" style="position:relative;overflow:hidden;border-top:1px solid rgba(255,255,255,.08);touch-action:pan-y">';
+      html+='<div class="sv-acts" style="position:absolute;top:0;bottom:0;left:0;width:168px;display:flex;align-items:center;padding:0 8px 0 12px;box-sizing:border-box;background:#1c1c1e;z-index:0">';
+      html+='<button type="button" data-sv="del" data-id="'+esc(wp.id)+'" title="'+t('حذف')+'" style="'+actb+';margin-right:16px;background:#dc2626">'+delIco.replace('#dc2626','#fff')+'</button>';
+      html+='<button type="button" data-sv="edit" data-id="'+esc(wp.id)+'" title="'+t('ویرایش')+'" style="'+actb+';border-radius:12px 0 0 12px;background:#2563eb">'+editIco.replace('#1d4ed8','#fff')+'</button>';
+      html+='<button type="button" data-sv="go" data-id="'+esc(wp.id)+'" title="'+t('ناوبری')+'" style="'+actb+';border-radius:0 12px 12px 0;background:#16a34a">'+goIco.replace('#1d4ed8','#fff')+'</button></div>';
+      html+='<div class="sv-front" style="position:relative;z-index:1;background:#2c2c2e;margin-left:'+(sw?168:0)+'px;font-size:14px;color:#f5f5f7">';
       html+='<div style="display:flex;align-items:center;gap:6px;padding:8px 8px 4px"><button type="button" data-sv="row" data-id="'+esc(wp.id)+'" style="max-width:calc(100% - 40px);border:none;background:none;color:#f5f5f7;text-align:right;font-weight:700;cursor:pointer;padding:4px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(wp.name)+(nPhoto?' · '+nPhoto:'')+'</button>';
       html+='<button type="button" data-sv="eye" data-id="'+esc(wp.id)+'" title="'+(vis?t('مخفی کردن'):t('نمایش'))+'" style="'+ib+';background:transparent">'+(vis?eyeOn:eyeOff)+'</button><span style="flex:1"></span></div>';
       if(open){ let extra=''; if(wp.dipAmount!=null && wp.dipAmount!=='') extra+=' &nbsp; '+(wp.pointKind?esc(wp.pointKind)+' ':'')+Number(wp.dipAmount).toFixed(0)+'°'; if(wp.dipDirection!=null && wp.dipDirection!=='') extra+=' / '+Number(wp.dipDirection).toFixed(0)+'°'; html+='<div style="direction:ltr;text-align:left;color:#a1a1aa;padding:2px 8px 6px">E '+Number(wp.easting).toFixed(1)+' &nbsp; N '+Number(wp.northing).toFixed(1)+' &nbsp; '+esc(wp.zone)+esc(wp.hemisphere)+extra+'</div>'; html+='<div style="color:#8e8e93;font-size:12px;padding:0 8px 6px">'+surveyFmtWhen(Number(wp.timestamp))+'</div>'; }
@@ -3191,10 +3191,10 @@ function surveyPaintList(){
     if(!survey.tracks.length) html+='<div style="font-size:13px;color:#8e8e93;padding:4px 14px 10px">'+t('مسیری ثبت نشده است.')+'</div>';
     survey.tracks.forEach(tr=>{
       const vis=tr.isVisible!==false, sw=surveySwipeId===tr.id;
-      const actb='width:54px;border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0';
-      html+='<div class="sv-swipe" data-sid="'+esc(tr.id)+'" data-sw="54" style="position:relative;overflow:hidden;border-top:1px solid rgba(255,255,255,.08);touch-action:pan-y">';
-      html+='<div class="sv-acts" style="position:absolute;top:0;bottom:0;left:0;display:flex"><button type="button" data-sv="tdel" data-id="'+esc(tr.id)+'" title="'+t('حذف')+'" style="'+actb+';background:#dc2626">'+delIco.replace('#dc2626','#fff')+'</button></div>';
-      html+='<div class="sv-front" style="position:relative;z-index:1;background:#2c2c2e;transform:translateX('+(sw?54:0)+'px);display:flex;align-items:center;gap:6px;padding:8px;font-size:14px;color:#f5f5f7">';
+      const actb='width:40px;height:40px;border:none;border-radius:12px;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex:none;touch-action:manipulation';
+      html+='<div class="sv-swipe" data-sid="'+esc(tr.id)+'" data-sw="64" style="position:relative;overflow:hidden;border-top:1px solid rgba(255,255,255,.08);touch-action:pan-y">';
+      html+='<div class="sv-acts" style="position:absolute;top:0;bottom:0;left:0;width:64px;display:flex;align-items:center;justify-content:center;background:#1c1c1e;z-index:0"><button type="button" data-sv="tdel" data-id="'+esc(tr.id)+'" title="'+t('حذف')+'" style="'+actb+';background:#dc2626">'+delIco.replace('#dc2626','#fff')+'</button></div>';
+      html+='<div class="sv-front" style="position:relative;z-index:1;background:#2c2c2e;margin-left:'+(sw?64:0)+'px;display:flex;align-items:center;gap:6px;padding:8px;font-size:14px;color:#f5f5f7">';
       html+='<button type="button" data-sv="tdetail" data-id="'+esc(tr.id)+'" style="max-width:calc(100% - 40px);border:none;background:none;color:#f5f5f7;text-align:right;font-weight:700;cursor:pointer;padding:4px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(tr.name)+'</button>';
       html+='<button type="button" data-sv="teye" data-id="'+esc(tr.id)+'" title="'+(vis?t('مخفی کردن'):t('نمایش'))+'" style="'+ib+';background:transparent">'+(vis?eyeOn:eyeOff)+'</button><span style="flex:1"></span>';
       if(tr.isRecording) html+='<span style="color:#f87171;font-size:12px;font-weight:700">'+t('ضبط')+'</span>';
@@ -3226,13 +3226,16 @@ function surveyPaintList(){
 }
 (function(){
   let row=null, front=null, x0=0, y0=0, horiz=false, pid=null, base=0, lastX=0, lx=0, lt=0, vx=0;
-  const ease='transform .2s cubic-bezier(.2,.8,.2,1)';
+  const ease='margin-left .18s cubic-bezier(.2,.8,.2,1)';
+  function shift(f, px, anim){
+    if(!f) return;
+    f.style.transition=anim?ease:'none';
+    f.style.marginLeft=px+'px';
+  }
   function snap(el, open){
     if(!el) return;
-    const f=el.querySelector('.sv-front'); if(!f) return;
     const w=Number(el.dataset.sw)||120;
-    f.style.transition=ease;
-    f.style.transform='translateX('+(open?w:0)+'px)';
+    shift(el.querySelector('.sv-front'), open?w:0, true);
   }
   function closeAll(except){
     document.querySelectorAll('#cad-survey-panel .sv-swipe').forEach(el=>{
@@ -3242,6 +3245,7 @@ function surveyPaintList(){
   document.addEventListener('pointerdown', ev=>{
     const r=ev.target.closest&&ev.target.closest('#cad-survey-panel .sv-swipe');
     if(!r||ev.button) return;
+    if(ev.target.closest&&ev.target.closest('.sv-acts')) return;
     row=r; front=r.querySelector('.sv-front'); x0=lx=ev.clientX; y0=ev.clientY; horiz=false; pid=ev.pointerId; vx=0; lt=performance.now();
     base=surveySwipeId===r.dataset.sid?(Number(r.dataset.sw)||120):0; lastX=base;
     if(front) front.style.transition='none';
@@ -3256,7 +3260,7 @@ function surveyPaintList(){
     vx=(ev.clientX-lx)/Math.max(8, now-lt); lx=ev.clientX; lt=now;
     const w=Number(row.dataset.sw)||120;
     lastX=Math.max(0, Math.min(w, base+dx));
-    if(front) front.style.transform='translateX('+lastX+'px)';
+    shift(front, lastX, false);
   }, {passive:false});
   function end(ev){
     if(!row||(ev.pointerId!=null&&ev.pointerId!==pid)) return;
@@ -3266,7 +3270,7 @@ function surveyPaintList(){
     const open=vx>-0.35 && (lastX>w*0.34 || vx>0.45);
     surveySwipeMoved=true;
     surveySwipeId=open?r.dataset.sid:'';
-    if(f){ f.style.transition=ease; f.style.transform='translateX('+(open?w:0)+'px)'; }
+    shift(f, open?w:0, true);
   }
   document.addEventListener('pointerup', end);
   document.addEventListener('pointercancel', end);
@@ -3684,12 +3688,11 @@ document.addEventListener('click',ev=>{
     if(navBtn.dataset.nav){ cadNavSet(navBtn.dataset.nav); return; }
   }
   const b=ev.target.closest&&ev.target.closest('#cad-survey-panel [data-sv]');
+  if(surveySwipeMoved){ surveySwipeMoved=false; return; }
   if(!b){ if(surveySwipeId && typeof surveySwipeClose==='function') surveySwipeClose(); return; }
   const act0=b.dataset.sv;
   const isAct=act0==='del'||act0==='edit'||act0==='go'||act0==='tdel';
-  if(surveySwipeId && !isAct){ if(typeof surveySwipeClose==='function') surveySwipeClose(); surveySwipeMoved=false; return; }
-  if(surveySwipeMoved && !isAct){ surveySwipeMoved=false; return; }
-  surveySwipeMoved=false;
+  if(surveySwipeId && !isAct){ if(typeof surveySwipeClose==='function') surveySwipeClose(); return; }
   if(isAct && typeof surveySwipeClose==='function') surveySwipeClose();
   const act=b.dataset.sv, id=b.dataset.id;
   if(act==='sec'){ surveyOpenSec = surveyOpenSec===id ? '' : id; surveyOpenRow=''; surveyPaintList(); return; }
