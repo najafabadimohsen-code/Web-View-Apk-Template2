@@ -2584,7 +2584,7 @@ function migrateReadings(p){
   if(Array.isArray(p.readings) && p.readings.length){
     p.readings=p.readings.filter(r=>r&&r.dipDirection!=null&&r.dipDirection!==''&&r.dipAmount!=null&&r.dipAmount!=='').map(r=>({
       id:r.id||('rd-'+Math.random().toString(36).slice(2,8)), pointKind:r.pointKind||p.pointKind||'',
-      dipDirection:Number(r.dipDirection), dipAmount:Number(r.dipAmount), timestamp:r.timestamp||p.timestamp||new Date().toISOString(), note:String(r.note||'').trim()
+      geom:r.geom||'plane', dipDirection:Number(r.dipDirection), dipAmount:Number(r.dipAmount), timestamp:r.timestamp||p.timestamp||new Date().toISOString(), note:String(r.note||'').trim()
     }));
     return p.readings;
   }
@@ -4878,6 +4878,9 @@ function initCadCanvas(){
     paint();
   });
   paint();
+  window.geoMark=geoMark;
+  window.typeLabel=typeLabel;
+  Object.defineProperty(window,'dataTypes',{configurable:true,get:function(){return dataTypes;}});
 })();
 
 (function(){
@@ -5071,7 +5074,8 @@ function initCadCanvas(){
           const turn=(Number(r.dipDirection)||0)-(isLine?47.5:48.8);
           const top=document.createElement('div'); top.style.cssText='display:flex;align-items:center;gap:8px';
           const mark=document.createElement('div'); mark.style.cssText='width:64px;flex:none;text-align:center';
-          mark.innerHTML='<div style="width:40px;height:40px;margin:0 auto;transform:rotate('+turn+'deg)">'+geoMark(isLine, tp?tp.symbol:0, tint).replace('width="34" height="34"','width="40" height="40"')+'</div>'+(unit&&unit.name?'<div style="font-size:13px;font-weight:600;color:'+tint+';white-space:nowrap;overflow:hidden">'+unit.name.replace(/</g,'')+'</div>':'');
+          const svg=(typeof geoMark==='function')?geoMark(isLine, tp?tp.symbol:0, tint):'';
+          mark.innerHTML='<div style="width:40px;height:40px;margin:0 auto;transform:rotate('+turn+'deg)">'+(svg?svg.replace('width="34" height="34"','width="40" height="40"'):'')+'</div>'+(unit&&unit.name?'<div style="font-size:13px;font-weight:600;color:'+tint+';white-space:nowrap;overflow:hidden">'+unit.name.replace(/</g,'')+'</div>':'');
           const dip=document.createElement('div'); dip.style.cssText='font-size:17px;min-width:78px';
           dip.innerHTML=t('شیب')+': <b>'+Math.round(Number(r.dipAmount)||0)+'</b>';
           const az=document.createElement('div'); az.style.cssText='flex:1;min-width:0;font-size:17px';
@@ -5088,7 +5092,7 @@ function initCadCanvas(){
           wrap.append(actions, face); list.appendChild(wrap);
         });
       }
-    }).catch(()=>{ list.innerHTML='<div style="color:#f87171">'+t('عکس‌ها خوانده نشد.')+'</div>'; });
+    }).catch(()=>{ if(!list.children.length) list.innerHTML='<div style="color:#f87171">'+t('عکس‌ها خوانده نشد.')+'</div>'; });
   };
   function openViewer(p, url){
     notesViewerId=p.id;
@@ -5168,9 +5172,15 @@ function initCadCanvas(){
     if(az) az.textContent=headOk()?Math.round(cadTrueHeading)+'°':'—';
   }
   let dialTimer=null;
+  function openFileCam(){
+    const file=document.getElementById('notes-file');
+    if(!file){ setStatus(t('دوربین روی این دستگاه نیست.')); return; }
+    file.setAttribute('capture', notesFacing==='user'?'user':'environment');
+    file.click();
+  }
   async function openCam(){
     if(!notesTarget||!wpById(notesTarget)){ setStatus(t('اول با سنجاق یک نقطه انتخاب کنید.')); return; }
-    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ setStatus(t('دوربین روی این دستگاه نیست.')); return; }
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ openFileCam(); return; }
     try{
       if(notesStream) notesStream.getTracks().forEach(t=>t.stop());
       notesStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:notesFacing}},audio:false});
@@ -5180,7 +5190,7 @@ function initCadCanvas(){
       try{ await v.play(); }catch(e){}
       if(dialTimer) clearInterval(dialTimer);
       dialTimer=setInterval(drawDial,200); drawDial();
-    }catch(e){ setStatus(t('دوربین روی این دستگاه نیست.')); }
+    }catch(e){ openFileCam(); }
   }
   function closeCam(){
     document.getElementById('notes-cam').style.display='none';
