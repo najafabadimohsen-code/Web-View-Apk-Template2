@@ -3226,6 +3226,7 @@ function surveyPaintList(){
 }
 (function(){
   let row=null, front=null, x0=0, y0=0, horiz=false, pid=null, base=0, lastX=0, lx=0, lt=0, vx=0;
+  window.surveySwipeSwallow=0;
   const ease='margin-left .18s cubic-bezier(.2,.8,.2,1)';
   function shift(f, px, anim){
     if(!f) return;
@@ -3269,6 +3270,7 @@ function surveyPaintList(){
     const w=Number(r.dataset.sw)||120;
     const open=vx>-0.35 && (lastX>w*0.34 || vx>0.45);
     surveySwipeMoved=true;
+    window.surveySwipeSwallow=performance.now()+280;
     surveySwipeId=open?r.dataset.sid:'';
     shift(f, open?w:0, true);
   }
@@ -3688,7 +3690,8 @@ document.addEventListener('click',ev=>{
     if(navBtn.dataset.nav){ cadNavSet(navBtn.dataset.nav); return; }
   }
   const b=ev.target.closest&&ev.target.closest('#cad-survey-panel [data-sv]');
-  if(surveySwipeMoved){ surveySwipeMoved=false; return; }
+  if(surveySwipeMoved && performance.now()<window.surveySwipeSwallow){ surveySwipeMoved=false; return; }
+  surveySwipeMoved=false;
   if(!b){ if(surveySwipeId && typeof surveySwipeClose==='function') surveySwipeClose(); return; }
   const act0=b.dataset.sv;
   const isAct=act0==='del'||act0==='edit'||act0==='go'||act0==='tdel';
