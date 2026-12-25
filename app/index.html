@@ -273,12 +273,35 @@ body:not(.map-full) .drawer-item.active{background:rgba(37,99,235,.22)}
 #bench-filebar .doc{color:#60a5fa;font-weight:700}
 #bench-count{margin-inline-start:auto}
 
+
+#lang-gate{position:fixed;inset:0;z-index:10000;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:center;padding:24px}
+#lang-gate .box{width:min(420px,100%);background:#1e293b;border-radius:18px;padding:22px;text-align:center}
+#lang-gate h2{font-size:1.25rem;margin-bottom:8px}
+#lang-gate p{color:#cbd5e1;font-size:.95rem;margin-bottom:16px}
+#lang-gate button{width:100%;margin-top:8px;padding:14px;border:0;border-radius:12px;font-size:1rem;font-weight:700;background:#2563eb;color:#fff}
+#lang-gate button.alt{background:#334155}
+.lang-seg{display:flex;gap:8px}
+.lang-seg button{flex:1;border:1px solid var(--border);background:#fff;color:#111;border-radius:12px;padding:12px;font-weight:700}
+.lang-seg button.on{background:#2563eb;color:#fff;border-color:#2563eb}
+body:not(.map-full) .lang-seg button{background:#1c1c1e;color:#f2f2f7;border-color:rgba(255,255,255,.18)}
+body:not(.map-full) .lang-seg button.on{background:#2563eb;color:#fff;border-color:#2563eb}
+
 </style>
 
 <!-- Inline Web App Manifest: works without any external file or network request. -->
 <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22%D9%85%D9%88%D9%82%D8%B9%DB%8C%D8%AA%E2%80%8C%DB%8C%D8%A7%D8%A8%20%D9%85%D8%B9%D8%AF%D9%86%22%2C%22short_name%22%3A%22%D9%85%D8%B9%D8%AF%D9%86%22%2C%22description%22%3A%22%D8%AA%D8%A8%D8%AF%DB%8C%D9%84%20%D9%85%D8%AE%D8%AA%D8%B5%D8%A7%D8%AA%20UTM%20%D9%88%20%D9%85%D8%AD%D9%84%DB%8C%D8%8C%20GPS%20%D9%88%20%D8%AA%D8%B4%D8%AE%DB%8C%D8%B5%20%D9%BE%D9%84%D9%87%20%D9%85%D8%B9%D8%AF%D9%86%22%2C%22lang%22%3A%22fa%22%2C%22dir%22%3A%22rtl%22%2C%22start_url%22%3A%22./index.html%22%2C%22scope%22%3A%22./%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22portrait%22%2C%22background_color%22%3A%22%23f8fafc%22%2C%22theme_color%22%3A%22%231e293b%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage/svg%2Bxml%2C%253Csvg%20xmlns%3D%2522http%253A%252F%252Fwww.w3.org%252F2000%252Fsvg%2522%20viewBox%3D%25220%200%20192%20192%2522%253E%253Crect%20width%3D%2522192%2522%20height%3D%2522192%2522%20rx%3D%252240%2522%20fill%3D%2522%25231e293b%2522%252F%253E%253Ctext%20x%3D%252296%2522%20y%3D%2522125%2522%20text-anchor%3D%2522middle%2522%20font-size%3D%2522100%2522%253E%25F0%259F%2593%258D%253C%252Ftext%253E%253C%252Fsvg%253E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image/svg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%2C%7B%22src%22%3A%22data%3Aimage/svg%2Bxml%2C%253Csvg%20xmlns%3D%2522http%253A%252F%252Fwww.w3.org%252F2000%252Fsvg%2522%20viewBox%3D%25220%200%20512%20512%2522%253E%253Crect%20width%3D%2522512%2522%20height%3D%2522512%2522%20rx%3D%2522100%2522%20fill%3D%2522%25231e293b%2522%252F%253E%253Ctext%20x%3D%2522256%2522%20y%3D%2522325%2522%20text-anchor%3D%2522middle%2522%20font-size%3D%2522270%2522%253E%25F0%259F%2593%258D%253C%252Ftext%253E%253C%252Fsvg%253E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image/svg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D">
 </head>
 <body>
+
+<div id="lang-gate" style="display:none" role="dialog" aria-modal="true">
+  <div class="box">
+    <h2>زبان برنامه / Language</h2>
+    <p>فارسی یا English را انتخاب کنید. بعداً از تنظیمات هم می‌توانید عوض کنید.</p>
+    <button type="button" onclick="setAppLang('fa')">فارسی</button>
+    <button type="button" class="alt" onclick="setAppLang('en')">English</button>
+  </div>
+</div>
+
 
 <button id="global-menu-btn" type="button" title="منو" aria-label="باز کردن منو"><span style="display:flex;flex-direction:column;gap:5px"><span style="display:block;width:18px;height:2px;background:currentColor;border-radius:2px"></span><span style="display:block;width:18px;height:2px;background:currentColor;border-radius:2px"></span><span style="display:block;width:18px;height:2px;background:currentColor;border-radius:2px"></span></span></button>
 <header class="app-header">
@@ -724,6 +747,14 @@ body:not(.map-full) .drawer-item.active{background:rgba(37,99,235,.22)}
   </div></div>
   <!-- تب ۴ -->
   <div id="tab-settings" class="tab-content">
+
+    <div class="card" id="lang-settings-card">
+      <div class="card-header">زبان برنامه</div>
+      <div class="lang-seg">
+        <button type="button" id="lang-btn-fa" onclick="setAppLang('fa')">فارسی</button>
+        <button type="button" id="lang-btn-en" onclick="setAppLang('en')">English</button>
+      </div>
+    </div>
     <div class="card">
       <div class="card-header">مبدأ مختصات محلی (Origin)</div>
       <div class="field"><label>Origin X (X0)</label><input type="number" step="any" id="set-x0"></div>
@@ -847,6 +878,55 @@ body:not(.map-full) .drawer-item.active{background:rgba(37,99,235,.22)}
 // Drawer logic
 const hamburgerBtn = document.getElementById('hamburger-btn');
 const sideDrawer = document.getElementById('side-drawer');
+
+const LANG_KEY="kavosh_lang";
+let appLang=localStorage.getItem(LANG_KEY)||"";
+const I18N_EN={"پروژه‌ها":"Projects","نقشه":"Map","شیب سنج":"Clinometer","عکس/یادداشت":"Photo / note","موقعیت زنده":"Live position","تشخیص پله":"Bench","تبدیل دستی":"Manual convert","شیب رمپ":"Ramp slope","تنظیمات":"Settings","راهنمای برنامه":"Guide","کاوش‌نگار":"KavoshNegar","بستن":"Close","انصراف":"Cancel","تأیید":"OK","ذخیره":"Save","حذف":"Delete","ویرایش":"Edit","جدید":"New","خروجی":"Export","تعویض":"Switch","لایسنس":"License","فعال‌سازی":"Activate","نسخه رایگان":"Free edition","نسخه فعال‌شده":"Licensed","شناسه دستگاه":"Device ID","وضعیت":"Status","کپی شناسه دستگاه":"Copy device ID","ورود کد فعال‌سازی":"Enter activation code","محاسبه و تولید کد لایسنس":"Generate license code","کپی کد لایسنس برای ارسال":"Copy license code","فعال‌سازی آنی همین دستگاه (بدون نیاز به کد)":"Activate this device now","پنل مدیریت و صدور لایسنس":"Admin license panel","تولید کلید فعال‌سازی آفلاین":"Offline activation key","شناسه دستگاه کاربر":"User device ID","مبدأ مختصات محلی (Origin)":"Local origin","زاویه و مقیاس شبکه":"Grid angle and scale","زاویه دوران (درجه)":"Rotation (degrees)","ضریب مقیاس (Scale)":"Scale factor","پارامترهای پله معدن":"Bench parameters","ارتفاع مبنا (m)":"Reference elevation (m)","ارتفاع هر پله (m)":"Bench height (m)","شماره پله = (ارتفاع مبنا − Z) ÷ ارتفاع پله":"Bench = (reference elevation − Z) ÷ bench height","بازنشانی به ۱۸۰۰ و ۱۵":"Reset to 1800 and 15","فایل نقاط معدن":"Mine points file","هیچ فایلی بارگذاری نشده است":"No file loaded","پاک کردن داده‌های ذخیره شده":"Clear saved data","ذخیره تغییرات پارامترها":"Save parameter changes","بازنشانی همه به مقادیر پیش‌فرض":"Reset all to defaults","زبان برنامه":"App language","مختصات محلی معدن":"Local mine coordinates","اطلاعات خام GPS":"Raw GPS","طول جغرافیایی":"Longitude","عرض جغرافیایی":"Latitude","ارتفاع (m)":"Elevation (m)","دقت GPS":"GPS accuracy","ماهواره":"Satellites","سرعت":"Speed","جهت":"Heading","محاسبه و تبدیل":"Calculate","نتیجه محاسبه":"Result","کپی نتیجه":"Copy result","مختصات ورودی":"Input coordinates","ذخیره در نقشه CAD":"Save to CAD map","ذخیره در وی‌پوینت‌های نقشه CAD":"Save as CAD waypoint","نام وی‌پوینت":"Waypoint name","نوع نقطه":"Point type","ناحیه (Zone)":"Zone","نیمکره":"Hemisphere","شمالی (N)":"North (N)","جنوبی (S)":"South (S)","تشخیص پله معدن":"Bench detection","تحلیل موقعیت در معدن":"Position in the pit","شماره پله و جبهه معدن":"Bench and face","جبهه معدن (Sector)":"Pit face (sector)","نزدیک‌ترین نقطه (ID)":"Nearest point (ID)","فاصله افقی تا نقطه":"Horizontal distance","تراز ارتفاعی (Z)":"Elevation (Z)","Easting نقطه":"Point Easting","Northing نقطه":"Point Northing","ارتفاع مبنا (تنظیمات)":"Reference elevation (settings)","ارتفاع پله (تنظیمات)":"Bench height (settings)","شروع برداشت":"Start survey","پایان برداشت":"Stop survey","برداشت مسیر رمپ":"Ramp path survey","پاک کردن مسیر":"Clear path","شیب متوسط":"Average grade","مقدار شیب":"Slope","جهت شیب":"Dip direction","عکس و یادداشت":"Photo and note","یادداشت":"Note","ثبت":"Save","انتخاب نقطه":"Pick point","بارگذاری DXF":"Load DXF","لایه‌بندی":"Layers","شفافیت:":"Opacity:","نقاط مسیر":"Path points","سکشن دوبعدی":"2D section","TIFF/نقشه":"TIFF / map","نسخه ۱.۰":"Version 1.0","مثال: 372500.45":"e.g. 372500.45","مثال: 3256505":"e.g. 3256505","مثال: 599540":"e.g. 599540","مثال: 98200":"e.g. 98200","شناسه کپی شد.":"Device ID copied.","کد لایسنس کپی شد.":"License code copied.","کد واردشده معتبر نیست.":"That code is not valid.","این دستگاه با موفقیت فعال شد.":"This device is now activated.","فعال‌سازی با موفقیت انجام شد.":"Activation succeeded.","شناسه دستگاه را وارد کنید.":"Enter the device ID.","تغییرات پارامترها با موفقیت ذخیره شد.":"Parameters saved.","همه پارامترها به مقادیر پیش‌فرض بازگشت.":"All parameters were reset.","لطفاً هر دو مقدار را به درستی به عدد وارد کنید.":"Enter both values as numbers.","هیچ نقطه معتبری یافت نشد. فایل باید حداقل ۴ ستون (ID, X, Y, Z) داشته باشد.":"No valid points. The file needs at least 4 columns (ID, X, Y, Z).","دقت GPS کم است؛ این نقطه ثبت نشد.":"GPS accuracy is too low; this point was not saved.","نقطه ثبت شد. به راه رفتن ادامه دهید.":"Point saved. Keep walking.","در حال برداشت. روی رمپ راه بروید.":"Surveying. Walk along the ramp.","مسیر کوتاه است. چند متر دیگر روی رمپ راه بروید.":"The path is short. Walk a few more meters.","هشدار ایمنی: شیب از حد ۱۲٪ بیشتر است.":"Safety warning: grade is over 12%.","توجه ایمنی: شیب بیش از ۱۰٪ است؛ شیب معمول رمپ معدن حدود ۸ تا ۱۰٪ است.":"Caution: grade is over 10%. A typical mine ramp is about 8–10%.","شیب در محدوده معمول ۸ تا ۱۰٪ یا کمتر قرار دارد.":"Grade is within the usual 8–10% or less.","اول GPS را در تب موقعیت زنده بگیرید.":"Get a GPS fix on the Live position tab first.","موقعیت GPS به‌روز است":"GPS position is current","در انتظار دریافت موقعیت GPS":"Waiting for GPS","پروژه جدید":"New project","تعویض پروژه":"Switch project","نام خالی است.":"Name is empty.","این نام قبلاً استفاده شده.":"That name is already used.","پروژه بازیابی شد.":"Project restored.","فایل زیپ خوانده نشد.":"Could not read the zip file.","ذخیره شد.":"Saved.","ذخیره انجام نشد.":"Save failed.","عکس ذخیره شد.":"Photo saved.","عکس ذخیره نشد":"Photo was not saved","یادداشت ذخیره شد.":"Note saved.","بدون یادداشت":"No note","مسیر پاک شد.":"Path cleared.","نقطه پیدا نشد.":"Point not found.","اول یک نقطه انتخاب کنید.":"Select a point first.","نقطه‌ای نیست.":"No points.","نقطه‌ای ثبت نشده است.":"No points yet.","مسیری ثبت نشده است.":"No path yet.","قطب‌نما: لمس برای شمال بالا، نگه داشتن برای حالت شمال دستگاه":"Compass: tap for north-up, hold for heading-up","حالت شمال دستگاه فعال؛ لمس برای شمال بالا":"Heading-up is on; tap for north-up","ادمین — فعال":"Admin — on","نتیجه (مختصات UTM)":"Result (UTM)","فایل CSV ذخیره‌شده":"Saved CSV file","نمایش":"Show","مخفی کردن":"Hide","شروع":"Start","پایان":"End","نام":"Name","طول":"Length","ارتفاع":"Elevation","نقطه":"Point","نقاط":"Points","مسیرها":"Tracks","پروژه":"Project","شمال":"North","جنوب":"South","شرق":"East","غرب":"West","شرقی":"East","غربی":"West","شمالی":"North","جنوبی":"South","شمال‌شرق":"NE","جنوب‌شرق":"SE","شمال‌غرب":"NW","جنوب‌غرب":"SW","مرکز":"Center","ساخت":"Create","ورودی":"Import","برگشت":"Back","تراز ارتفاعی":"Elevation","طول افقی":"Horizontal length","بیشینه سرعت":"Max speed","میانگین سرعت":"Average speed","بازه ارتفاع":"Elevation range","ناوبری فعال":"Navigation on","به مقصد رسیده‌اید":"You have arrived","ذخیره نقطه در مرکز نقشه":"Save point at map center","انتخاب نقطه در مرکز نقشه":"Pick point at map center","نمایش نام نقاط":"Show point names","مخفی کردن نام نقاط":"Hide point names","نمایش ماهواره":"Show imagery","مخفی کردن ماهواره":"Hide imagery","شروع ضبط مسیر":"Start track","توقف ضبط مسیر":"Stop track","فایل TIFF معتبر نیست":"Not a valid TIFF","فرمت TIFF نامعتبر است":"Invalid TIFF format","فقط فایل‌های TIFF غیرفشرده پشتیبانی می‌شوند.":"Only uncompressed TIFF files are supported.","دوربین روی این دستگاه نیست.":"This device has no camera.","تصویر دوربین هنوز آماده نیست. یک لحظه صبر کنید.":"The camera image is not ready yet.","برای این نقطه هنوز عکسی نیست.":"This point has no photo yet.","مرورگر از GPS پشتیبانی نمی‌کند":"This browser has no GPS","صبر کنید تا جهت قطب‌نما مشخص شود.":"Wait until the compass heading is ready.","شیب هنوز مشخص نیست. گوشی را روی صفحه بگذارید.":"Slope is not ready. Lay the phone on the surface.","در حال آماده‌سازی نسخه پشتیبان… لطفاً صبر کنید.":"Preparing the backup… please wait.","فایل آماده است. روی پیوند بزنید و مسیر ذخیره را انتخاب کنید.":"The file is ready. Tap the link and choose where to save it.","نقطه یا مسیر قابل نمایشی روی بوم نیست.":"Nothing to draw on the canvas.","برای نمودار حداقل دو نقطه لازم است.":"The chart needs at least two points.","صفحه را عوض نمی‌کند؛ فایلی با زون دیگر باز نمی‌شود.":"The page zone stays fixed; a file from another zone will not open.","زون صفحه ":"Page zone ","فایل فعال: ":"Active file: ","ثبت شد: ":"Saved: ","خطای GPS: ":"GPS error: ","North (شمالی)":"North","North-East (شمال شرقی)":"North-East","East (شرقی)":"East","South-East (جنوب شرقی)":"South-East","South (جنوبی)":"South","South-West (جنوب غربی)":"South-West","West (غربی)":"West","North-West (شمال غربی)":"North-West","Center (مرکز پیت)":"Pit center"," · ضبط":" · rec"," · در حال ضبط":" · recording","بدون شرح":"No description","پروژه ۱":"Project 1","نامشخص":"Unknown","ذخیره لغو شد.":"Save cancelled.","محاسبه انجام شد.":"Calculated.","داده نامعتبر است":"Invalid data","نقطه معتبری یافت نشد":"No valid point found","انتخاب برای حذف":"Select to delete","اول با سنجاق یک نقطه انتخاب کنید.":"Pin a point first.","رسیدید؛ لمس برای تغییر یا لغو":"Arrived; tap to change or cancel","رمپ بین پله ":"Ramp between benches ","رمپ روی پله ":"Ramp on bench ","شیب متوسط رمپ ":"Average ramp grade ","در مرکز معدن":"At pit center","در سمت ":" on the "," دارای شیب متوسط ":" with average grade ","متر":"m","درجه ":" deg "," نقطه":" points","نقطه ":"Point ","پروژه ":"Project ","فایل «":"File “","» بارگذاری شد — ":"” loaded — ","» بازیابی شد — ":"” restored — ","فایل ذخیره‌شده «":"Saved file “"," (بازیابی)":" (restored)"," (بازیابی ":" (restored "," (ذخیره‌شده برای دفعات بعد)":" (saved for next time)","انتخاب مسیر و ذخیره: ":"Choose a track and save: ","شناسه دستگاه: ":"Device ID: ","است.":""," تا ":" to "," معدن":" mine","٪ و جهت ":"% bearing ","با موفقیت ذخیره شد":"Saved","بازیابی داده ذخیره‌شده ناموفق بود؛ لطفاً فایل CSV را دوباره بارگذاری کنید.":"Could not restore the saved data. Load the CSV again.","ذخیره CSV در حافظه محلی ناموفق بود:":"Could not save the CSV on this device:"," (ذخیره در دستگاه ناموفق بود؛ فضای حافظه را بررسی کنید)":" (could not save on this device; check storage)","پاک کردن CSV از حافظه محلی ناموفق بود:":"Could not clear the saved CSV:","بازیابی CSV ذخیره‌شده ناموفق بود:":"Could not restore the saved CSV:","فایل معتبر نیست.":"The file is not valid.","فایل KML معتبر نیست.":"The KML file is not valid.","فایل CSV معتبر نیست.":"The CSV file is not valid.","نام نقطه نمی‌تواند خالی باشد.":"The point name cannot be empty.","مختصات Easting و Northing باید عدد معتبر باشند.":"Easting and Northing must be valid numbers.","بکاپ با عکس‌ها برگشت.":"Backup with photos restored.","بکاپ عکس‌ها ساخته نشد.":"Could not build the photo backup.","فایل بکاپ نیست":"Not a backup file","خطا در بکاپ: ":"Backup error: ","خطا در ورود ":"Import error ","هیچ نقطه یا مسیری در فایل پیدا نشد.":"No points or tracks were found in the file.","ثبت شد روی ":"Saved on ","نقطه‌ای را بزنید تا شیب روی همان نقطه ذخیره شود.":"Tap a point to save the slope on it.","ابتدا موقعیت GPS را در تب «موقعیت زنده» دریافت کنید.":"Get a GPS fix on the Live position tab first.","ابتدا در تب «موقعیت زنده» موقعیت GPS را دریافت کنید.":"Get a GPS fix on the Live position tab first.","فایل TIFF فاقد اطلاعات ژئورفرنس (GeoTIFF) معتبر است یا موقعیت مکانی آن شناسایی نشد.":"This TIFF has no valid GeoTIFF georeference.","خطا در بارگذاری فایل TIFF: ":"Could not load the TIFF: ","خطا در خواندن فایل TIFF.":"Could not read the TIFF file.","خطا در خواندن فایل DXF: ":"Could not read the DXF: ","خطا در خواندن فایل.":"Could not read the file.","ماهواره…":"Imagery…","شرح":"Description","زبان برنامه / Language":"App language","فارسی یا English را انتخاب کنید. بعداً از تنظیمات هم می‌توانید عوض کنید.":"Choose Persian or English. You can change this later in Settings.","فارسی یا English. You can change this later in Settings.":"Persian or English. You can change this later in Settings.","فارسی":"Persian","مدیریت و نقشه‌برداری معدن":"Mine survey and mapping","فعال‌سازی کاوش‌نگار":"Activate KavoshNegar","با شماره تلفن ۰۹۰۳۷۲۰۵۵۰۰ جهت گرفتن لایسنس تماس بگیرید.":"Call 09037205500 to get a license.","مختصات UTM (WGS84)":"UTM coordinates (WGS84)","دریافت و به‌روزرسانی GPS":"Get and update GPS","زون:":"Zone:","هنوز فایلی بارگذاری نشده است":"No file loaded yet","برای بارگذاری فایل نقاط معدن، لطفاً به برگه «تنظیمات» بروید و فایل اکسل/CSV خود را انتخاب کنید.":"To load mine points, open Settings and choose your CSV file.","در حال دریافت سیگنال GPS...":"Waiting for a GPS signal...","نقطه با مختصات UTM ذخیره می‌شود: در حالت UTM همان ورودی، و در حالت محلی نتیجهٔ تبدیل.":"The point is saved in UTM: the entered values in UTM mode, or the converted result in local mode.","شروع را بزنید و روی رمپ راه بروید تا پایان. هر چند متر یک نقطهٔ GPS با ارتفاع ثبت می‌شود. شیب از برازش پایدار ارتفاع روی طول مسیر حساب می‌شود و نقطه‌های پرت کنار گذاشته می‌شوند. اگر فایل پله بار شده باشد، شمارهٔ پله و سمت معدن هم در جمله می‌آید.":"Tap Start and walk the ramp until you finish. A GPS point with elevation is stored every few meters. Grade is a robust fit of elevation versus distance, and outliers are dropped. If a bench file is loaded, the bench number and pit side are included.","نقاط ثبت‌شده":"Recorded points","شروع را بزنید و روی رمپ حرکت کنید.":"Tap Start and walk along the ramp.","محور افقی مسافت روی مسیر است و محور عمودی ارتفاع. نقطه‌های خاکستری پرت تشخیص داده شده‌اند.":"Horizontal axis is distance along the path; vertical axis is elevation. Gray points were marked as outliers.","نتیجه":"Result","نقاط پذیرفته / پرت":"Accepted / outliers","در حال دریافت موقعیت":"Getting position","✎ یادداشت عکس":"✎ Photo note","📍 موقعیت":"📍 Position","کاوش‌نگار ابزاری جامع و همراه برای آشنایی با ابزارها و شیوه استفاده":"KavoshNegar is a field companion for the tools and how to use them","معرفی نرم‌افزار تخصصی کاوش‌نگار":"About KavoshNegar","کاوش‌نگار برای ساده‌سازی کارهای روزمره نقشه‌برداری و پایش معدن طراحی شده است. ابزارهای موقعیت‌یابی، مدیریت عوارض، تبدیل مختصات و محاسبه شیب را در یک محیط یکپارچه در اختیار شما می‌گذارد.":"KavoshNegar is built for everyday mine survey and monitoring. Positioning, feature management, coordinate conversion, and slope calculation sit in one place.","موقعیت‌یابی زنده و مختصات UTM":"Live position and UTM","در بخش موقعیت زنده، موقعیت دستگاه و مختصات آن را مشاهده کنید. نمایش مختصات UTM به تنظیمات سیستم مختصات انتخاب‌شده وابسته است؛ برای نتیجه دقیق، زون و تنظیمات را بررسی کنید.":"In Live position, watch the device location and its coordinates. UTM depends on the coordinate settings you chose; check the zone and settings for an accurate result.","نقشه CAD و مدیریت عوارض نقشه‌برداری":"CAD map and survey features","در نقشه CAD عوارض و نقاط نقشه‌برداری را مرور و مدیریت کنید. از ابزارهای نمایش و کنترل نقشه برای دسترسی سریع‌تر به اطلاعات مکانی استفاده کنید.":"On the CAD map, review and manage survey features and points. Use the display tools to reach spatial information faster.","ورود و خروجی داده‌ها":"Import and export","داده‌های KML، DXF و CSV را برای استفاده در گردش‌کار نقشه‌برداری وارد یا صادر کنید. هنگام ورود اطلاعات، نام‌های تکراری قابل بررسی‌اند و می‌توانید موردهای موجود را بازنویسی کنید یا داده‌های تازه را بیفزایید.":"Import or export KML, DXF, and CSV for your survey workflow. Duplicate names can be reviewed so you can replace existing items or add the new ones.","پایش هوشمند پله‌ها":"Bench monitoring","از بخش تشخیص پله برای بررسی داده‌های CSV و مدل ارتفاعی و پایش پله‌های معدن استفاده کنید. برای تحلیل درست، مطمئن شوید فایل ورودی و داده‌های ارتفاعی با هم سازگارند.":"Use Bench to review the CSV and elevation model and to monitor mine benches. For a correct result, the input file and elevation data must match.","تبدیل دستی مختصات":"Manual coordinate conversion","مختصات را بین WGS84 و UTM تبدیل کنید و برای بازگشت به مختصات جغرافیایی از تبدیل معکوس بهره ببرید. زون UTM مناسب منطقه را پیش از تبدیل انتخاب کنید.":"Convert between WGS84 and UTM, and use the inverse conversion to return to geographic coordinates. Choose the UTM zone for the area before converting.","محاسبه شیب رمپ معدنی":"Mine ramp grade","شیب از مسیر چندنقطه‌ای GPS حساب می‌شود. شروع و پایان را بزنید و روی رمپ راه بروید. نقاط پرت با برازش آماری حذف می‌شوند و سکشن دوبعدی مسیر نشان داده می‌شود. اگر فایل پله بار شده باشد شماره پله و سمت معدن هم نوشته می‌شود.":"Grade comes from a multi-point GPS path. Tap start and finish and walk the ramp. Outliers are removed by a statistical fit, and a 2D section of the path is shown. If a bench file is loaded, the bench number and pit side are included.","تنظیمات و ذخیره‌سازی محلی":"Settings and local storage","در تنظیمات، گزینه‌های مرتبط با مختصات و داده‌های برنامه را مدیریت کنید. اطلاعاتی که برنامه به‌صورت محلی ذخیره می‌کند از همان دستگاه در دسترس خواهد بود.":"In Settings, manage coordinate options and app data. What the app stores locally stays on this device.","توسعه‌دهنده و طراح: محسن نجف‌آبادی":"Developer and designer: Mohsen Najafabadi","نسخه ۱.۰ — کاوش‌نگار":"Version 1.0 — KavoshNegar","شمال‌شرقی":"Northeast","جنوب‌شرقی":"Southeast","جنوب‌غربی":"Southwest","شمال‌غربی":"Northwest","مسافت":"Distance"," درجه ":" deg "," است.":"."," است. انتخاب ":". Choosing "," صفحه را عوض نمی‌کند؛ فایلی با زون دیگر باز نمی‌شود.":" does not change the page; a file from another zone will not open.","    مسیر ":"    Track ","    عکس …":"    Photo …","    عکس ":"    Photo ","    عکس 0":"    Photo 0","مسیر-":"Track-","ناوبری به نقطه":"Navigate to point","روی نقشه":"On the map","ورود KML":"Import KML","خروجی KML":"Export KML","ورود CSV":"Import CSV","خروجی CSV":"Export CSV","ورود DXF":"Import DXF","خروجی DXF":"Export DXF","بکاپ کامل (نقطه و عکس)":"Full backup (points and photos)","بازگردانی بکاپ":"Restore backup","مدت":"Duration","، ":", ","آیا می‌خواهید اطلاعات جایگزین شوند یا با نام جدید اضافه گردند؟":"Replace the existing items, or add them under new names?","ویرایش نقطه":"Edit point","بکاپ":"Backup","زون TIFF (":"TIFF zone (",") با زون DXF روی صفحه (":") does not match the DXF zone on this page (",") یکی نیست. فایل باز نشد.":"). The file was not opened.",") با زون صفحه (":") does not match the page zone (","حالت Heading-Up فعال؛ لمس برای شمال بالا":"Heading-up is on; tap for north-up","قطب‌نما: لمس برای شمال بالا، نگه داشتن برای Heading-Up":"Compass: tap for north-up, hold for heading-up","زون DXF (":"DXF zone (",") با زون TIFF روی صفحه (":") does not match the TIFF zone on this page (","خطواره":"Lineament","گسل":"Fault","درزه":"Joint","چین":"Fold","رگه":"Vein","کنتاکت":"Contact","نمونه":"Sample","سایر":"Other","زمان":"Time","عکس‌ها خوانده نشد.":"Photos could not be read.","کد لایسنس ":"License code ","پنل مدیریت و صدور لایسنس (محسن نجف‌آبادی)":"License admin (Mohsen Najafabadi)","شناسه دستگاه کاربر (متقاضی)":"User device ID","نقشه CAD قفل است":"CAD map is locked","برای مشاهده و استفاده از نقشه CAD، فعال‌سازی لایسنس لازم است.":"A license is required to use the CAD map.","نسخه فعال":"Licensed","نقاط و مسیرها":"Points and tracks","تمام":"Done","باشد":"OK","برای انتخاب نقطه بزنید":"Tap to pick a point","زنده":"Live","نام نقطه (اختیاری)":"Point name (optional)","تبدیل متن خروجی به UTF-8 ناموفق بود.":"Could not encode the export as UTF-8.","با سنجاق یک نقطه انتخاب کنید. عکس‌ها فقط زیر همان نقطه نمایش داده می‌شوند.":"Pin a point first. Photos are shown only under that point.","یادداشت نقطه":"Point note","عکس بدون مختصات یا آزیموت ذخیره نشد":"Photo not saved: missing coordinates or azimuth","نمایش نقطه روی نقشه":"Show point on the map","یادداشت عکس":"Photo note","موقعیت":"Position","انتخاب از عکس‌های قبلی":"Choose from existing photos","مختصات محلی":"Local coordinates","اطلاعات GPS":"GPS info","دقت افقی":"Horizontal accuracy","در حال دریافت موقعیت GPS...":"Waiting for GPS...","به‌روزرسانی موقعیت":"Update position","UTM من":"My UTM","%.2f متر":"%.2f m","نوع تبدیل":"Conversion type","مثال: نقطه 1":"Example: Point 1","مثال: 1250":"Example: 1250","مدیریت سیستم و ادمین":"Admin","مدیریت و صدور لایسنس کاربران":"Issue user licenses","قفل/بازنشانی حالت ادمین و لایسنس":"Lock admin and license","وضعیت لایسنس":"License","وضعیت: فعال":"Status: active","وضعیت: رایگان / فعال‌نشده":"Status: free / not activated","ورود کد لایسنس ":"Enter license code","فایل اکسل نقاط معدن (پیت)":"Mine points file (pit)","در حال حاضر هیچ فایلی بارگذاری نشده است.":"No file is loaded.","فایل بارگذاری شده:":"Loaded file:","تعداد کل نقاط:":"Point count:","مرکز تقریبی پیت (X / Y):":"Approximate pit center (X / Y):","بارگذاری فایل نقاط (CSV/اکسل)":"Load points (CSV)","بارگذاری مجدد / تعویض فایل":"Replace file","حذف داده‌های فایل جاری":"Clear current file","زاویه دوران (درجه):":"Rotation (degrees):","ضریب مقیاس (Scale):":"Scale:","شماره پله = (ارتفاع مبنا − Z) ÷ ارتفاع پله. ارتفاع پله باید بزرگ‌تر از صفر باشد.":"Bench = (reference − Z) ÷ bench height. Bench height must be greater than zero.","ارتفاع مبنا (m):":"Reference elevation (m):","ارتفاع هر پله (m):":"Bench height (m):","در سمت شمال معدن":"On the north side of the pit","در سمت شمال‌شرق معدن":"On the northeast side of the pit","در سمت شرق معدن":"On the east side of the pit","در سمت جنوب‌شرق معدن":"On the southeast side of the pit","در سمت جنوب معدن":"On the south side of the pit","در سمت جنوب‌غرب معدن":"On the southwest side of the pit","در سمت غرب معدن":"On the west side of the pit","در سمت شمال‌غرب معدن":"On the northwest side of the pit","شروع را بزنید و روی رمپ راه بروید تا پایان. هر چند متر یک نقطه GPS با ارتفاع ثبت می‌شود. شیب از برازش پایدار تیل–سن روی طول مسیر به دست می‌آید و نقطه‌های پرت کنار گذاشته می‌شوند.":"Tap Start and walk the ramp until you finish. A GPS point with elevation is stored every few meters. Grade is a Theil–Sen fit along the path, and outliers are dropped.","محور افقی مسافت مسیر است و محور عمودی ارتفاع. نقطه‌های خاکستری پرت هستند.":"Horizontal axis is path distance; vertical axis is elevation. Gray points are outliers.","در انتظار GPS دقیق…":"Waiting for a precise GPS fix…","DXF ذخیره‌شده":"Saved DXF","فایل DXF ذخیره‌شده شامل موجودیت قابل نمایش نیست.":"The saved DXF has nothing to display.","نقشه ذخیره‌شده":"Saved map","ثبت نقطه":"Save point","عدم ثبت نقطه":"Don't save point","توقف ثبت ترک":"Stop track","شروع ثبت ترک":"Start track","توقف ناوبری":"Stop navigation","فهرست نقاط و ترک‌ها":"Points and tracks","بستن لایه‌ها":"Close layers","لایه‌ها":"Layers","حذف لایه DXF":"Remove DXF layer","حذف لایه رستر / نقشه":"Remove raster / map","شفافیت نقشه":"Map opacity","فاصله: %@  •  سمت شبکه: %.0f°":"Distance: %@  •  Grid bearing: %.0f°","دنبال‌کردن":"Follow","زوم روی نقاط و مسیرها":"Zoom to points and tracks","مقصد ناوبری حذف شده است.":"The navigation target was removed.","فایل DXF شامل موجودیت قابل نمایش نیست.":"The DXF has nothing to display.","فرمت تصویر قابل خواندن نیست.":"The image format could not be read.","زون UTM در TIFF پیدا نشد. زون را دستی انتخاب کنید و دوباره باز کنید.":"No UTM zone was found in the TIFF. Choose the zone manually and open it again.","زون UTM این TIFF مشخص نیست و DXF روی صفحه است. فایل باز نشد.":"This TIFF has no UTM zone and a DXF is on the page. The file was not opened.","لغو ناوبری":"Cancel navigation","انتخاب نقطه مقصد":"Choose a destination","هنوز نقطه‌ای ثبت نشده است.":"No points saved yet.","شروع ناوبری به این نقطه و بازگشت به نقشه":"Navigate to this point and return to the map","پنهان کردن نقطه":"Hide point","نمایش نقطه":"Show point","جهت شیب %03.0f°   مقدار شیب %.0f°":"Dip direction %03.0f°   dip %.0f°","دقت افقی ±%.1f m":"Horizontal accuracy ±%.1f m","ناوبری":"Navigation","هنوز مسیری ثبت نشده است.":"No tracks saved yet.","ضبط":"Record","پنهان کردن مسیر":"Hide track","نمایش مسیر":"Show track","ورودی و خروجی":"Import and export","ورود اطلاعات KML":"Import KML","اطلاعات تکراری یافت شد":"Duplicate names found","جایگزین شود (Override)":"Replace","اضافه شود (بدون جایگزینی)":"Add without replacing","برخی از نقاط یا مسیرها همنام با اطلاعات موجود هستند:\\n":"Some points or tracks use names that already exist:\\n","\\nآیا می‌خواهید اطلاعات جایگزین شوند یا با نام جدید اضافه گردند؟":"\\nReplace the existing items, or add them under new names?","خطا در ورود KML":"KML import failed","باشه":"OK","خطای نامشخص":"Unknown error","در حال ضبط":"Recording","طول مسیر":"Track length","مقطع ارتفاعی":"Elevation profile","ارتفاع نسبت به فاصلهٔ طی‌شده روی مسیر":"Elevation versus distance along the track","سرعت از فاصله و زمان بین نقطه‌های ذخیره‌شده حساب شده، نه از فیلد جداگانهٔ GPS. بازه‌های کوتاه‌تر از ۰٫۵ ثانیه یا بلندتر از ۲ دقیقه در بیشینهٔ سرعت نادیده گرفته می‌شوند.":"Speed is computed from distance and time between saved points, not from a separate GPS field. Gaps shorter than 0.5 s or longer than 2 minutes are ignored for maximum speed.","جزئیات مسیر":"Track details","%.1f تا %.1f m":"%.1f to %.1f m","برای مقطع ارتفاعی حداقل دو نقطه لازم است.":"An elevation profile needs at least two points.","ارتفاع  %.1f m":"Elevation  %.1f m","فاصله  0":"Distance  0","جزئیات نقطه نشانه":"Waypoint details","لغو":"Cancel","ذخیره تغییرات انجام نشد.":"Changes were not saved.","راهنما":"Guide","خطای موقعیت GPS: ":"GPS error: ","مسیر ":"Track ","عکس ":"Photo ","فرمت خروجی پشتیبانی نمی‌شود: ":"Unsupported export format: ","ساخت فایل خروجی ناموفق بود: ":"Could not create the export file: ","ثبت شد  ":"Saved  "," روی نقشه":" on the map","زمان: ":"Time: ","مختصات: ":"Coordinates: ","ناوبری به ":"Navigate to ","نقاط (":"Points (","مسیرها (":"Tracks (","زون ":"Zone ","خطا در خواندن DXF: ":"Could not read the DXF: ","خطا در خواندن TIFF/تصویر: ":"Could not read the TIFF/image: ","  جهت ":"  bearing ","  مقدار ":"  amount ","فرمت نقطه نشانه":"Waypoint details","جزئیات نقطه‌ی نشانه":"Waypoint details","פרטי נקודת نشانه":"Waypoint details"};
+function t(s){ if(appLang!=="en"||s==null) return s; let k=String(s); if(Object.prototype.hasOwnProperty.call(I18N_EN,k)) return I18N_EN[k]; const keys=Object.keys(I18N_EN).sort((a,b)=>b.length-a.length); const letter=/[\u0600-\u06FF\u0590-\u05FF]/; for(const key of keys){ if(key.length<2||k.indexOf(key)<0) continue; const val=I18N_EN[key]; let i=0, out=""; while(i<k.length){ const at=k.indexOf(key,i); if(at<0){ out+=k.slice(i); break; } const before=at>0?k[at-1]:""; const after=(at+key.length<k.length)?k[at+key.length]:""; const clash=(letter.test(before)&&letter.test(key[0]))||(letter.test(after)&&letter.test(key[key.length-1])); if(clash){ out+=k.slice(i, at+1); i=at+1; continue; } out+=k.slice(i, at)+val; i=at+key.length; } k=out; } return k; }
+const __i18nOrig=new WeakMap();
+function applyAppLang(){
+  const en=appLang==="en";
+  document.documentElement.lang=en?"en":"fa";
+  document.title=t("کاوش‌نگار");
+  const gate=document.getElementById("lang-gate");
+  if(gate) gate.style.display=appLang? "none":"flex";
+  const faB=document.getElementById("lang-btn-fa"), enB=document.getElementById("lang-btn-en");
+  if(faB) faB.classList.toggle("on", !en);
+  if(enB) enB.classList.toggle("on", en);
+  const root=document.body;
+  const walker=document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode(n){
+    if(!n.parentElement) return NodeFilter.FILTER_REJECT;
+    const tag=n.parentElement.tagName;
+    if(tag==="SCRIPT"||tag==="STYLE") return NodeFilter.FILTER_REJECT;
+    if(n.parentElement.closest("#lang-gate")) return NodeFilter.FILTER_REJECT;
+    return NodeFilter.FILTER_ACCEPT;
+  }});
+  let n; while((n=walker.nextNode())){
+    if(!__i18nOrig.has(n)){
+      if(/[\u0600-\u06FF\u0590-\u05FF]/.test(n.nodeValue)) __i18nOrig.set(n, n.nodeValue);
+    }
+    if(__i18nOrig.has(n)){
+      const raw=__i18nOrig.get(n);
+      n.nodeValue=en?t(raw):raw;
+    }
+  }
+  document.querySelectorAll("[placeholder],[title],option").forEach(el=>{
+    if(el.hasAttribute("placeholder")){
+      if(!el.dataset.phFa) el.dataset.phFa=el.getAttribute("placeholder");
+      el.setAttribute("placeholder", en?t(el.dataset.phFa):el.dataset.phFa);
+    }
+    if(el.hasAttribute("title") && el.dataset.i18nTitle!=="0"){
+      if(!el.dataset.titleFa) el.dataset.titleFa=el.getAttribute("title");
+      el.setAttribute("title", en?t(el.dataset.titleFa):el.dataset.titleFa);
+    }
+  });
+}
+function setAppLang(code){
+  appLang=code==="en"?"en":"fa";
+  try{ localStorage.setItem(LANG_KEY, appLang); }catch(e){}
+  applyAppLang();
+}
+
 const drawerOverlay = document.getElementById('drawer-overlay');
 const drawerItems = document.querySelectorAll('.drawer-item');
 
@@ -865,6 +945,7 @@ function closeDrawer() {
 }
 
 function switchTab(id) {
+  if(typeof applyAppLang==='function') setTimeout(applyAppLang,0);
   if(id==='cad' && typeof licUnlocked==='function' && !licUnlocked()){ licOpenSheet(); return; }
   document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
   drawerItems.forEach(b => b.classList.remove('active'));
@@ -986,13 +1067,13 @@ function licPaint(){
   if(lock) lock.style.display=on?"none":"";
   const seal=document.getElementById("lic-seal"), st=document.getElementById("lic-seal-text"), act=document.getElementById("lic-drawer-act");
   if(seal) seal.textContent=on?"✅":"🔒";
-  if(st) st.textContent=on?"نسخه فعال‌شده":"نسخه رایگان";
+  if(st) st.textContent=on?t("نسخه فعال‌شده"):t("نسخه رایگان");
   if(act) act.style.display=on?"none":"";
   const id=licDeviceId();
   const a=document.getElementById("lic-device"), b=document.getElementById("lic-set-id"), c=document.getElementById("lic-set-state"), adm=document.getElementById("lic-admin");
-  if(a) a.textContent="شناسه دستگاه: "+id;
+  if(a) a.textContent=t("شناسه دستگاه: ")+id;
   if(b) b.textContent=id;
-  if(c) c.textContent=on?(admin?"ادمین — فعال":"نسخه فعال‌شده"):"نسخه رایگان";
+  if(c) c.textContent=on?(admin?t("ادمین — فعال"):t("نسخه فعال‌شده")):t("نسخه رایگان");
   if(adm) adm.style.display=admin?"block":"none";
 }
 function licOpenSheet(){
@@ -1018,18 +1099,18 @@ document.getElementById("lic-drawer-act")?.addEventListener("click", e=>{ e.stop
 document.getElementById("lic-set-open")?.addEventListener("click", licOpenSheet);
 document.getElementById("lic-close")?.addEventListener("click", licCloseSheet);
 document.getElementById("lic-sheet")?.addEventListener("click", e=>{ if(e.target.id==="lic-sheet") licCloseSheet(); });
-document.getElementById("lic-copy-id")?.addEventListener("click", ()=>{ navigator.clipboard?.writeText(licDeviceId()); const m=document.getElementById("lic-msg"); if(m){ m.style.color="#16a34a"; m.textContent="شناسه کپی شد."; } });
+document.getElementById("lic-copy-id")?.addEventListener("click", ()=>{ navigator.clipboard?.writeText(licDeviceId()); const m=document.getElementById("lic-msg"); if(m){ m.style.color="#16a34a"; m.textContent=t("شناسه کپی شد."); } });
 document.getElementById("lic-submit")?.addEventListener("click", ()=>{
   const r=licActivate(document.getElementById("lic-key").value);
   const m=document.getElementById("lic-msg");
-  if(m){ m.style.color=r.ok?"#16a34a":"#dc2626"; m.textContent=r.ok?"فعال‌سازی با موفقیت انجام شد.":"کد واردشده معتبر نیست."; }
+  if(m){ m.style.color=r.ok?"#16a34a":"#dc2626"; m.textContent=r.ok?t("فعال‌سازی با موفقیت انجام شد."):t("کد واردشده معتبر نیست."); }
   licPaint();
   if(r.ok) setTimeout(licCloseSheet, 500);
 });
 document.getElementById("lic-gen")?.addEventListener("click", ()=>{
   const v=(document.getElementById("lic-target").value||"").trim();
   const out=document.getElementById("lic-gen-out"), msg=document.getElementById("lic-admin-msg");
-  if(!v){ if(out) out.textContent=""; if(msg) msg.textContent="شناسه دستگاه را وارد کنید."; return; }
+  if(!v){ if(out) out.textContent=""; if(msg) msg.textContent=t("شناسه دستگاه را وارد کنید."); return; }
   if(out) out.textContent=licCodeFor(v);
   if(msg) msg.textContent="";
 });
@@ -1037,13 +1118,13 @@ document.getElementById("lic-gen-copy")?.addEventListener("click", ()=>{
   const code=document.getElementById("lic-gen-out")?.textContent||"";
   if(!code) return;
   navigator.clipboard?.writeText(code);
-  const msg=document.getElementById("lic-admin-msg"); if(msg) msg.textContent="کد لایسنس کپی شد.";
+  const msg=document.getElementById("lic-admin-msg"); if(msg) msg.textContent=t("کد لایسنس کپی شد.");
 });
 document.getElementById("lic-self")?.addEventListener("click", ()=>{
   localStorage.setItem("kavosh_license_key","ADMIN");
   localStorage.setItem("kavosh_is_admin","1");
   licPaint();
-  const msg=document.getElementById("lic-admin-msg"); if(msg) msg.textContent="این دستگاه با موفقیت فعال شد.";
+  const msg=document.getElementById("lic-admin-msg"); if(msg) msg.textContent=t("این دستگاه با موفقیت فعال شد.");
 });
 licPaint();
 
@@ -1072,10 +1153,10 @@ function saveSettings(){
   if(sc!==null&&sc!==0)P.scale=sc;
   if(ref!==null)P.ref=ref; if(bh!==null&&bh>0)P.bench=bh;
   persist(); fillSettingsForm();
-  alert("تغییرات پارامترها با موفقیت ذخیره شد.");
+  alert(t("تغییرات پارامترها با موفقیت ذخیره شد."));
 }
 function resetBench(){ P.ref=DEFAULTS.ref; P.bench=DEFAULTS.bench; persist(); fillSettingsForm(); }
-function resetAll(){ P=Object.assign({},DEFAULTS); persist(); fillSettingsForm(); alert("همه پارامترها به مقادیر پیش‌فرض بازگشت."); }
+function resetAll(){ P=Object.assign({},DEFAULTS); persist(); fillSettingsForm(); alert(t("همه پارامترها به مقادیر پیش‌فرض بازگشت.")); }
 
 /* ---------- تبدیل‌ها ---------- */
 function wgs84ToUTM(lat,lon){
@@ -1111,7 +1192,7 @@ function localToUTM(lx,ly){
 
 /* ---------- GPS ---------- */
 let lastUTM=null,lastAlt=null;
-let gpsWatchId=null,gpsLastUpdate=0,gpsLastPosition=null,gpsStatus='در انتظار دریافت موقعیت GPS';
+let gpsWatchId=null,gpsLastUpdate=0,gpsLastPosition=null,gpsStatus=t('در انتظار دریافت موقعیت GPS');
 function setGPSStatus(text){gpsStatus=text;}
 function applyLocation(pos){
   const lat=pos.coords.latitude, lon=pos.coords.longitude;
@@ -1133,14 +1214,14 @@ function applyLocation(pos){
   document.getElementById('loc-x').innerText=loc.x.toFixed(3)+' m';
   document.getElementById('loc-y').innerText=loc.y.toFixed(3)+' m';
   updateBench(utm.easting,utm.northing,alt);
-  gpsLastUpdate=Date.now(); gpsLastPosition=pos; setGPSStatus('موقعیت GPS به‌روز است');
+  gpsLastUpdate=Date.now(); gpsLastPosition=pos; setGPSStatus(t('موقعیت GPS به‌روز است'));
   if(typeof surveyOnGps==='function') surveyOnGps(lat,lon,alt);
   if(typeof rampOnGps==='function') rampOnGps(utm, alt, acc);
   if(typeof cadNavOnGps==='function') cadNavOnGps();
 }
-function onLocationError(err){setGPSStatus('خطای GPS: '+(err&&err.message?err.message:'نامشخص'));}
+function onLocationError(err){setGPSStatus(t('خطای GPS: ')+(err&&err.message?err.message:'نامشخص'));}
 function fetchLocation(){
-  if(!navigator.geolocation){setGPSStatus('مرورگر از GPS پشتیبانی نمی‌کند');return;}
+  if(!navigator.geolocation){setGPSStatus(t('مرورگر از GPS پشتیبانی نمی‌کند'));return;}
   navigator.geolocation.getCurrentPosition(applyLocation,onLocationError,{enableHighAccuracy:true,timeout:15000,maximumAge:0});
   if(gpsWatchId===null){
     gpsWatchId=navigator.geolocation.watchPosition(applyLocation,onLocationError,{enableHighAccuracy:true,timeout:20000,maximumAge:0});
@@ -1159,8 +1240,8 @@ function setCSVStatus(msg){
   const benchStatus=document.getElementById('csv-status');
   const settingsStatus=document.getElementById('csv-status-2');
   // در تب پله فقط نام فایل فعال را نشان می‌دهیم؛ در نبود فایل، متن خالی است.
-  if(benchStatus) benchStatus.innerText=CSV_FILE_NAME?"فایل فعال: "+CSV_FILE_NAME:"";
-  if(settingsStatus) settingsStatus.innerText=msg||"";
+  if(benchStatus) benchStatus.innerText=CSV_FILE_NAME?t("فایل فعال: ")+CSV_FILE_NAME:"";
+  if(settingsStatus) settingsStatus.innerText=t(msg||"");
   syncBenchChrome();
 }
 function setPoints(pts){
@@ -1172,12 +1253,12 @@ function restoreCSV(){
     const raw=localStorage.getItem(CSV_STORAGE_KEY);
     if(!raw) return;
     const saved=JSON.parse(raw);
-    if(!saved||!Array.isArray(saved.points)||!saved.points.length) throw new Error("داده نامعتبر است");
+    if(!saved||!Array.isArray(saved.points)||!saved.points.length) throw new Error(t("داده نامعتبر است"));
     const pts=saved.points.filter(p=>p&&p.id!=null&&Number.isFinite(p.e)&&Number.isFinite(p.n)&&Number.isFinite(p.z));
-    if(!pts.length) throw new Error("نقطه معتبری یافت نشد");
+    if(!pts.length) throw new Error(t("نقطه معتبری یافت نشد"));
     setPoints(pts);
-    CSV_FILE_NAME=String(saved.fileName||"فایل CSV ذخیره‌شده");
-    setCSVStatus("فایل ذخیره‌شده «"+CSV_FILE_NAME+"» بازیابی شد — "+POINTS.length+" نقطه");
+    CSV_FILE_NAME=String(saved.fileName||t("فایل CSV ذخیره‌شده"));
+    setCSVStatus(t("فایل ذخیره‌شده «")+CSV_FILE_NAME+t("» بازیابی شد — ")+POINTS.length+" نقطه");
     if(lastUTM) updateBench(lastUTM.easting,lastUTM.northing,lastAlt);
   }catch(err){
     console.warn("بازیابی CSV ذخیره‌شده ناموفق بود:",err);
@@ -1220,13 +1301,13 @@ function loadCSV(input){
       pts.push({id:parts[0],e:x,n:y,z:z});
     }
     if(!pts.length){
-      setCSVStatus("هیچ نقطه معتبری یافت نشد. فایل باید حداقل ۴ ستون (ID, X, Y, Z) داشته باشد.");
+      setCSVStatus(t("هیچ نقطه معتبری یافت نشد. فایل باید حداقل ۴ ستون (ID, X, Y, Z) داشته باشد."));
       return;
     }
     setPoints(pts);
     CSV_FILE_NAME=file.name;
     const saved=persistCSV(file.name,pts);
-    setCSVStatus("فایل «"+file.name+"» بارگذاری شد — "+pts.length+" نقطه"+(saved?" (ذخیره‌شده برای دفعات بعد)":" (ذخیره در دستگاه ناموفق بود؛ فضای حافظه را بررسی کنید)"));
+    setCSVStatus("فایل «"+file.name+t("» بارگذاری شد — ")+pts.length+" نقطه"+(saved?t(" (ذخیره‌شده برای دفعات بعد)"):" (ذخیره در دستگاه ناموفق بود؛ فضای حافظه را بررسی کنید)"));
     if(lastUTM) updateBench(lastUTM.easting,lastUTM.northing,lastAlt);
   };
   reader.readAsText(file,'UTF-8');
@@ -1234,7 +1315,7 @@ function loadCSV(input){
 function clearCSV(){
   POINTS=[];CENTER=null;CSV_FILE_NAME="";
   try{ localStorage.removeItem(CSV_STORAGE_KEY); if(typeof projectId==="string") localStorage.removeItem("mine_csv_points_v1:"+projectId); }catch(err){console.warn("پاک کردن CSV از حافظه محلی ناموفق بود:",err);}
-  setCSVStatus("هیچ فایلی بارگذاری نشده است");
+  setCSVStatus(t("هیچ فایلی بارگذاری نشده است"));
   const csvInput=document.getElementById('csv-file-2');
   if(csvInput) csvInput.value='';
   document.getElementById('bench-number').innerText='--';
@@ -1243,18 +1324,18 @@ function clearCSV(){
 }
 function sectorOf(e,n){
   const pack=(label,short)=>({label,short});
-  if(!CENTER) return pack('Center (مرکز پیت)','Center');
+  if(!CENTER) return pack(t('Center (مرکز پیت)'),'Center');
   const dx=e-CENTER.e, dy=n-CENTER.n;
-  if(Math.sqrt(dx*dx+dy*dy)<50) return pack('Center (مرکز پیت)','Center');
+  if(Math.sqrt(dx*dx+dy*dy)<50) return pack(t('Center (مرکز پیت)'),'Center');
   let br=Math.atan2(dx,dy)*180/Math.PI; if(br<0) br+=360;
-  if(br>=337.5||br<22.5) return pack('North (شمالی)','N');
-  if(br<67.5) return pack('North-East (شمال شرقی)','NE');
-  if(br<112.5) return pack('East (شرقی)','E');
-  if(br<157.5) return pack('South-East (جنوب شرقی)','SE');
-  if(br<202.5) return pack('South (جنوبی)','S');
-  if(br<247.5) return pack('South-West (جنوب غربی)','SW');
-  if(br<292.5) return pack('West (غربی)','W');
-  return pack('North-West (شمال غربی)','NW');
+  if(br>=337.5||br<22.5) return pack(t('North (شمالی)'),'N');
+  if(br<67.5) return pack(t('North-East (شمال شرقی)'),'NE');
+  if(br<112.5) return pack(t('East (شرقی)'),'E');
+  if(br<157.5) return pack(t('South-East (جنوب شرقی)'),'SE');
+  if(br<202.5) return pack(t('South (جنوبی)'),'S');
+  if(br<247.5) return pack(t('South-West (جنوب غربی)'),'SW');
+  if(br<292.5) return pack(t('West (غربی)'),'W');
+  return pack(t('North-West (شمال غربی)'),'NW');
 }
 function syncBenchChrome(){
   const empty=!POINTS.length, wait=!empty&&!lastUTM, show=!empty&&!!lastUTM;
@@ -1306,20 +1387,20 @@ function setMode(m){
   document.getElementById('seg-loc').classList.toggle('on',m==='loc');
   document.getElementById('manual-1').value='';
   document.getElementById('manual-2').value='';
-  document.getElementById('manual-1').placeholder=m==='utm'?'مثال: 372500.45':'مثال: 98200';
-  document.getElementById('manual-2').placeholder=m==='utm'?'مثال: 3256505':'مثال: 599540';
+  document.getElementById('manual-1').placeholder=m==='utm'?t('مثال: 372500.45'):t('مثال: 98200');
+  document.getElementById('manual-2').placeholder=m==='utm'?t('مثال: 3256505'):t('مثال: 599540');
   if(m==='utm'){
     document.getElementById('lbl1').innerText='Easting (X)';
     document.getElementById('lbl2').innerText='Northing (Y)';
     document.getElementById('res-lbl1').innerText='Local X';
     document.getElementById('res-lbl2').innerText='Local Y';
-    document.getElementById('manual-result-title').innerText='نتیجه محاسبه';
+    document.getElementById('manual-result-title').innerText=t('نتیجه محاسبه');
   }else{
     document.getElementById('lbl1').innerText='Local X';
     document.getElementById('lbl2').innerText='Local Y';
     document.getElementById('res-lbl1').innerText='Easting (X)';
     document.getElementById('res-lbl2').innerText='Northing (Y)';
-    document.getElementById('manual-result-title').innerText='نتیجه (مختصات UTM)';
+    document.getElementById('manual-result-title').innerText=t('نتیجه (مختصات UTM)');
   }
   document.getElementById('manual-error').style.display='none';
   document.getElementById('manual-result-card').style.display='none';
@@ -1331,7 +1412,7 @@ function calcManual(){
   const v2=parseFloat(manualNorm(document.getElementById('manual-2').value));
   const err=document.getElementById('manual-error');
   if(!Number.isFinite(v1)||!Number.isFinite(v2)){
-    err.textContent='لطفاً هر دو مقدار را به درستی به عدد وارد کنید.';
+    err.textContent=t('لطفاً هر دو مقدار را به درستی به عدد وارد کنید.');
     err.style.display='block';
     manualResult=null;
     document.getElementById('manual-result-card').style.display='none';
@@ -1390,10 +1471,10 @@ function rampAzWord(az){
 function rampSide(e,n){
   if(!POINTS.length) return '';
   const s=sectorOf(e,n);
-  const map={N:'شمال',NE:'شمال‌شرق',E:'شرق',SE:'جنوب‌شرق',S:'جنوب',SW:'جنوب‌غرب',W:'غرب',NW:'شمال‌غرب',Center:'مرکز'};
+  const map={N:'شمال',NE:t('شمال‌شرق'),E:'شرق',SE:t('جنوب‌شرق'),S:'جنوب',SW:t('جنوب‌غرب'),W:'غرب',NW:t('شمال‌غرب'),Center:'مرکز'};
   const side=map[s.short]||'';
   if(!side) return '';
-  return side==='مرکز'?'در مرکز معدن':('در سمت '+side+' معدن');
+  return side==='مرکز'?t('در مرکز معدن'):('در سمت '+side+' معدن');
 }
 function rampBench(z){
   const bh=P.bench>0?P.bench:15;
@@ -1478,7 +1559,7 @@ function rampPaint(){
   const len=document.getElementById('ramp-len');
   const go=document.getElementById('ramp-go');
   if(n) n.textContent=String(RAMP.pts.length);
-  if(go) go.textContent=RAMP.running?'پایان برداشت':'شروع برداشت';
+  if(go) go.textContent=RAMP.running?t('پایان برداشت'):t('شروع برداشت');
   let dist=0;
   for(let i=1;i<RAMP.pts.length;i++) dist+=Math.hypot(RAMP.pts[i].e-RAMP.pts[i-1].e, RAMP.pts[i].n-RAMP.pts[i-1].n);
   if(len) len.textContent=RAMP.pts.length?dist.toFixed(1)+' m':'--';
@@ -1496,11 +1577,11 @@ function rampPaint(){
   if(hasCSV){
     const b1=rampBench(an.z0), b2=rampBench(an.z1);
     const lo=Math.min(b1,b2), hi=Math.max(b1,b2);
-    const bench=lo===hi?('رمپ روی پله '+rampFa(lo)):'رمپ بین پله '+rampFa(lo)+' تا '+rampFa(hi);
+    const bench=lo===hi?(t('رمپ روی پله ')+rampFa(lo)):t('رمپ بین پله ')+rampFa(lo)+' تا '+rampFa(hi);
     const side=rampSide(an.mid.e, an.mid.n);
-    sentence=bench+' دارای شیب متوسط '+rampFa(Math.abs(an.grade),1)+'٪ و جهت '+rampFa(an.az,0)+' درجه '+word+(side?(' '+side):'')+' است.';
+    sentence=bench+t(' دارای شیب متوسط ')+rampFa(Math.abs(an.grade),1)+t('٪ و جهت ')+rampFa(an.az,0)+' درجه '+word+(side?(' '+side):'')+' است.';
   }else{
-    sentence='شیب متوسط رمپ '+rampFa(Math.abs(an.grade),1)+'٪ و جهت '+rampFa(an.az,0)+' درجه '+word+' است.';
+    sentence=t('شیب متوسط رمپ ')+rampFa(Math.abs(an.grade),1)+t('٪ و جهت ')+rampFa(an.az,0)+' درجه '+word+' است.';
   }
   document.getElementById('ramp-sentence').textContent=sentence;
   const gradeEl=document.getElementById('ramp-grade');
@@ -1510,7 +1591,7 @@ function rampPaint(){
   document.getElementById('ramp-az').textContent=an.az.toFixed(0)+'° '+word;
   document.getElementById('ramp-kept').textContent=an.use.length+' / '+(RAMP.pts.length-an.use.length);
   const warning=document.getElementById('ramp-warning');
-  warning.textContent=g>12?'هشدار ایمنی: شیب از حد ۱۲٪ بیشتر است.':(g>10?'توجه ایمنی: شیب بیش از ۱۰٪ است؛ شیب معمول رمپ معدن حدود ۸ تا ۱۰٪ است.':'شیب در محدوده معمول ۸ تا ۱۰٪ یا کمتر قرار دارد.');
+  warning.textContent=g>12?t('هشدار ایمنی: شیب از حد ۱۲٪ بیشتر است.'):(g>10?t('توجه ایمنی: شیب بیش از ۱۰٪ است؛ شیب معمول رمپ معدن حدود ۸ تا ۱۰٪ است.'):t('شیب در محدوده معمول ۸ تا ۱۰٪ یا کمتر قرار دارد.'));
   warning.style.color=g>12?'var(--danger)':(g>10?'var(--accent)':'var(--success)');
   card.style.display='block';
   rampDraw(an);
@@ -1519,7 +1600,7 @@ function rampOnGps(utm, alt, acc){
   if(!RAMP.running || !utm || alt==null || !isFinite(alt)) return;
   if(acc!=null && isFinite(acc) && acc>25){
     const st=document.getElementById('ramp-status');
-    if(st) st.textContent='دقت GPS کم است؛ این نقطه ثبت نشد.';
+    if(st) st.textContent=t('دقت GPS کم است؛ این نقطه ثبت نشد.');
     return;
   }
   const p={e:utm.easting, n:utm.northing, z:alt};
@@ -1527,26 +1608,26 @@ function rampOnGps(utm, alt, acc){
   if(prev && Math.hypot(p.e-prev.e, p.n-prev.n)<4) return;
   RAMP.pts.push(p);
   const st=document.getElementById('ramp-status');
-  if(st) st.textContent='نقطه ثبت شد. به راه رفتن ادامه دهید.';
+  if(st) st.textContent=t('نقطه ثبت شد. به راه رفتن ادامه دهید.');
   rampPaint();
 }
 function rampToggle(){
   if(RAMP.running){
     RAMP.running=false;
     const an=rampAnalyze(RAMP.pts);
-    document.getElementById('ramp-status').textContent=(!an||an.short)?'مسیر کوتاه است. چند متر دیگر روی رمپ راه بروید.':'محاسبه انجام شد.';
+    document.getElementById('ramp-status').textContent=(!an||an.short)?t('مسیر کوتاه است. چند متر دیگر روی رمپ راه بروید.'):t('محاسبه انجام شد.');
     rampPaint();
     return;
   }
   RAMP.pts=[];
   RAMP.running=true;
-  document.getElementById('ramp-status').textContent='در حال برداشت. روی رمپ راه بروید.';
+  document.getElementById('ramp-status').textContent=t('در حال برداشت. روی رمپ راه بروید.');
   if(typeof fetchLocation==='function') fetchLocation();
   rampPaint();
 }
 function rampReset(){
   RAMP.running=false; RAMP.pts=[];
-  document.getElementById('ramp-status').textContent='مسیر پاک شد.';
+  document.getElementById('ramp-status').textContent=t('مسیر پاک شد.');
   rampPaint();
 }
 
@@ -1588,7 +1669,7 @@ function updateNorthArrow(){
   if(!arrow) return;
   arrow.style.transform='rotate('+(-cadEffectiveRotation())+'deg)';
   arrow.style.color=cadHeadingUp?'#ef4444':'#2563eb';
-  if(btn) btn.setAttribute('aria-label', cadHeadingUp?'حالت شمال دستگاه فعال؛ لمس برای شمال بالا':'قطب‌نما: لمس برای شمال بالا، نگه داشتن برای حالت شمال دستگاه');
+  if(btn) btn.setAttribute('aria-label', cadHeadingUp?t('حالت شمال دستگاه فعال؛ لمس برای شمال بالا'):t('قطب‌نما: لمس برای شمال بالا، نگه داشتن برای حالت شمال دستگاه'));
 }
 
 let cadHeadingSim=null;
@@ -1764,7 +1845,7 @@ function paintSatelliteButton(){
   const btn=document.getElementById('cad-satellite-btn'), label=document.getElementById('cad-satellite-label');
   if(!btn||!label) return;
   label.textContent=isLoadingSatellite?'ماهواره…':'ماهواره';
-  btn.title=showSatellite?'مخفی کردن ماهواره':'نمایش ماهواره';
+  btn.title=showSatellite?t('مخفی کردن ماهواره'):t('نمایش ماهواره');
   btn.style.background='transparent';
   btn.style.color=showSatellite?'#3b82f6':'#94a3b8';
   btn.style.borderColor='transparent';
@@ -2017,7 +2098,7 @@ function computeExtents(ents){
 function zoomToSurveyExtents(){
   const canvas=document.getElementById('cad-canvas');
   const b=typeof surveyBounds==='function'?surveyBounds():null;
-  if(!canvas||!b){ alert('نقطه یا مسیر قابل نمایشی روی بوم نیست.'); return; }
+  if(!canvas||!b){ alert(t('نقطه یا مسیر قابل نمایشی روی بوم نیست.')); return; }
   const w=canvas.clientWidth, h=canvas.clientHeight;
   const spanX=Math.max(b.maxX-b.minX,20), spanY=Math.max(b.maxY-b.minY,20);
   cadView.centerX=(b.minX+b.maxX)/2;
@@ -2064,10 +2145,10 @@ function decodeTIFF(buffer, targetZone, targetSouthern) {
   const endian = view.getUint16(0);
   const isLE = (endian === 0x4949); // 'II'
   if (!isLE && endian !== 0x4D4D) {
-    throw new Error('فرمت TIFF نامعتبر است');
+    throw new Error(t('فرمت TIFF نامعتبر است'));
   }
   const magic = view.getUint16(2, isLE);
-  if (magic !== 42) throw new Error('فایل TIFF معتبر نیست');
+  if (magic !== 42) throw new Error(t('فایل TIFF معتبر نیست'));
   
   const ifdOffset = view.getUint32(4, isLE);
   const numEntries = view.getUint16(ifdOffset, isLE);
@@ -2110,7 +2191,7 @@ function decodeTIFF(buffer, targetZone, targetSouthern) {
   }
 
   if (compression !== 1) {
-    throw new Error('فقط فایل‌های TIFF غیرفشرده پشتیبانی می‌شوند.');
+    throw new Error(t('فقط فایل‌های TIFF غیرفشرده پشتیبانی می‌شوند.'));
   }
 
   const maxDim = Math.max(width, height);
@@ -2422,7 +2503,7 @@ function fillZoneSelects(){
     if(cadZoneLocked){
       const want=sel.value||'';
       const page=cadLockedZone+(cadLockedSouth?'S':'N');
-      if(want!==page) alert('زون صفحه '+page+' است. انتخاب '+want+' صفحه را عوض نمی‌کند؛ فایلی با زون دیگر باز نمی‌شود.');
+      if(want!==page) alert(t('زون صفحه ')+page+' است. انتخاب '+want+' صفحه را عوض نمی‌کند؛ فایلی با زون دیگر باز نمی‌شود.');
       return;
     }
     if(cadRawText) reprocessDXF();else renderCadCanvas();
@@ -2440,7 +2521,7 @@ function setCadHemisphere(h){
     paintCadHemisphere(next);
     if(sel) updateCadZoneValue(sel,next);
     const page=cadLockedZone+(cadLockedSouth?'S':'N');
-    alert('زون صفحه '+page+' است. انتخاب '+(cadLockedZone+next)+' صفحه را عوض نمی‌کند؛ فایلی با زون دیگر باز نمی‌شود.');
+    alert(t('زون صفحه ')+page+' است. انتخاب '+(cadLockedZone+next)+' صفحه را عوض نمی‌کند؛ فایلی با زون دیگر باز نمی‌شود.');
     return;
   }
   paintCadHemisphere(next);
@@ -2453,7 +2534,7 @@ function getCadZoneSettings(){if(cadZoneLocked){const hemi=cadLockedSouth?'S':'N
 const SURVEY_KEY='kavosh_survey_v1';
 const PROJ_KEY='kavosh_projects_v1';
 let survey={waypoints:[],tracks:[]};
-let projects=[{id:'p1',name:'پروژه ۱'}];
+let projects=[{id:'p1',name:'پروژه ۱',created:new Date().toISOString()}];
 let projectId='p1';
 function surveyBlobKey(id){ return SURVEY_KEY+':'+id; }
 function readSurvey(id){
@@ -2469,8 +2550,13 @@ function writeSurvey(id,s){ try{ localStorage.setItem(surveyBlobKey(id), JSON.st
   let stored=null;
   try{ stored=JSON.parse(localStorage.getItem(PROJ_KEY)||'null'); }catch(e){}
   if(stored && Array.isArray(stored.projects) && stored.projects.length){
-    projects=stored.projects;
+    projects=stored.projects.map(p=>{
+      if(p.created) return p;
+      const m=String(p.id||'').match(/^p(\d{12,})$/);
+      return Object.assign({}, p, {created:new Date(m?Number(m[1]):Date.now()).toISOString()});
+    });
     projectId=projects.some(p=>p.id===stored.current)?stored.current:projects[0].id;
+    try{ localStorage.setItem(PROJ_KEY, JSON.stringify({current:projectId, projects})); }catch(e){}
     survey=readSurvey(projectId);
   }else{
     survey=legacy;
@@ -2505,7 +2591,7 @@ function applyProject(id){
     if(pts.length){ setPoints(pts); CSV_FILE_NAME=String(saved.fileName||''); try{ localStorage.setItem(CSV_STORAGE_KEY, JSON.stringify({fileName:CSV_FILE_NAME,points:pts})); }catch(e){} }
     else { try{ localStorage.removeItem(CSV_STORAGE_KEY); }catch(e){} }
   }catch(e){}
-  if(typeof setCSVStatus==='function') setCSVStatus(CSV_FILE_NAME?('فایل فعال: '+CSV_FILE_NAME):'هیچ فایلی بارگذاری نشده است');
+  if(typeof setCSVStatus==='function') setCSVStatus(CSV_FILE_NAME?(t('فایل فعال: ')+CSV_FILE_NAME):t('هیچ فایلی بارگذاری نشده است'));
   if(typeof notesTarget!=='undefined') notesTarget=null;
   window.__mapFocusId=null;
   saveProjects();
@@ -2535,7 +2621,7 @@ function openProjSheet(kind){
   if(err) err.textContent='';
   body.replaceChildren();
   if(kind==='switch'||kind==='delete'){
-    title.textContent=kind==='switch'?'تعویض پروژه':'انتخاب برای حذف';
+    title.textContent=kind==='switch'?t('تعویض پروژه'):t('انتخاب برای حذف');
     ok.textContent=kind==='switch'?'تعویض':'حذف';
     ok.disabled=true;
     projects.forEach(p=>{
@@ -2547,7 +2633,7 @@ function openProjSheet(kind){
     });
   }else{
     const cur=projects.find(x=>x.id===projectId)||{};
-    title.textContent=kind==='new'?'پروژه جدید':'ویرایش';
+    title.textContent=kind==='new'?t('پروژه جدید'):'ویرایش';
     ok.textContent=kind==='new'?'ساخت':'ذخیره';
     ok.disabled=false;
     const ln=document.createElement('label'); ln.textContent='نام';
@@ -2571,15 +2657,15 @@ function commitProjSheet(){
   }
   const title=(document.getElementById('proj-f-name').value||'').trim()||(projSheetKind==='new'?'پروژه':'');
   const note=document.getElementById('proj-f-note').value||'';
-  if(!title){ if(err) err.textContent='نام خالی است.'; return; }
-  if(projectNameTaken(title, projSheetKind==='edit'?projectId:null)){ if(err) err.textContent='این نام قبلاً استفاده شده.'; return; }
+  if(!title){ if(err) err.textContent=t('نام خالی است.'); return; }
+  if(projectNameTaken(title, projSheetKind==='edit'?projectId:null)){ if(err) err.textContent=t('این نام قبلاً استفاده شده.'); return; }
   closeProjSheet();
   if(projSheetKind==='new') newProject(title, note);
   else renameProject(title, note);
 }
 function newProject(name, note){
   const title=String(name||'').trim()||('پروژه '+(projects.length+1));
-  if(projectNameTaken(title)){ alert('این نام قبلاً استفاده شده.'); return; }
+  if(projectNameTaken(title)){ alert(t('این نام قبلاً استفاده شده.')); return; }
   snapshotProject(projectId);
   const id='p'+Date.now();
   projects.push({id, name:title, note:String(note||''), created:new Date().toISOString()});
@@ -2593,7 +2679,7 @@ function newProject(name, note){
 function renameProject(name, note){
   const title=String(name||'').trim();
   if(!title) return;
-  if(projectNameTaken(title, projectId)){ alert('این نام قبلاً استفاده شده.'); return; }
+  if(projectNameTaken(title, projectId)){ alert(t('این نام قبلاً استفاده شده.')); return; }
   const p=projects.find(x=>x.id===projectId); if(p){ p.name=title; p.note=String(note||''); }
   saveProjects(); if(typeof surveyPaintList==='function') surveyPaintList(); paintProjectList();
 }
@@ -2625,19 +2711,21 @@ function paintProjectList(){
     name.textContent=p.name;
     const when=document.createElement('div');
     when.className='proj-date';
-    when.textContent=p.created?new Date(p.created).toLocaleString('fa-IR'):'';
+    when.textContent=p.created?new Date(p.created).toLocaleString(localStorage.getItem('kavosh_lang')==='en'?'en-US':'fa-IR'):'';
     const del=document.getElementById('proj-del');
     if(del) del.disabled=projects.length<2;
     cur.append(name, when);
-    if(noteEl) noteEl.textContent=(p.note&&String(p.note).trim())?p.note:'بدون شرح';
+    if(noteEl) noteEl.textContent=(p.note&&String(p.note).trim())?p.note:t('بدون شرح');
     const nWp=(survey.waypoints||[]).length, nTr=(survey.tracks||[]).length;
-    if(counts) counts.textContent='نقطه '+nWp+'    مسیر '+nTr+'    عکس …';
+    const countBit=(n,fa,one,many)=>localStorage.getItem('kavosh_lang')==='en'?(n+' '+(Number(n)===1?one:many)):(fa+' '+n);
+    const countLine=nPh=>countBit(nWp,'نقطه','point','points')+'    '+countBit(nTr,'مسیر','track','tracks')+'    '+(nPh==null?'…':countBit(nPh,'عکس','photo','photos'));
+    if(counts) counts.textContent=countLine(null);
     if(typeof allPhotos==='function'){
       allPhotos().then(rows=>{
         const el=document.getElementById('proj-counts');
         const n=(rows||[]).filter(ph=>ph.projectId?ph.projectId===projectId:(projectId==='p1')).length;
-        if(el) el.textContent='نقطه '+nWp+'    مسیر '+nTr+'    عکس '+n;
-      }).catch(()=>{ if(counts) counts.textContent='نقطه '+nWp+'    مسیر '+nTr+'    عکس 0'; });
+        if(el) el.textContent=countLine(n);
+      }).catch(()=>{ if(counts) counts.textContent=countLine(0); });
     }
   }
   if(!list) return;
@@ -2646,7 +2734,8 @@ function paintProjectList(){
     const b=document.createElement('button');
     b.type='button'; b.className='btn btn-ghost';
     b.style.fontWeight=p.id===projectId?'800':'500';
-    b.textContent=(p.id===projectId?'\u2713 ':'')+p.name;
+    const when=p.created?new Date(p.created).toLocaleString(localStorage.getItem('kavosh_lang')==='en'?'en-US':'fa-IR',{year:'numeric',month:'short',day:'numeric'}):'';
+    b.textContent=(p.id===projectId?'\u2713 ':'')+p.name+(when?'  \u00b7  '+when:'');
     b.onclick=()=>switchProject(p.id);
     list.appendChild(b);
   });
@@ -2696,7 +2785,7 @@ function u8ToB64(bytes){
 function projStatus(text){ const el=document.getElementById('proj-status'); if(el) el.textContent=text||''; }
 async function exportProjectZip(){
   const name=(projectName()||'project').replace(/[\\/:*?"<>|]/g,'-')+'.zip';
-  projStatus('در حال آماده‌سازی نسخه پشتیبان… لطفاً صبر کنید.');
+  projStatus(t('در حال آماده‌سازی نسخه پشتیبان… لطفاً صبر کنید.'));
   await new Promise(r=>setTimeout(r, 40));
   try{
     snapshotProject(projectId);
@@ -2721,13 +2810,13 @@ async function exportProjectZip(){
       try{
         handle=await showSaveFilePicker({suggestedName:name, types:[{description:'Zip', accept:{'application/zip':['.zip']}}]});
       }catch(err){
-        if(err&&err.name==='AbortError'){ projStatus('ذخیره لغو شد.'); return; }
+        if(err&&err.name==='AbortError'){ projStatus(t('ذخیره لغو شد.')); return; }
         throw err;
       }
       const writable=await handle.createWritable();
       await writable.write(blob);
       await writable.close();
-      projStatus('ذخیره شد.');
+      projStatus(t('ذخیره شد.'));
       return;
     }
     const link=document.getElementById('proj-dl');
@@ -2735,11 +2824,11 @@ async function exportProjectZip(){
     link._url=URL.createObjectURL(blob);
     link.href=link._url;
     link.download=name;
-    link.textContent='انتخاب مسیر و ذخیره: '+name;
+    link.textContent=t('انتخاب مسیر و ذخیره: ')+name;
     link.style.display='block';
-    projStatus('فایل آماده است. روی پیوند بزنید و مسیر ذخیره را انتخاب کنید.');
+    projStatus(t('فایل آماده است. روی پیوند بزنید و مسیر ذخیره را انتخاب کنید.'));
   }catch(err){
-    projStatus('ذخیره انجام نشد.');
+    projStatus(t('ذخیره انجام نشد.'));
   }
 }
 function importProjectZip(input){
@@ -2753,8 +2842,8 @@ function importProjectZip(input){
       const box=JSON.parse(new TextDecoder().decode(raw));
       snapshotProject(projectId);
       const id='p'+Date.now();
-      var restored=(box.name||'پروژه')+' (بازیابی)', rn=2;
-      while(projectNameTaken(restored)){ restored=(box.name||'پروژه')+' (بازیابی '+rn+')'; rn++; }
+      var restored=(box.name||'پروژه')+t(' (بازیابی)'), rn=2;
+      while(projectNameTaken(restored)){ restored=(box.name||'پروژه')+t(' (بازیابی ')+rn+')'; rn++; }
       projects.push({id, name:restored});
       const sv=box.survey||{};
       localStorage.setItem(surveyBlobKey(id), JSON.stringify({waypoints:sv.waypoints||[], tracks:sv.tracks||[]}));
@@ -2775,8 +2864,8 @@ function importProjectZip(input){
       projectId=id;
       applyProject(id);
       switchTab('projects');
-      alert('پروژه بازیابی شد.');
-    }catch(err){ alert('فایل زیپ خوانده نشد.'); }
+      alert(t('پروژه بازیابی شد.'));
+    }catch(err){ alert(t('فایل زیپ خوانده نشد.')); }
   };
   reader.readAsArrayBuffer(file);
 }
@@ -2819,7 +2908,7 @@ function surveyGpsUTM(){
 }
 let surveyPicking=false;
 let surveyShowNames=localStorage.getItem('kavosh_wp_names')!=='0';
-{ const nb=document.getElementById('cad-wp-names'); if(nb){ nb.style.color=surveyShowNames?'#3b82f6':'#e8e8e8'; nb.title=surveyShowNames?'مخفی کردن نام نقاط':'نمایش نام نقاط'; } }
+{ const nb=document.getElementById('cad-wp-names'); if(nb){ nb.style.color=surveyShowNames?'#3b82f6':'#e8e8e8'; nb.title=surveyShowNames?t('مخفی کردن نام نقاط'):t('نمایش نام نقاط'); } }
 function surveyCenterReadout(){
   const s=getCadZoneSettings();
   const el=document.getElementById('cad-wp-readout');
@@ -2834,7 +2923,7 @@ function surveySetPicking(on){
   if(cancel) cancel.style.display=surveyPicking?'flex':'none';
   if(btn){
     btn.style.color=surveyPicking?'#3b82f6':'#e8e8e8';
-    btn.title=surveyPicking?'ذخیره نقطه در مرکز نقشه':'انتخاب نقطه در مرکز نقشه';
+    btn.title=surveyPicking?t('ذخیره نقطه در مرکز نقشه'):t('انتخاب نقطه در مرکز نقشه');
     btn.innerHTML=surveyPicking
       ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7"/></svg>'
       : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2" fill="currentColor"/></svg>';
@@ -2855,7 +2944,7 @@ function surveyToggleTrack(){
   const rec=survey.tracks.find(t=>t.isRecording);
   if(rec){ rec.isRecording=false; surveySave(); surveySyncTrackBtn(); return; }
   const g=surveyGpsUTM();
-  if(!g){ alert('ابتدا موقعیت GPS را در تب «موقعیت زنده» دریافت کنید.'); return; }
+  if(!g){ alert(t('ابتدا موقعیت GPS را در تب «موقعیت زنده» دریافت کنید.')); return; }
   const n=surveyNextIndex(survey.tracks, ['مسیر-','Track-']);
   const trName=surveyFreshName('مسیر-'+n+' '+g.zone+g.hemisphere);
   survey.tracks.push({id:'tr-'+Date.now(), name:trName, points:[{easting:g.easting,northing:g.northing,elevation:g.elevation,timestamp:Date.now()}], isRecording:true, isVisible:true, zone:g.zone, hemisphere:g.hemisphere});
@@ -2886,7 +2975,7 @@ function cadNavSyncBtn(){
   if(!btn) return;
   const on=!!cadNavTarget();
   btn.style.background='transparent'; btn.style.color=on?'#3b82f6':'#e8e8e8';
-  btn.title=on?(info&&info.arrived?'رسیدید؛ لمس برای تغییر یا لغو':'ناوبری فعال'):'ناوبری به نقطه';
+  btn.title=on?(info&&info.arrived?t('رسیدید؛ لمس برای تغییر یا لغو'):t('ناوبری فعال')):'ناوبری به نقطه';
 }
 function cadNavPaint(){
   const box=document.getElementById('cad-nav-panel');
@@ -2923,7 +3012,7 @@ function cadNavPaint(){
   const arrow='<div style="text-align:center;min-width:52px;color:'+arrowColor+'"><div style="font:700 15px ui-monospace,monospace;line-height:1">'+bearTxt+'</div><svg width="28" height="28" viewBox="0 0 24 24" style="display:block;margin:2px auto 0;transform:rotate('+arrowRot+'deg);transform-origin:center"><path d="M12 1.2 L20.2 21.2 L12 16.6 L3.8 21.2 Z" fill="currentColor"/></svg></div>';
   const g=surveyGpsUTM();
   const distTxt=info.dist>=1000?(info.dist/1000).toFixed(1)+' km':info.dist.toFixed(info.dist>=10?0:1)+' m';
-  const sideTxt=info.arrived?'به مقصد رسیده‌اید':'<span style="font:700 15px Vazirmatn,sans-serif;color:#0f172a">'+distTxt+'</span>  •  سمت شبکه: '+bearTxt;
+  const sideTxt=info.arrived?t('به مقصد رسیده‌اید'):'<span style="font:700 15px Vazirmatn,sans-serif;color:#0f172a">'+distTxt+'</span>  •  سمت شبکه: '+bearTxt;
   box.innerHTML='<div style="display:flex;gap:10px;align-items:center"><div style="flex:1;min-width:0"><b>'+navEsc(t.name)+'</b><div style="color:#64748b;font-size:12px">'+sideTxt+'</div></div>'+arrow+'</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;direction:ltr;font:11px ui-monospace,monospace;color:#475569"><span>ΔE '+((info.te-g.easting)>=0?'+':'')+(info.te-g.easting).toFixed(1)+' m</span><span>ΔN '+((info.tn-g.northing)>=0?'+':'')+(info.tn-g.northing).toFixed(1)+' m</span><button type="button" id="cad-nav-clear" style="border:none;background:#fee2e2;color:#991b1b;border-radius:8px;padding:4px 8px;cursor:pointer;font:12px Vazirmatn,sans-serif">لغو</button></div>';
 }
 function cadNavSet(id){
@@ -2979,7 +3068,7 @@ function surveySyncTrackBtn(){
   const on=surveyRecording();
   btn.style.background='transparent';
   btn.style.color=on?'#ef4444':'#e8e8e8';
-  btn.title=on?'توقف ضبط مسیر':'شروع ضبط مسیر';
+  btn.title=on?t('توقف ضبط مسیر'):t('شروع ضبط مسیر');
 }
 function surveyBounds(){
   let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity,n=0;
@@ -3037,7 +3126,7 @@ function surveyToggleNames(){
   const b=document.getElementById('cad-wp-names');
   if(b){
     b.style.opacity=surveyShowNames?'1':'.45';
-    b.title=surveyShowNames?'مخفی کردن نام نقاط':'نمایش نام نقاط';
+    b.title=surveyShowNames?t('مخفی کردن نام نقاط'):t('نمایش نام نقاط');
   }
   renderCadCanvas();
 }
@@ -3059,12 +3148,12 @@ function surveyPaintList(){
     return '<button type="button" data-sv="sec" data-id="'+sec+'" style="width:100%;display:flex;align-items:center;gap:8px;border:none;background:transparent;color:#f5f5f7;padding:14px 14px;cursor:pointer;font-weight:600;font-size:17px;text-align:right"><span style="flex:1">'+title+' ('+n+')</span><span style="color:#8e8e93;font-size:18px">'+(open?'⌄':'›')+'</span></button>';
   };
   const ico=(d)=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
-  let html='<div style="display:flex;justify-content:flex-start"><button type="button" data-sv="close" style="border:none;background:#3a3a3c;color:#fff;border-radius:20px;padding:8px 16px;cursor:pointer;font-weight:600;font-size:15px">بستن</button></div>';
+  let html='<div style="display:flex;justify-content:flex-start"><button type="button" data-sv="close" style="border:none;background:#3a3a3c;color:#fff;border-radius:20px;padding:8px 16px;cursor:pointer;font-weight:600;font-size:15px">'+t('بستن')+'</button></div>';
   if(window.surveyPickClino){
-    html+='<div style="font-size:32px;font-weight:800;letter-spacing:-.03em;margin:8px 2px 16px">نقاط</div>';
-    html+='<div style="background:#1e3a5f;color:#dbeafe;border-radius:12px;padding:10px 12px;margin:-8px 0 12px;font-size:14px">نقطه‌ای را بزنید تا شیب روی همان نقطه ذخیره شود.</div>';
+    html+='<div style="font-size:32px;font-weight:800;letter-spacing:-.03em;margin:8px 2px 16px">'+t('نقاط')+'</div>';
+    html+='<div style="background:#1e3a5f;color:#dbeafe;border-radius:12px;padding:10px 12px;margin:-8px 0 12px;font-size:14px">'+t('نقطه‌ای را بزنید تا شیب روی همان نقطه ذخیره شود.')+'</div>';
     html+='<div style="background:#2c2c2e;border-radius:14px;overflow:hidden">';
-    if(!survey.waypoints.length) html+='<div style="font-size:14px;color:#8e8e93;padding:14px">نقطه‌ای ثبت نشده است.</div>';
+    if(!survey.waypoints.length) html+='<div style="font-size:14px;color:#8e8e93;padding:14px">'+t('نقطه‌ای ثبت نشده است.')+'</div>';
     survey.waypoints.forEach(wp=>{
       html+='<button type="button" data-sv="row" data-id="'+esc(wp.id)+'" style="width:100%;border:none;border-top:1px solid rgba(255,255,255,.08);background:none;color:#f5f5f7;text-align:right;font-weight:700;font-size:16px;cursor:pointer;padding:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(wp.name)+'</button>';
     });
@@ -3072,50 +3161,50 @@ function surveyPaintList(){
     p.innerHTML=html;
     return;
   }
-  html+='<div style="font-size:32px;font-weight:800;letter-spacing:-.03em;margin:8px 2px 16px">نقاط و مسیرها</div>';
+  html+='<div style="font-size:32px;font-weight:800;letter-spacing:-.03em;margin:8px 2px 16px">'+t('نقاط و مسیرها')+'</div>';
   html+='<div style="background:#2c2c2e;border-radius:14px;overflow:hidden">';
-  html+=head('wp','نقاط',survey.waypoints.length);
+  html+=head('wp',t('نقاط'),survey.waypoints.length);
   if(surveyOpenSec==='wp'){
-    if(!survey.waypoints.length) html+='<div style="font-size:13px;color:#8e8e93;padding:4px 14px 10px">نقطه‌ای ثبت نشده است.</div>';
+    if(!survey.waypoints.length) html+='<div style="font-size:13px;color:#8e8e93;padding:4px 14px 10px">'+t('نقطه‌ای ثبت نشده است.')+'</div>';
     survey.waypoints.forEach(wp=>{
       const vis=wp.isVisible!==false, open=surveyOpenRow===wp.id;
       const nPhoto=(window.__wpPhotoN&&window.__wpPhotoN[wp.id])||0;
       html+='<div style="border-top:1px solid rgba(255,255,255,.08);padding:4px 8px;font-size:14px;color:#f5f5f7"><div style="display:flex;align-items:center;gap:4px"><button type="button" data-sv="row" data-id="'+esc(wp.id)+'" style="flex:1;min-width:0;border:none;background:none;color:#f5f5f7;text-align:right;font-weight:700;cursor:pointer;padding:4px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(wp.name)+(nPhoto?' · '+nPhoto:'')+'</button>';
-      html+='<button type="button" data-sv="eye" data-id="'+esc(wp.id)+'" title="'+(vis?'مخفی کردن':'نمایش')+'" style="'+ib+';background:'+(vis?'#dcfce7':'#e2e8f0')+'">'+(vis?eyeOn:eyeOff)+'</button><button type="button" data-sv="edit" data-id="'+esc(wp.id)+'" title="ویرایش" style="'+ib+';background:#dbeafe">'+editIco+'</button><button type="button" data-sv="go" data-id="'+esc(wp.id)+'" title="روی نقشه" style="'+ib+';background:#dbeafe">'+goIco+'</button><button type="button" data-sv="del" data-id="'+esc(wp.id)+'" title="حذف" style="'+ib+';background:#fee2e2">'+delIco+'</button></div>';
-      if(open){ let extra=''; if(wp.dipAmount!=null && wp.dipAmount!=='') extra+=' &nbsp; '+(wp.pointKind?esc(wp.pointKind)+' ':'')+Number(wp.dipAmount).toFixed(0)+'°'; if(wp.dipDirection!=null && wp.dipDirection!=='') extra+=' / '+Number(wp.dipDirection).toFixed(0)+'°'; html+='<div style="direction:ltr;text-align:left;color:#a1a1aa;padding:2px 8px 6px">E '+Number(wp.easting).toFixed(1)+' &nbsp; N '+Number(wp.northing).toFixed(1)+' &nbsp; '+esc(wp.zone)+esc(wp.hemisphere)+extra+'</div>'; }
+      html+='<button type="button" data-sv="eye" data-id="'+esc(wp.id)+'" title="'+(vis?t('مخفی کردن'):t('نمایش'))+'" style="'+ib+';background:'+(vis?'#dcfce7':'#e2e8f0')+'">'+(vis?eyeOn:eyeOff)+'</button><button type="button" data-sv="edit" data-id="'+esc(wp.id)+'" title="'+t('ویرایش')+'" style="'+ib+';background:#dbeafe">'+editIco+'</button><button type="button" data-sv="go" data-id="'+esc(wp.id)+'" title="'+t('روی نقشه')+'" style="'+ib+';background:#dbeafe">'+goIco+'</button><button type="button" data-sv="del" data-id="'+esc(wp.id)+'" title="'+t('حذف')+'" style="'+ib+';background:#fee2e2">'+delIco+'</button></div>';
+      if(open){ let extra=''; if(wp.dipAmount!=null && wp.dipAmount!=='') extra+=' &nbsp; '+(wp.pointKind?esc(wp.pointKind)+' ':'')+Number(wp.dipAmount).toFixed(0)+'°'; if(wp.dipDirection!=null && wp.dipDirection!=='') extra+=' / '+Number(wp.dipDirection).toFixed(0)+'°'; html+='<div style="direction:ltr;text-align:left;color:#a1a1aa;padding:2px 8px 6px">E '+Number(wp.easting).toFixed(1)+' &nbsp; N '+Number(wp.northing).toFixed(1)+' &nbsp; '+esc(wp.zone)+esc(wp.hemisphere)+extra+'</div>'; html+='<div style="color:#8e8e93;font-size:12px;padding:0 8px 6px">'+surveyFmtWhen(Number(wp.timestamp))+'</div>'; }
       html+='</div>';
     });
   }
   html+='<div style="height:1px;background:rgba(255,255,255,.1);margin:0 14px"></div>';
-  html+=head('tr','مسیرها',survey.tracks.length);
+  html+=head('tr',t('مسیرها'),survey.tracks.length);
   if(surveyOpenSec==='tr'){
-    if(!survey.tracks.length) html+='<div style="font-size:13px;color:#8e8e93;padding:4px 14px 10px">مسیری ثبت نشده است.</div>';
+    if(!survey.tracks.length) html+='<div style="font-size:13px;color:#8e8e93;padding:4px 14px 10px">'+t('مسیری ثبت نشده است.')+'</div>';
     survey.tracks.forEach(tr=>{
       const vis=tr.isVisible!==false, open=surveyOpenRow===tr.id;
-      html+='<div style="border-top:1px solid rgba(255,255,255,.08);padding:4px 8px;font-size:14px;color:#f5f5f7"><div style="display:flex;align-items:center;gap:4px"><button type="button" data-sv="tdetail" data-id="'+esc(tr.id)+'" style="flex:1;min-width:0;border:none;background:none;color:#f5f5f7;text-align:right;font-weight:700;cursor:pointer;padding:4px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(tr.name)+(tr.isRecording?' · ضبط':'')+'</button>';
-      html+='<button type="button" data-sv="teye" data-id="'+esc(tr.id)+'" title="'+(vis?'مخفی کردن':'نمایش')+'" style="'+ib+';background:'+(vis?'#dcfce7':'#e2e8f0')+'">'+(vis?eyeOn:eyeOff)+'</button><button type="button" data-sv="tgo" data-id="'+esc(tr.id)+'" title="روی نقشه" style="'+ib+';background:#ffedd5">'+goIco+'</button><button type="button" data-sv="tdel" data-id="'+esc(tr.id)+'" title="حذف" style="'+ib+';background:#fee2e2">'+delIco+'</button></div>';
+      html+='<div style="border-top:1px solid rgba(255,255,255,.08);padding:4px 8px;font-size:14px;color:#f5f5f7"><div style="display:flex;align-items:center;gap:4px"><button type="button" data-sv="tdetail" data-id="'+esc(tr.id)+'" style="flex:1;min-width:0;border:none;background:none;color:#f5f5f7;text-align:right;font-weight:700;cursor:pointer;padding:4px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(tr.name)+(tr.isRecording?' · '+t('ضبط'):'')+'</button>';
+      html+='<button type="button" data-sv="teye" data-id="'+esc(tr.id)+'" title="'+(vis?t('مخفی کردن'):t('نمایش'))+'" style="'+ib+';background:'+(vis?'#dcfce7':'#e2e8f0')+'">'+(vis?eyeOn:eyeOff)+'</button><button type="button" data-sv="tgo" data-id="'+esc(tr.id)+'" title="'+t('روی نقشه')+'" style="'+ib+';background:#ffedd5">'+goIco+'</button><button type="button" data-sv="tdel" data-id="'+esc(tr.id)+'" title="'+t('حذف')+'" style="'+ib+';background:#fee2e2">'+delIco+'</button></div>';
       html+='</div>';
     });
   }
   html+='</div>';
   const io='width:100%;border:none;background:transparent;color:#3b82f6;padding:13px 14px;cursor:pointer;font-weight:600;font-size:17px;text-align:right;display:flex;align-items:center;gap:12px';
-  html+='<div style="font-size:15px;font-weight:600;color:#8e8e93;margin:18px 6px 8px">ورودی و خروجی</div>';
+  html+='<div style="font-size:15px;font-weight:600;color:#8e8e93;margin:18px 6px 8px">'+t('ورودی و خروجی')+'</div>';
   html+='<div style="background:#2c2c2e;border-radius:14px;overflow:hidden">';
-  html+='<button type="button" data-sv="kml-in" style="'+io+'">'+ico('<path d="M12 3v12"/><path d="M8 11l4 4 4-4"/><path d="M5 21h14"/>')+'ورود KML</button>';
+  html+='<button type="button" data-sv="kml-in" style="'+io+'">'+ico('<path d="M12 3v12"/><path d="M8 11l4 4 4-4"/><path d="M5 21h14"/>')+t('ورود KML')+'</button>';
   html+='<div style="height:1px;background:rgba(255,255,255,.1);margin:0 14px"></div>';
-  html+='<button type="button" data-sv="kml-out" style="'+io+'">'+ico('<path d="M9 4h6l2 3h3v13H4V7h3l2-3z"/><circle cx="12" cy="13" r="3"/>')+'خروجی KML</button>';
+  html+='<button type="button" data-sv="kml-out" style="'+io+'">'+ico('<path d="M9 4h6l2 3h3v13H4V7h3l2-3z"/><circle cx="12" cy="13" r="3"/>')+t('خروجی KML')+'</button>';
   html+='<div style="height:1px;background:rgba(255,255,255,.1);margin:0 14px"></div>';
-  html+='<button type="button" data-sv="csv-in" style="'+io+'">'+ico('<path d="M12 3v12"/><path d="M8 11l4 4 4-4"/><path d="M5 21h14"/>')+'ورود CSV</button>';
+  html+='<button type="button" data-sv="csv-in" style="'+io+'">'+ico('<path d="M12 3v12"/><path d="M8 11l4 4 4-4"/><path d="M5 21h14"/>')+t('ورود CSV')+'</button>';
   html+='<div style="height:1px;background:rgba(255,255,255,.1);margin:0 14px"></div>';
-  html+='<button type="button" data-sv="csv-out" style="'+io+'">'+ico('<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16M4 14h16M9 4v16M15 4v16"/>')+'خروجی CSV</button>';
+  html+='<button type="button" data-sv="csv-out" style="'+io+'">'+ico('<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16M4 14h16M9 4v16M15 4v16"/>')+t('خروجی CSV')+'</button>';
   html+='<div style="height:1px;background:rgba(255,255,255,.1);margin:0 14px"></div>';
-  html+='<button type="button" data-sv="dxf-in" style="'+io+'">'+ico('<path d="M12 3v12"/><path d="M8 11l4 4 4-4"/><path d="M5 21h14"/>')+'ورود DXF</button>';
+  html+='<button type="button" data-sv="dxf-in" style="'+io+'">'+ico('<path d="M12 3v12"/><path d="M8 11l4 4 4-4"/><path d="M5 21h14"/>')+t('ورود DXF')+'</button>';
   html+='<div style="height:1px;background:rgba(255,255,255,.1);margin:0 14px"></div>';
-  html+='<button type="button" data-sv="dxf-out" style="'+io+'">'+ico('<path d="M12 19V5"/><path d="M8 9l4-4 4 4"/><path d="M5 21h14"/>')+'خروجی DXF</button>';
+  html+='<button type="button" data-sv="dxf-out" style="'+io+'">'+ico('<path d="M12 19V5"/><path d="M8 9l4-4 4 4"/><path d="M5 21h14"/>')+t('خروجی DXF')+'</button>';
   html+='<div style="height:1px;background:rgba(255,255,255,.1);margin:0 14px"></div>';
-  html+='<button type="button" data-sv="bak-out" style="'+io+'">'+ico('<path d="M12 3v12"/><path d="M8 11l4 4 4-4"/><path d="M5 21h14"/>')+'بکاپ کامل (نقطه و عکس)</button>';
+  html+='<button type="button" data-sv="bak-out" style="'+io+'">'+ico('<path d="M12 3v12"/><path d="M8 11l4 4 4-4"/><path d="M5 21h14"/>')+t('بکاپ کامل (نقطه و عکس)')+'</button>';
   html+='<div style="height:1px;background:rgba(255,255,255,.1);margin:0 14px"></div>';
-  html+='<button type="button" data-sv="bak-in" style="'+io+'">'+ico('<path d="M12 21V9"/><path d="M8 13l4-4 4 4"/><path d="M5 3h14"/>')+'بازگردانی بکاپ</button>';
+  html+='<button type="button" data-sv="bak-in" style="'+io+'">'+ico('<path d="M12 21V9"/><path d="M8 13l4-4 4 4"/><path d="M5 3h14"/>')+t('بازگردانی بکاپ')+'</button>';
   html+='</div>';
   html+='<div id="kml-msg" style="font-size:13px;color:#f87171;margin-top:8px"></div>';
   p.innerHTML=html;
@@ -3138,7 +3227,7 @@ function surveyTrackFacts(tr){
 }
 function surveyFmtWhen(ms){
   if(!Number.isFinite(ms)) return '—';
-  try{ return new Date(ms).toLocaleString('fa-IR',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}); }
+  try{ return new Date(ms).toLocaleString(localStorage.getItem('kavosh_lang')==='en'?'en-US':'fa-IR',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}); }
   catch(e){ return '—'; }
 }
 function surveyFmtDur(sec){
@@ -3202,10 +3291,10 @@ function surveyTrackDetail(id){
   const elTxt=Number.isFinite(f.elMin)?Math.round(f.elMin)+' – '+Math.round(f.elMax)+' m':'—';
   let html='<button type="button" data-sv="tback" style="border:none;background:#e2e8f0;border-radius:8px;padding:4px 10px;cursor:pointer">بازگشت</button>';
   html+='<div style="font-weight:800;font-size:16px;margin-top:8px">'+esc(tr.name)+'</div>';
-  html+='<div style="font-size:12px;color:#64748b;margin:2px 0 8px">'+esc(tr.zone)+esc(tr.hemisphere)+(tr.isRecording?' · در حال ضبط':'')+'</div>';
+  html+='<div style="font-size:12px;color:#64748b;margin:2px 0 8px">'+esc(tr.zone)+esc(tr.hemisphere)+(tr.isRecording?t(' · در حال ضبط'):'')+'</div>';
   html+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px">';
   html+=cell('نقاط', String(f.n))+cell('طول', lenTxt)+cell('شروع', surveyFmtWhen(f.t0))+cell('پایان', surveyFmtWhen(f.t1));
-  html+=cell('مدت', surveyFmtDur(f.dur))+cell('بیشینه سرعت', surveyFmtSp(f.maxSp))+cell('میانگین سرعت', surveyFmtSp(f.avg))+cell('بازه ارتفاع', elTxt);
+  html+=cell('مدت', surveyFmtDur(f.dur))+cell(t('بیشینه سرعت'), surveyFmtSp(f.maxSp))+cell(t('میانگین سرعت'), surveyFmtSp(f.avg))+cell(t('بازه ارتفاع'), elTxt);
   html+='</div><div style="font-size:12px;font-weight:700;margin:10px 0 4px">مقطع ارتفاعی</div>'+(surveyTrackProfile(tr.points)||'<div style="font-size:12px;color:#64748b">برای نمودار حداقل دو نقطه لازم است.</div>');
   html+='<div style="font-size:11px;color:#64748b;margin-top:8px">سرعت از فاصله و زمان بین نقاط حساب شده؛ بازه‌های کوتاه‌تر از نیم‌ثانیه یا بلندتر از دو دقیقه در بیشینه سرعت حساب نمی‌شود.</div>';
   p.innerHTML=html;
@@ -3641,7 +3730,7 @@ function reprocessDXF(){
 function clearRaster(){
   rasterImage=null;rasterBounds=null;rasterFileName='';rasterOpacity=0.65;
   const f=document.getElementById('cad-raster-file'),label=document.getElementById('cad-raster-btn-text'),close=document.getElementById('cad-raster-close'),op=document.getElementById('cad-opacity-control'),sl=document.getElementById('cad-opacity-slider'),val=document.getElementById('cad-opacity-value');
-  if(f)f.value='';if(label)label.textContent='TIFF/نقشه';if(close)close.style.display='none';if(op)op.style.display='none';if(sl)sl.value='0.65';if(val)val.textContent='65%';
+  if(f)f.value='';if(label)label.textContent=t('TIFF/نقشه');if(close)close.style.display='none';if(op)op.style.display='none';if(sl)sl.value='0.65';if(val)val.textContent='65%';
   unlockCadZoneIfEmpty();
   renderCadCanvas();
 }
@@ -3672,13 +3761,13 @@ function initRasterControls(){
               return;
             }
           }else if(hasDXF){
-            alert('زون UTM این TIFF مشخص نیست و DXF روی صفحه است. فایل باز نشد.');
+            alert(t('زون UTM این TIFF مشخص نیست و DXF روی صفحه است. فایل باز نشد.'));
             return;
           }else if(!cadZoneLocked){
-            alert('زون UTM در TIFF پیدا نشد. زون را دستی انتخاب کنید و دوباره باز کنید.');
+            alert(t('زون UTM در TIFF پیدا نشد. زون را دستی انتخاب کنید و دوباره باز کنید.'));
             return;
           }else if(!decoded.bounds){
-            alert('فایل TIFF فاقد اطلاعات ژئورفرنس (GeoTIFF) معتبر است یا موقعیت مکانی آن شناسایی نشد.');
+            alert(t('فایل TIFF فاقد اطلاعات ژئورفرنس (GeoTIFF) معتبر است یا موقعیت مکانی آن شناسایی نشد.'));
             return;
           }
           rasterImage=decoded.canvas;rasterBounds=decoded.bounds;rasterFileName=f.name;rasterOpacity=parseFloat(slider.value)||0.65;
@@ -3691,7 +3780,7 @@ function initRasterControls(){
           fitViewToCombinedData();
         }catch(err){alert('خطا در بارگذاری فایل TIFF: '+err.message);}
       };
-      reader.onerror=()=>alert('خطا در خواندن فایل TIFF.');
+      reader.onerror=()=>alert(t('خطا در خواندن فایل TIFF.'));
       reader.readAsArrayBuffer(f);
       e.target.value='';
     });
@@ -3861,13 +3950,13 @@ function initCadCanvas(){
         cadRawText=evt.target.result;
         reprocessDXF();
         if(cadEntities.length===0){
-          alert('هیچ موجودیت قابل‌نمایشی در فایل DXF پیدا نشد (LINE/POINT/LWPOLYLINE/POLYLINE/CIRCLE/ARC/3DFACE).');
+          alert(t('هیچ موجودیت قابل‌نمایشی در فایل DXF پیدا نشد (LINE/POINT/LWPOLYLINE/POLYLINE/CIRCLE/ARC/3DFACE).'));
         }
       }catch(err){
         alert('خطا در خواندن فایل DXF: '+err.message);
       }
     };
-    reader.onerror=()=>alert('خطا در خواندن فایل.');
+    reader.onerror=()=>alert(t('خطا در خواندن فایل.'));
     reader.readAsText(file,'utf-8');
     e.target.value='';
   });
@@ -3878,7 +3967,7 @@ function initCadCanvas(){
       cadView={centerX:0,centerY:0,scale:1};
       const btnText=document.getElementById('cad-dxf-btn-text');
       const btnIcon=document.getElementById('cad-dxf-btn-icon');
-      btnText.textContent='بارگذاری DXF';
+      btnText.textContent=t('بارگذاری DXF');
       btnIcon.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h8l6 6v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V9h5.5L13 3.5zM11 12v3H8v2h3v3h2v-3h3v-2h-3v-3h-2z"/></svg>';
       closeBtn.style.display='none';
       unlockCadZoneIfEmpty();
@@ -3907,7 +3996,7 @@ function initCadCanvas(){
       else if(act==='survey'){ window.surveyReturnTab=null; surveyToggleList(); }
       else if(act==='gps'){
         const pos=gpsLastPosition;
-        if(!pos){ alert('ابتدا در تب «موقعیت زنده» موقعیت GPS را دریافت کنید.'); return; }
+        if(!pos){ alert(t('ابتدا در تب «موقعیت زنده» موقعیت GPS را دریافت کنید.')); return; }
         const lat=pos.coords.latitude, lon=pos.coords.longitude;
         if(!rasterBounds && cadEntities.length===0){
           const z=Math.min(60,Math.max(1,Math.floor((lon+180)/6)+1));
@@ -3931,7 +4020,7 @@ function initCadCanvas(){
 }
 
 (function(){
-  const KINDS=['لایه‌بندی','خطواره','گسل','درزه','چین','رگه','کنتاکت','نمونه','سایر'];
+  const KINDS=[t('لایه‌بندی'),'خطواره','گسل','درزه','چین','رگه','کنتاکت','نمونه','سایر'];
   const kindEl=document.getElementById('clino-kind');
   if(!kindEl) return;
   const kindMenu=document.getElementById('clino-kind-menu');
@@ -4149,13 +4238,13 @@ function initCadCanvas(){
   document.getElementById('clino-save').addEventListener('click', ()=>{
     const g=typeof surveyGpsUTM==='function'?surveyGpsUTM():null;
     const p=readPose();
-    if(p.dipDir==null || p.dip<2){ alert('شیب هنوز مشخص نیست. گوشی را روی صفحه بگذارید.'); return; }
+    if(p.dipDir==null || p.dip<2){ alert(t('شیب هنوز مشخص نیست. گوشی را روی صفحه بگذارید.')); return; }
     const typed=(document.getElementById('clino-name').value||'').trim();
     const note=(document.getElementById('clino-note').value||'').trim();
     const dipAmount=Math.round(p.dip*10)/10, dipDirection=Math.round(p.dipDir*10)/10;
     if(window.clinoTargetId){
       const wp=survey.waypoints.find(w=>w.id===window.clinoTargetId);
-      if(!wp){ window.clinoTargetId=null; alert('نقطه پیدا نشد.'); return; }
+      if(!wp){ window.clinoTargetId=null; alert(t('نقطه پیدا نشد.')); return; }
       if(typed) wp.name=surveyFreshName(typed, wp.id);
       wp.pointKind=kindEl.value;
       wp.note=note;
@@ -4172,7 +4261,7 @@ function initCadCanvas(){
       paint();
       return;
     }
-    if(!g){ alert('ابتدا موقعیت GPS را در تب «موقعیت زنده» دریافت کنید.'); return; }
+    if(!g){ alert(t('ابتدا موقعیت GPS را در تب «موقعیت زنده» دریافت کنید.')); return; }
     const n=surveyNextIndex(survey.waypoints, ['CL-','WP-']);
     const name=surveyFreshName(typed||('CL-'+n+' '+g.zone+g.hemisphere));
     const acc=gpsLastPosition&&gpsLastPosition.coords?gpsLastPosition.coords.accuracy:null;
@@ -4186,7 +4275,7 @@ function initCadCanvas(){
     surveySave();
     const box=document.getElementById('clino-saved');
     box.style.display='block';
-    box.textContent='ثبت شد: '+name+'  '+Math.round(dipDirection)+'/'+Math.round(p.dip);
+    box.textContent=t('ثبت شد: ')+name+'  '+Math.round(dipDirection)+'/'+Math.round(p.dip);
     document.getElementById('clino-name').value='';
     document.getElementById('clino-note').value='';
     photoData='';
@@ -4300,10 +4389,10 @@ function initCadCanvas(){
       const body=document.createElement('div');
       body.style.whiteSpace='pre-wrap';
       body.style.color=note?'#fff':'#71717a';
-      body.textContent=note||'بدون یادداشت';
+      body.textContent=note||t('بدون یادداشت');
       banner.appendChild(body);
       list.appendChild(banner);
-      if(!shots.length){ const empty=document.createElement('div'); empty.style.cssText='color:#a1a1aa;padding:18px 4px'; empty.textContent='برای این نقطه هنوز عکسی نیست.'; list.appendChild(empty); return; }
+      if(!shots.length){ const empty=document.createElement('div'); empty.style.cssText='color:#a1a1aa;padding:18px 4px'; empty.textContent=t('برای این نقطه هنوز عکسی نیست.'); list.appendChild(empty); return; }
       shots.forEach(p=>{
         const url=URL.createObjectURL(p.blob); notesUrls.push(url);
         const row=document.createElement('button');
@@ -4319,18 +4408,18 @@ function initCadCanvas(){
         row.addEventListener('click', ()=>openViewer(p, url));
         list.appendChild(row);
       });
-    }).catch(()=>{ list.innerHTML='<div style="color:#f87171">عکس‌ها خوانده نشد.</div>'; });
+    }).catch(()=>{ list.innerHTML='<div style="color:#f87171">'+t('عکس‌ها خوانده نشد.')+'</div>'; });
   };
   function openViewer(p, url){
     notesViewerId=p.id;
     const v=document.getElementById('notes-viewer');
     document.getElementById('notes-view-img').src=url;
     const z=p.zone!=null?String(p.zone):''; const h=p.hemisphere||'';
-    const when=p.timestamp?new Date(p.timestamp).toLocaleString('fa-IR'):'—';
+    const when=p.timestamp?new Date(p.timestamp).toLocaleString(localStorage.getItem('kavosh_lang')==='en'?'en-US':'fa-IR'):'—';
     document.getElementById('notes-view-az').textContent='↑ '+(Number(p.azimuth)||0).toFixed(0);
     const e=(Number(p.easting)||0).toFixed(1), n=(Number(p.northing)||0).toFixed(1), zone=(z+' '+h).trim()||'—';
     document.getElementById('notes-view-cap').innerHTML=
-      '<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #2c2c2e"><span style="color:#a1a1aa">زمان</span><span style="direction:ltr">'+when+'</span></div>'+
+      '<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #2c2c2e"><span style="color:#a1a1aa">'+t('زمان')+'</span><span style="direction:ltr">'+when+'</span></div>'+
       '<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;direction:ltr;font-family:ui-monospace,monospace"><span>E '+e+'</span><span>N '+n+'</span><span>'+zone+'</span></div>';
     document.getElementById('notes-photo-note').value=p.note||'';
     v.style.display='flex';
@@ -4372,12 +4461,12 @@ function initCadCanvas(){
   }
   function saveShot(blob){
     const wp=wpById(notesTarget);
-    if(!wp){ camMsg('اول با سنجاق یک نقطه انتخاب کنید.'); return; }
-    if(!gpsOk()){ camMsg('اول GPS را در تب موقعیت زنده بگیرید.'); return; }
-    if(!headOk()){ camMsg('صبر کنید تا جهت قطب‌نما مشخص شود.'); return; }
+    if(!wp){ camMsg(t('اول با سنجاق یک نقطه انتخاب کنید.')); return; }
+    if(!gpsOk()){ camMsg(t('اول GPS را در تب موقعیت زنده بگیرید.')); return; }
+    if(!headOk()){ camMsg(t('صبر کنید تا جهت قطب‌نما مشخص شود.')); return; }
     const s=getCadZoneSettings();
     const rec={id:'pt-'+Date.now(), projectId:projectId, waypointID:wp.id, note:'', timestamp:Date.now(), azimuth:cadTrueHeading, easting:lastUTM.easting, northing:lastUTM.northing, elevation:typeof lastAlt==='number'?lastAlt:0, zone:s.zone, hemisphere:s.hemi||'N', blob};
-    tx('readwrite', st=>st.put(rec)).then(()=>{ closeCam(); setStatus('عکس ذخیره شد.'); notesPaint(); }).catch(()=>camMsg('عکس ذخیره نشد'));
+    tx('readwrite', st=>st.put(rec)).then(()=>{ closeCam(); setStatus(t('عکس ذخیره شد.')); notesPaint(); }).catch(()=>camMsg(t('عکس ذخیره نشد')));
   }
   function drawDial(){
     const c=document.getElementById('notes-dial'); if(!c) return;
@@ -4400,8 +4489,8 @@ function initCadCanvas(){
   }
   let dialTimer=null;
   async function openCam(){
-    if(!notesTarget||!wpById(notesTarget)){ setStatus('اول با سنجاق یک نقطه انتخاب کنید.'); return; }
-    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ setStatus('دوربین روی این دستگاه نیست.'); return; }
+    if(!notesTarget||!wpById(notesTarget)){ setStatus(t('اول با سنجاق یک نقطه انتخاب کنید.')); return; }
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ setStatus(t('دوربین روی این دستگاه نیست.')); return; }
     try{
       if(notesStream) notesStream.getTracks().forEach(t=>t.stop());
       notesStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:notesFacing}},audio:false});
@@ -4411,7 +4500,7 @@ function initCadCanvas(){
       try{ await v.play(); }catch(e){}
       if(dialTimer) clearInterval(dialTimer);
       dialTimer=setInterval(drawDial,200); drawDial();
-    }catch(e){ setStatus('دوربین روی این دستگاه نیست.'); }
+    }catch(e){ setStatus(t('دوربین روی این دستگاه نیست.')); }
   }
   function closeCam(){
     document.getElementById('notes-cam').style.display='none';
@@ -4438,7 +4527,7 @@ function initCadCanvas(){
       row.addEventListener('click', ()=>{ notesTarget=w.id; document.getElementById('notes-pick').style.display='none'; setStatus(''); notesPaint(); });
       box.appendChild(row);
     });
-    if(!box.children.length) box.textContent='نقطه‌ای نیست.';
+    if(!box.children.length) box.textContent=t('نقطه‌ای نیست.');
   }
   document.getElementById('notes-pin').addEventListener('click', ()=>{
     document.getElementById('notes-pick').style.display='block';
@@ -4448,7 +4537,7 @@ function initCadCanvas(){
   document.getElementById('notes-pick-x').addEventListener('click', ()=>document.getElementById('notes-pick').style.display='none');
   document.getElementById('notes-edit').addEventListener('click', ()=>{
     const wp=wpById(notesTarget);
-    if(!wp){ setStatus('اول یک نقطه انتخاب کنید.'); return; }
+    if(!wp){ setStatus(t('اول یک نقطه انتخاب کنید.')); return; }
     document.getElementById('notes-draft').value=wp.note||'';
     document.getElementById('notes-note-sheet').style.display='block';
   });
@@ -4459,7 +4548,7 @@ function initCadCanvas(){
     try{ surveySave(); }catch(e){}
     document.getElementById('notes-note-sheet').style.display='none';
     notesPaint();
-    setStatus('یادداشت ذخیره شد.');
+    setStatus(t('یادداشت ذخیره شد.'));
   });
   document.getElementById('notes-cam-btn').addEventListener('click', openCam);
   document.getElementById('notes-cam-x').addEventListener('click', closeCam);
@@ -4468,22 +4557,22 @@ function initCadCanvas(){
   document.getElementById('notes-file').addEventListener('change', e=>{
     const f=e.target.files&&e.target.files[0]; e.target.value='';
     if(!f) return;
-    if(!gpsOk()||!headOk()){ camMsg(!gpsOk()?'اول GPS را در تب موقعیت زنده بگیرید.':'صبر کنید تا جهت قطب‌نما مشخص شود.'); return; }
+    if(!gpsOk()||!headOk()){ camMsg(!gpsOk()?t('اول GPS را در تب موقعیت زنده بگیرید.'):t('صبر کنید تا جهت قطب‌نما مشخص شود.')); return; }
     saveShot(f); closeCam();
   });
   document.getElementById('notes-shutter').addEventListener('click', ()=>{
-    if(!gpsOk()){ camMsg('اول GPS را در تب موقعیت زنده بگیرید.'); return; }
-    if(!headOk()){ camMsg('صبر کنید تا جهت قطب‌نما مشخص شود.'); return; }
+    if(!gpsOk()){ camMsg(t('اول GPS را در تب موقعیت زنده بگیرید.')); return; }
+    if(!headOk()){ camMsg(t('صبر کنید تا جهت قطب‌نما مشخص شود.')); return; }
     const v=document.getElementById('notes-video');
     const vw=v.videoWidth, vh=v.videoHeight;
-    if(!vw||!vh){ camMsg('تصویر دوربین هنوز آماده نیست. یک لحظه صبر کنید.'); return; }
+    if(!vw||!vh){ camMsg(t('تصویر دوربین هنوز آماده نیست. یک لحظه صبر کنید.')); return; }
     const maxW=1600;
     const scale=vw>maxW?maxW/vw:1;
     const c=document.createElement('canvas');
     c.width=Math.round(vw*scale); c.height=Math.round(vh*scale);
     try{ c.getContext('2d').drawImage(v,0,0,c.width,c.height); }
-    catch(e){ camMsg('عکس ذخیره نشد'); return; }
-    jpegBlob(c).then(blob=>{ camMsg(''); saveShot(blob); }).catch(()=>camMsg('عکس ذخیره نشد'));
+    catch(e){ camMsg(t('عکس ذخیره نشد')); return; }
+    jpegBlob(c).then(blob=>{ camMsg(''); saveShot(blob); }).catch(()=>camMsg(t('عکس ذخیره نشد')));
   });
   document.getElementById('notes-photo-note').addEventListener('change', savePhotoNote);
   document.getElementById('notes-view-x').addEventListener('click', ()=>{ savePhotoNote(); document.getElementById('notes-viewer').style.display='none'; notesViewerId=null; notesPaint(); });
