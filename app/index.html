@@ -926,6 +926,7 @@ function setAppLang(code){
   try{ localStorage.setItem(LANG_KEY, appLang); }catch(e){}
   applyAppLang();
 }
+applyAppLang();
 
 const drawerOverlay = document.getElementById('drawer-overlay');
 const drawerItems = document.querySelectorAll('.drawer-item');
