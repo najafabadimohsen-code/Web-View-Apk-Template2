@@ -2632,15 +2632,25 @@ function rockUnitSheet(mode, unit){
   const title=document.createElement('div'); title.style.cssText='font-weight:700;margin-bottom:12px';
   title.textContent=t(mode==='edit'?'ویرایش':'نام واحد');
   const field=document.createElement('input'); field.type='text'; field.value=unit?unit.name:''; field.placeholder=t('نام واحد');
-  field.style.cssText='width:100%;box-sizing:border-box;background:#2c2c2e;color:#fff;border:none;border-radius:10px;padding:12px;font:inherit;text-align:right';
+  field.setAttribute('autocomplete','off'); field.setAttribute('autocorrect','off'); field.setAttribute('enterkeyhint','done');
+  field.style.cssText='width:100%;box-sizing:border-box;background:#2c2c2e;color:#fff;border:none;border-radius:10px;padding:12px;font:inherit;text-align:right;position:relative;z-index:1';
+  const dropGhost=()=>{
+    const ae=document.activeElement;
+    if(ae&&ae.blur) ae.blur();
+    const sink=document.createElement('input');
+    sink.setAttribute('aria-hidden','true');
+    sink.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0';
+    document.body.appendChild(sink); sink.focus(); sink.blur(); sink.remove();
+  };
   card.append(title, field);
   let color=(unit&&unit.color)||ROCK_COLORS[survey.rockUnits.length%ROCK_COLORS.length];
   if(mode==='edit'){
-    const grid=document.createElement('div'); grid.style.cssText='display:grid;grid-template-columns:repeat(8,32px);gap:8px;justify-content:start;margin-top:16px';
+    const grid=document.createElement('div'); grid.style.cssText='display:grid;grid-template-columns:repeat(8,32px);gap:8px;justify-content:start;margin-top:16px;position:relative;z-index:2;background:#1c1c1e';
     ROCK_COLORS.forEach(hex=>{
       const b=document.createElement('button'); b.type='button'; b.setAttribute('aria-label', hex);
       const mark=()=>{ b.style.boxShadow=String(color).toLowerCase()===hex?'inset 0 0 0 2px #fff':'none'; };
       b.style.cssText='width:28px;height:28px;border-radius:50%;padding:0;cursor:pointer;background:'+hex;
+      b.addEventListener('pointerdown',()=>dropGhost());
       b.addEventListener('click',()=>{ color=hex; [...grid.children].forEach(x=>{ x.style.boxShadow='none'; }); mark(); });
       mark(); grid.appendChild(b);
     });
@@ -2649,18 +2659,23 @@ function rockUnitSheet(mode, unit){
   const row=document.createElement('div'); row.style.cssText='display:flex;justify-content:space-between;gap:12px;margin-top:18px';
   const cancel=document.createElement('button'); cancel.type='button'; cancel.textContent=t('انصراف'); cancel.style.cssText='background:none;border:none;color:#a1a1aa;font:inherit;cursor:pointer;padding:8px';
   const ok=document.createElement('button'); ok.type='button'; ok.textContent=t('ذخیره'); ok.style.cssText='background:none;border:none;color:#0a84ff;font:inherit;font-weight:700;cursor:pointer;padding:8px';
-  cancel.addEventListener('click',()=>wrap.remove());
+  const closeSheet=()=>{
+    dropGhost();
+    setTimeout(()=>{ if(wrap.parentNode) wrap.remove(); }, 40);
+  };
+  cancel.addEventListener('click', closeSheet);
+  field.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); ok.click(); } });
   ok.addEventListener('click',()=>{
     const name=field.value.trim();
     if(!name) return;
     if(mode==='edit' && unit){
-      const hit=survey.rockUnits.find(x=>x.id===unit.id); if(!hit){ wrap.remove(); return; }
+      const hit=survey.rockUnits.find(x=>x.id===unit.id); if(!hit){ closeSheet(); return; }
       hit.name=name; hit.color=color;
     } else rockEnsureNamed(name);
-    wrap.remove(); surveySave();
+    closeSheet(); surveySave();
   });
   row.append(cancel, ok); card.appendChild(row); wrap.appendChild(card);
-  wrap.addEventListener('click',e=>{ if(e.target===wrap) wrap.remove(); });
+  wrap.addEventListener('click',e=>{ if(e.target===wrap) closeSheet(); });
   document.body.appendChild(wrap); setTimeout(()=>field.focus(), 30);
 }
 function paintRockUnits(){
