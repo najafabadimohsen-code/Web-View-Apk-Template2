@@ -3173,7 +3173,7 @@ function surveyPaintList(){
       const vis=wp.isVisible!==false, open=surveyOpenRow===wp.id, sw=surveySwipeId===wp.id;
       const nPhoto=(window.__wpPhotoN&&window.__wpPhotoN[wp.id])||0;
       const actb='width:54px;border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0';
-      html+='<div class="sv-swipe" data-sid="'+esc(wp.id)+'" data-sw="162" style="position:relative;overflow:hidden;border-top:1px solid rgba(255,255,255,.08)">';
+      html+='<div class="sv-swipe" data-sid="'+esc(wp.id)+'" data-sw="162" style="position:relative;overflow:hidden;border-top:1px solid rgba(255,255,255,.08);touch-action:none">';
       html+='<div class="sv-acts" style="position:absolute;top:0;bottom:0;left:0;display:flex">';
       html+='<button type="button" data-sv="del" data-id="'+esc(wp.id)+'" title="'+t('حذف')+'" style="'+actb+';background:#dc2626">'+delIco.replace('#dc2626','#fff')+'</button>';
       html+='<button type="button" data-sv="edit" data-id="'+esc(wp.id)+'" title="'+t('ویرایش')+'" style="'+actb+';background:#2563eb">'+editIco.replace('#1d4ed8','#fff')+'</button>';
@@ -3192,7 +3192,7 @@ function surveyPaintList(){
     survey.tracks.forEach(tr=>{
       const vis=tr.isVisible!==false, sw=surveySwipeId===tr.id;
       const actb='width:54px;border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0';
-      html+='<div class="sv-swipe" data-sid="'+esc(tr.id)+'" data-sw="54" style="position:relative;overflow:hidden;border-top:1px solid rgba(255,255,255,.08)">';
+      html+='<div class="sv-swipe" data-sid="'+esc(tr.id)+'" data-sw="54" style="position:relative;overflow:hidden;border-top:1px solid rgba(255,255,255,.08);touch-action:none">';
       html+='<div class="sv-acts" style="position:absolute;top:0;bottom:0;left:0;display:flex"><button type="button" data-sv="tdel" data-id="'+esc(tr.id)+'" title="'+t('حذف')+'" style="'+actb+';background:#dc2626">'+delIco.replace('#dc2626','#fff')+'</button></div>';
       html+='<div class="sv-front" style="position:relative;z-index:1;background:#2c2c2e;transform:translateX('+(sw?54:0)+'px);display:flex;align-items:center;gap:6px;padding:8px;font-size:14px;color:#f5f5f7">';
       html+='<button type="button" data-sv="tdetail" data-id="'+esc(tr.id)+'" style="max-width:calc(100% - 40px);border:none;background:none;color:#f5f5f7;text-align:right;font-weight:700;cursor:pointer;padding:4px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(tr.name)+'</button>';
@@ -3225,31 +3225,38 @@ function surveyPaintList(){
   p.innerHTML=html;
 }
 (function(){
-  let row=null, x0=0, y0=0, horiz=false, pid=null;
+  let row=null, x0=0, y0=0, horiz=false, pid=null, base=0, lastX=0;
+  function place(){
+    document.querySelectorAll('#cad-survey-panel .sv-swipe').forEach(el=>{
+      const f=el.querySelector('.sv-front'); if(!f) return;
+      const w=Number(el.dataset.sw)||120;
+      f.style.transform='translateX('+((el.dataset.sid===surveySwipeId)?w:0)+'px)';
+    });
+  }
   document.addEventListener('pointerdown', ev=>{
     const r=ev.target.closest&&ev.target.closest('#cad-survey-panel .sv-swipe');
     if(!r||ev.button) return;
     row=r; x0=ev.clientX; y0=ev.clientY; horiz=false; pid=ev.pointerId;
+    base=surveySwipeId===r.dataset.sid?(Number(r.dataset.sw)||120):0; lastX=base;
+    try{ r.setPointerCapture(ev.pointerId); }catch(e){}
   });
   document.addEventListener('pointermove', ev=>{
     if(!row||ev.pointerId!==pid) return;
     const dx=ev.clientX-x0, dy=ev.clientY-y0;
     if(!horiz){ if(Math.hypot(dx,dy)<8) return; if(Math.abs(dx)<Math.abs(dy)){ row=null; return; } horiz=true; }
+    if(ev.cancelable) ev.preventDefault();
     const w=Number(row.dataset.sw)||120;
-    let x=dx+(surveySwipeId===row.dataset.sid?w:0);
-    x=Math.max(0, Math.min(w, x));
-    const f=row.querySelector('.sv-front'); if(f) f.style.transform='translateX('+x+'px)';
-  });
+    lastX=Math.max(0, Math.min(w, base+dx));
+    const f=row.querySelector('.sv-front'); if(f) f.style.transform='translateX('+lastX+'px)';
+  }, {passive:false});
   function end(ev){
-    if(!row||ev.pointerId!==pid) return;
+    if(!row||(ev.pointerId!=null&&ev.pointerId!==pid)) return;
     const r=row; row=null;
     if(!horiz) return;
-    const dx=ev.clientX-x0, w=Number(r.dataset.sw)||120;
-    const cur=surveySwipeId===r.dataset.sid?w:0;
-    const x=Math.max(0, Math.min(w, cur+dx));
-    if(Math.abs(dx)>12) surveySwipeMoved=true;
-    surveySwipeId=x>w*0.4?r.dataset.sid:'';
-    surveyPaintList();
+    const w=Number(r.dataset.sw)||120;
+    surveySwipeMoved=true;
+    surveySwipeId=lastX>w*0.4?r.dataset.sid:'';
+    place();
   }
   document.addEventListener('pointerup', end);
   document.addEventListener('pointercancel', end);
