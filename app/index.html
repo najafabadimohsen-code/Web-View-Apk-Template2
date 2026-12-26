@@ -5107,7 +5107,7 @@ function initCadCanvas(){
           const keys=[wp.rockUnitId, wp.rockUnit, wp.rockUnitName].map(v=>String(v||'').trim()).filter(Boolean);
           const unit=(typeof rockUnitById==='function'&&rockUnitById(wp.rockUnitId))||(survey.rockUnits||[]).find(u=>u&&keys.some(k=>String(u.id)===k||String(u.name)===k))||null;
           const tint=unit?((unit.color||unit.hex)||wp.rockColor||'#8e8e93'):'#8e8e93';
-          const turn=(Number(r.dipDirection)||0)-(isLine?47.5:48.8);
+          const turn=(isLine?47.5:48.8)-(Number(r.dipDirection)||0);
           const top=document.createElement('div'); top.style.cssText='display:flex;align-items:center;gap:8px';
           const mark=document.createElement('div'); mark.style.cssText='width:64px;flex:none;text-align:center';
           const draw=window.geoMark||(typeof geoMark==='function'?geoMark:null);
