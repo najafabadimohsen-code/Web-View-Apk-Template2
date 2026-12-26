@@ -2581,7 +2581,7 @@ function newReading(kind, dir, amt, ts, note){
 }
 function migrateReadings(p){
   if(!p) return [];
-  if(Array.isArray(p.readings) && p.readings.length){
+  if(Array.isArray(p.readings)){
     p.readings=p.readings.filter(r=>r&&r.dipDirection!=null&&r.dipDirection!==''&&r.dipAmount!=null&&r.dipAmount!=='').map(r=>({
       id:r.id||('rd-'+Math.random().toString(36).slice(2,8)), pointKind:r.pointKind||p.pointKind||'',
       geom:r.geom||'plane', dipDirection:Number(r.dipDirection), dipAmount:Number(r.dipAmount), timestamp:r.timestamp||p.timestamp||new Date().toISOString(), note:String(r.note||'').trim()
@@ -5104,7 +5104,7 @@ function initCadCanvas(){
           const isLine=tp?!!(tp.line||/^l\d+$/.test(String(tp.id||''))):((r.geom||'')==='line');
           const keys=[wp.rockUnitId, wp.rockUnit, wp.rockUnitName].map(v=>String(v||'').trim()).filter(Boolean);
           const unit=(typeof rockUnitById==='function'&&rockUnitById(wp.rockUnitId))||(survey.rockUnits||[]).find(u=>u&&keys.some(k=>String(u.id)===k||String(u.name)===k))||null;
-          const tint=(unit&&(unit.color||unit.hex))||wp.rockColor||'#dc2626';
+          const tint=unit?((unit.color||unit.hex)||wp.rockColor||'#8e8e93'):'#8e8e93';
           const turn=(Number(r.dipDirection)||0)-(isLine?47.5:48.8);
           const top=document.createElement('div'); top.style.cssText='display:flex;align-items:center;gap:8px';
           const mark=document.createElement('div'); mark.style.cssText='width:64px;flex:none;text-align:center';
