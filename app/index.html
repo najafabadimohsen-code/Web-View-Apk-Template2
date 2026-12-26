@@ -671,27 +671,27 @@ body:not(.map-full) .lang-seg button.on{background:#2563eb;color:#fff;border-col
     <div id="clino-readings" style="display:none;margin:0 0 8px;max-height:240px;overflow:auto"></div>
   </div>
 
-    <div id="tab-stereo" class="tab-content" style="background:#fff;color:#111;margin:-12px;padding:10px 12px 28px;min-height:100%;direction:rtl">
+    <div id="tab-stereo" class="tab-content" style="background:#000;color:#fff;margin:-12px;padding:10px 12px 28px;min-height:100%;direction:rtl">
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
-      <button type="button" id="st-poles" onclick="stereoSetShow('poles')" style="flex:1;border:none;border-radius:999px;padding:8px;font-weight:700;background:#eee;color:#111" data-fa="قطب‌ها">قطب‌ها</button>
-      <button type="button" id="st-arcs" onclick="stereoSetShow('arcs')" style="flex:1;border:none;border-radius:999px;padding:8px;font-weight:700;background:#111;color:#fff" data-fa="صفحه‌ها">صفحه‌ها</button>
-      <button type="button" id="st-both" onclick="stereoSetShow('both')" style="flex:1;border:none;border-radius:999px;padding:8px;font-weight:700;background:#eee;color:#111" data-fa="هر دو">هر دو</button>
+      <button type="button" id="st-poles" onclick="stereoSetShow('poles')" style="flex:1;border:none;border-radius:999px;padding:8px;font-weight:700;background:#2c2c2e;color:#fff" data-fa="قطب‌ها">قطب‌ها</button>
+      <button type="button" id="st-arcs" onclick="stereoSetShow('arcs')" style="flex:1;border:none;border-radius:999px;padding:8px;font-weight:700;background:#fff;color:#111" data-fa="صفحه‌ها">صفحه‌ها</button>
+      <button type="button" id="st-both" onclick="stereoSetShow('both')" style="flex:1;border:none;border-radius:999px;padding:8px;font-weight:700;background:#2c2c2e;color:#fff" data-fa="هر دو">هر دو</button>
     </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
-      <button type="button" id="st-mean" onclick="stereoSetMean()" style="flex:1;border:none;border-radius:999px;padding:8px;font-weight:700;background:#111;color:#fff">میانگین</button>
-      <button type="button" id="st-eqa" onclick="stereoSetProj('equal-area')" style="flex:1;border:none;border-radius:999px;padding:8px;font-weight:700;background:#111;color:#fff" data-fa="مساحت‌مساوی">مساحت‌مساوی</button>
-      <button type="button" id="st-eqang" onclick="stereoSetProj('equal-angle')" style="flex:1;border:none;border-radius:999px;padding:8px;font-weight:700;background:#eee;color:#111" data-fa="زاویه‌مساوی">زاویه‌مساوی</button>
+      <button type="button" id="st-mean" onclick="stereoSetMean()" style="flex:1;border:none;border-radius:999px;padding:8px;font-weight:700;background:#fff;color:#111">میانگین</button>
+      <button type="button" id="st-eqa" onclick="stereoSetProj('equal-area')" style="flex:1;border:none;border-radius:999px;padding:8px;font-weight:700;background:#fff;color:#111" data-fa="مساحت‌مساوی">مساحت‌مساوی</button>
+      <button type="button" id="st-eqang" onclick="stereoSetProj('equal-angle')" style="flex:1;border:none;border-radius:999px;padding:8px;font-weight:700;background:#2c2c2e;color:#fff" data-fa="زاویه‌مساوی">زاویه‌مساوی</button>
     </div>
     <div style="position:relative">
-      <canvas id="stereo-canvas" width="640" height="640" style="width:100%;height:auto;background:#fff;touch-action:manipulation"></canvas>
-      <button type="button" onclick="stereoOpenFilter()" aria-label="فیلتر" style="position:absolute;top:8px;left:8px;width:40px;height:40px;border:none;border-radius:10px;background:rgba(255,255,255,.92);font-size:18px">☰</button>
-      <button type="button" onclick="stereoOpenNote()" aria-label="یادداشت" style="position:absolute;top:8px;right:8px;width:40px;height:40px;border:none;border-radius:10px;background:rgba(255,255,255,.92);font-size:18px">✎</button>
+      <canvas id="stereo-canvas" width="640" height="640" style="width:100%;height:auto;background:#000;touch-action:manipulation"></canvas>
+      <button type="button" onclick="stereoOpenFilter()" aria-label="فیلتر" style="position:absolute;top:8px;left:8px;width:40px;height:40px;border:none;border-radius:10px;background:rgba(28,28,30,.92);color:#fff;font-size:18px">☰</button>
+      <button type="button" onclick="stereoOpenNote()" aria-label="یادداشت" style="position:absolute;top:8px;right:8px;width:40px;height:40px;border:none;border-radius:10px;background:rgba(28,28,30,.92);color:#fff;font-size:18px">✎</button>
     </div>
     <div id="stereo-read" style="margin-top:8px;font-size:14px;line-height:1.6"></div>
     <p style="margin-top:6px;color:#8e8e93;font-size:12px;line-height:1.6">میانگین سبز فقط از صفحه‌های روشن در فیلتر است. خط داخل میانگین صفحه نمی‌شود. اگر چند نوع صفحه با هم روشن باشند هشدار داده می‌شود.</p>
   </div>
-  <div id="stereo-filter" hidden style="position:fixed;inset:0;z-index:80;background:#fff;color:#111;overflow:auto;padding:12px 14px 28px;direction:rtl">
-    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><b style="flex:1">فیلتر استریونت</b><button type="button" onclick="stereoCloseFilter()" style="border:none;background:transparent;font-size:22px">×</button></div>
+  <div id="stereo-filter" hidden style="position:fixed;inset:0;z-index:80;background:#000;color:#fff;overflow:auto;padding:12px 14px 28px;direction:rtl">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><b style="flex:1">فیلتر استریونت</b><button type="button" onclick="stereoCloseFilter()" style="border:none;background:transparent;color:#fff;font-size:22px">×</button></div>
     <div style="display:flex;gap:6px;margin-bottom:10px">
       <button type="button" id="stf-0" onclick="stereoFilterTab(0)" style="flex:1;border:none;border-radius:999px;padding:8px;font-weight:700">نقاط</button>
       <button type="button" id="stf-1" onclick="stereoFilterTab(1)" style="flex:1;border:none;border-radius:999px;padding:8px;font-weight:700">واحدها</button>
@@ -699,13 +699,13 @@ body:not(.map-full) .lang-seg button.on{background:#2563eb;color:#fff;border-col
     </div>
     <div id="stereo-filter-list"></div>
   </div>
-  <div id="stereo-note" hidden style="position:fixed;inset:0;z-index:81;background:#fff;color:#111;overflow:auto;padding:12px 14px 28px;direction:rtl">
-    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><b style="flex:1">یادداشت میانگین</b><button type="button" onclick="stereoCloseNote()" style="border:none;background:transparent;font-size:22px">×</button></div>
-    <textarea id="stereo-note-text" style="width:100%;min-height:90px;border:1px solid #ddd;border-radius:10px;padding:8px;font:14px sans-serif"></textarea>
+  <div id="stereo-note" hidden style="position:fixed;inset:0;z-index:81;background:#000;color:#fff;overflow:auto;padding:12px 14px 28px;direction:rtl">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><b style="flex:1">یادداشت میانگین</b><button type="button" onclick="stereoCloseNote()" style="border:none;background:transparent;color:#fff;font-size:22px">×</button></div>
+    <textarea id="stereo-note-text" style="width:100%;min-height:90px;border:1px solid #3a3a3c;border-radius:10px;padding:8px;font:14px sans-serif;background:#1c1c1e;color:#fff"></textarea>
     <label style="display:block;margin:10px 0 4px;font-size:13px">افزودن به یادداشت نقطه</label>
-    <select id="stereo-note-pt" style="width:100%;padding:8px;border-radius:10px;border:1px solid #ddd"></select>
-    <button type="button" onclick="stereoSavePointNote()" style="margin-top:10px;width:100%;border:none;border-radius:12px;padding:12px;background:#111;color:#fff;font-weight:700">ذخیره روی نقطه</button>
-    <button type="button" onclick="stereoSaveProjNote()" style="margin-top:8px;width:100%;border:none;border-radius:12px;padding:12px;background:#eee;color:#111;font-weight:700">ذخیره در شرح پروژه</button>
+    <select id="stereo-note-pt" style="width:100%;padding:8px;border-radius:10px;border:1px solid #3a3a3c;background:#1c1c1e;color:#fff"></select>
+    <button type="button" onclick="stereoSavePointNote()" style="margin-top:10px;width:100%;border:none;border-radius:12px;padding:12px;background:#fff;color:#111;font-weight:700">ذخیره روی نقطه</button>
+    <button type="button" onclick="stereoSaveProjNote()" style="margin-top:8px;width:100%;border:none;border-radius:12px;padding:12px;background:#2c2c2e;color:#fff;font-weight:700">ذخیره در شرح پروژه</button>
   </div>
 
 <div id="tab-notes" class="tab-content" style="background:#000;color:#fff;margin:-12px;padding:0;min-height:100%;direction:rtl">
@@ -5553,35 +5553,35 @@ function stereoPaint(){
   const g=cv.getContext('2d');
   const W=cv.width, H=cv.height, cx=W/2, cy=H/2, R=Math.min(W,H)*0.42;
   g.clearRect(0,0,W,H);
-  g.fillStyle='#fff'; g.fillRect(0,0,W,H);
+  g.fillStyle='#000'; g.fillRect(0,0,W,H);
   g.save();
   g.beginPath(); g.arc(cx,cy,R,0,Math.PI*2); g.clip();
-  g.strokeStyle='#e4e4e7'; g.lineWidth=1;
+  g.strokeStyle='#3a3a3c'; g.lineWidth=1;
   for(let d=10;d<90;d+=10){
-    stereoArc(g,{dip:d,dd:90},R,cx,cy,'#e4e4e7',1);
-    stereoArc(g,{dip:d,dd:0},R,cx,cy,'#e4e4e7',1);
+    stereoArc(g,{dip:d,dd:90},R,cx,cy,'#3a3a3c',1);
+    stereoArc(g,{dip:d,dd:0},R,cx,cy,'#3a3a3c',1);
     g.beginPath(); g.arc(cx,cy,R*stereoR(d),0,Math.PI*2); g.stroke();
   }
   g.restore();
-  g.strokeStyle='#111'; g.lineWidth=2;
+  g.strokeStyle='#fff'; g.lineWidth=2;
   g.beginPath(); g.arc(cx,cy,R,0,Math.PI*2); g.stroke();
-  g.fillStyle='#111'; g.font='700 16px sans-serif'; g.textAlign='center';
+  g.fillStyle='#fff'; g.font='700 16px sans-serif'; g.textAlign='center';
   g.fillText('N', cx, cy-R-6);
   const rows=stereoCollect(false);
   stereoHits=[];
   rows.forEach(r=>{
     if(r.line){
       const p=stereoXY(r.dd, r.dip, R, cx, cy);
-      g.fillStyle='#111'; g.beginPath(); g.arc(p[0],p[1],4,0,Math.PI*2); g.fill();
+      g.fillStyle='#fff'; g.beginPath(); g.arc(p[0],p[1],4,0,Math.PI*2); g.fill();
       stereoHits.push({x:p[0],y:p[1],r});
     } else {
       if(stereoShow!=='arcs'){
         const p=stereoXY((r.dd+180)%360, 90-r.dip, R, cx, cy);
-        g.strokeStyle='#111'; g.lineWidth=1.6;
+        g.strokeStyle='#fff'; g.lineWidth=1.6;
         g.beginPath(); g.arc(p[0],p[1],5,0,Math.PI*2); g.stroke();
         stereoHits.push({x:p[0],y:p[1],r});
       }
-      if(stereoShow!=='poles') stereoArc(g,r,R,cx,cy,'#111',1.5);
+      if(stereoShow!=='poles') stereoArc(g,r,R,cx,cy,'#fff',1.5);
     }
   });
   const planes=rows.filter(r=>!r.line);
@@ -5598,7 +5598,7 @@ function stereoPaint(){
   ['st-mean','st-eqa','st-eqang','st-poles','st-arcs','st-both'].forEach(id=>{
     const b=document.getElementById(id); if(!b) return;
     const on=(id==='st-mean'&&stereoMeanOn)||(id==='st-eqa'&&stereoProj==='equal-area')||(id==='st-eqang'&&stereoProj==='equal-angle')||(id==='st-poles'&&stereoShow==='poles')||(id==='st-arcs'&&stereoShow==='arcs')||(id==='st-both'&&stereoShow==='both');
-    b.style.background=on?'#111':'#eee'; b.style.color=on?'#fff':'#111';
+    b.style.background=on?'#fff':'#2c2c2e'; b.style.color=on?'#111':'#fff';
     if(id!=='st-mean') b.textContent=t(b.getAttribute('data-fa')||b.textContent);
   });
   const meanBtn=document.getElementById('st-mean');
@@ -5617,7 +5617,7 @@ function stereoPaint(){
   }
 }
 function stereoFilterPaint(){
-  [0,1,2].forEach(i=>{ const b=document.getElementById('stf-'+i); if(!b) return; b.style.background=i===stereoFilterPage?'#111':'#eee'; b.style.color=i===stereoFilterPage?'#fff':'#111'; });
+  [0,1,2].forEach(i=>{ const b=document.getElementById('stf-'+i); if(!b) return; b.style.background=i===stereoFilterPage?'#fff':'#2c2c2e'; b.style.color=i===stereoFilterPage?'#111':'#fff'; });
   const box=document.getElementById('stereo-filter-list'); if(!box) return;
   const all=stereoCollect(true);
   const groups=[];
