@@ -4810,7 +4810,7 @@ function initCadCanvas(){
   window.addEventListener('devicemotion', e=>{
     const g=e.accelerationIncludingGravity;
     if(!g || g.x==null || g.y==null || g.z==null) return;
-    gx=g.x; gy=g.y; gz=g.z; haveG=true;
+    gx=-g.x; gy=-g.y; gz=-g.z; haveG=true;
   });
   setInterval(()=>{ if(document.getElementById('tab-clino').classList.contains('active')) paint(); }, 100);
 
