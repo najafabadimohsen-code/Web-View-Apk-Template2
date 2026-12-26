@@ -4935,6 +4935,7 @@ function initCadCanvas(){
       setTimeout(()=>{ front._swiped=false; }, 320);
       front.style.transition='transform .18s ease';
       front.style.transform=open?'translateX(148px)':'translateX(0)';
+      front.style.pointerEvents=open?'none':'auto';
     }
     front.addEventListener('pointerup', end);
     front.addEventListener('pointercancel', end);
@@ -5032,7 +5033,7 @@ function initCadCanvas(){
       shots.forEach(p=>{
         const url=URL.createObjectURL(p.blob); notesUrls.push(url);
         const wrap=document.createElement('div'); wrap.style.cssText='position:relative;overflow:hidden;margin:0 0 12px;border-radius:14px;background:#f2f2f7';
-        const actions=document.createElement('div'); actions.style.cssText='position:absolute;left:0;top:0;bottom:0;width:148px;display:flex';
+        const actions=document.createElement('div'); actions.style.cssText='position:absolute;left:0;top:0;bottom:0;width:148px;display:flex;z-index:2';
         const ed=document.createElement('button'); ed.type='button'; ed.textContent=t('ویرایش'); ed.style.cssText='flex:1;border:none;background:#3b82f6;color:#fff;font:inherit';
         ed.addEventListener('click', ()=>openViewer(p, url));
         const del=document.createElement('button'); del.type='button'; del.textContent=t('حذف'); del.style.cssText='flex:1;border:none;background:#dc2626;color:#fff;font:inherit';
@@ -5068,22 +5069,25 @@ function initCadCanvas(){
         }catch(err){}
         wp.readings.forEach(r=>{
           const wrap=document.createElement('div'); wrap.style.cssText='position:relative;overflow:hidden;margin:0 -12px;background:#fff;border-bottom:1px solid #e5e5ea';
-          const actions=document.createElement('div'); actions.style.cssText='position:absolute;left:0;top:0;bottom:0;width:148px;display:flex';
+          const actions=document.createElement('div'); actions.style.cssText='position:absolute;left:0;top:0;bottom:0;width:148px;display:flex;z-index:2';
           const ed=document.createElement('button'); ed.type='button'; ed.textContent=t('ویرایش'); ed.style.cssText='flex:1;border:none;background:#3b82f6;color:#fff;font:inherit';
-          ed.addEventListener('click', ()=>{ const next=prompt(t('یادداشت خوانش'), r.note||''); if(next===null) return; r.note=String(next).trim(); saveSurvey(); notesPaint(); if(typeof renderClinoReadings==='function') renderClinoReadings(); });
+          ed.addEventListener('click', ()=>{ const next=prompt(t('یادداشت خوانش'), r.note||''); if(next===null) return; r.note=String(next).trim(); if(typeof surveySave==='function') surveySave(); notesPaint(); if(typeof renderClinoReadings==='function') renderClinoReadings(); });
           const del=document.createElement('button'); del.type='button'; del.textContent=t('حذف'); del.style.cssText='flex:1;border:none;background:#dc2626;color:#fff;font:inherit';
-          del.addEventListener('click', ()=>{ wp.readings=wp.readings.filter(x=>x.id!==r.id); if(typeof applyDipDisplay==='function') applyDipDisplay(wp); saveSurvey(); notesPaint(); if(typeof renderClinoReadings==='function') renderClinoReadings(); });
+          del.addEventListener('click', ()=>{ if(!r.id) r.id='rd-'+Math.random().toString(36).slice(2,8); wp.readings=wp.readings.filter(x=>x.id!==r.id); if(typeof applyDipDisplay==='function') applyDipDisplay(wp); if(typeof surveySave==='function') surveySave(); notesPaint(); if(typeof renderClinoReadings==='function') renderClinoReadings(); });
           actions.append(ed, del);
           const face=document.createElement('div'); face.style.cssText='position:relative;background:#fff;padding:10px 14px 8px;touch-action:pan-y;color:#111';
-          const tp=(typeof dataTypes!=='undefined')?dataTypes.find(x=>typeLabel(x)===(r.pointKind||'')):null;
-          const isLine=tp?!!tp.line:((r.geom||'')==='line');
-          const uid=wp.rockUnitId||wp.rockUnit||wp.rockUnitName||'';
-          const unit=rockUnitById(uid)||(survey.rockUnits||[]).find(u=>u&&(u.id===uid||u.name===uid||u.name===wp.rockUnit||u.name===wp.rockUnitName))||null;
+          const types=(typeof dataTypes!=='undefined')?dataTypes:(window.dataTypes||[]);
+          const lab=window.typeLabel||typeLabel;
+          const tp=types.find(x=>lab(x)===(r.pointKind||'')||x.name===(r.pointKind||'')||x.id===(r.pointKind||''));
+          const isLine=tp?!!(tp.line||/^l\d+$/.test(String(tp.id||''))):((r.geom||'')==='line');
+          const keys=[wp.rockUnitId, wp.rockUnit, wp.rockUnitName].map(v=>String(v||'').trim()).filter(Boolean);
+          const unit=(survey.rockUnits||[]).find(u=>u&&keys.some(k=>String(u.id)===k||String(u.name)===k))||null;
           const tint=(unit&&(unit.color||unit.hex))||wp.rockColor||'#3a3a3c';
           const turn=(Number(r.dipDirection)||0)-(isLine?47.5:48.8);
           const top=document.createElement('div'); top.style.cssText='display:flex;align-items:center;gap:8px';
           const mark=document.createElement('div'); mark.style.cssText='width:64px;flex:none;text-align:center';
-          const svg=(typeof geoMark==='function')?geoMark(isLine, tp?tp.symbol:0, tint):'';
+          const draw=window.geoMark||(typeof geoMark==='function'?geoMark:null);
+          const svg=draw?draw(isLine, tp?tp.symbol:0, tint):'';
           mark.innerHTML='<div style="width:40px;height:40px;margin:0 auto;transform:rotate('+turn+'deg)">'+(svg?svg.replace('width="34" height="34"','width="40" height="40"'):'')+'</div>'+(unit&&unit.name?'<div style="font-size:13px;font-weight:600;color:'+tint+';white-space:nowrap;overflow:hidden">'+unit.name.replace(/</g,'')+'</div>':'');
           const dip=document.createElement('div'); dip.style.cssText='font-size:17px;min-width:78px';
           dip.innerHTML=t('شیب')+': <b>'+Math.round(Number(r.dipAmount)||0)+'</b>';
