@@ -1794,19 +1794,74 @@ function cadMagneticDeclinationDeg(){
   cadDeclCache={lat,lon,alt:altM,year,deg};
   return deg;
 }
-window.addEventListener('deviceorientation', e=>{
-  let h=null, magnetic=false;
-  if(typeof e.webkitCompassHeading==='number' && !isNaN(e.webkitCompassHeading)) h=e.webkitCompassHeading;
-  else if(e.absolute && typeof e.alpha==='number'){ h=(360-e.alpha)%360; magnetic=true; }
-  if(h==null || isNaN(h)) return;
+function cadCommitHeading(h, magnetic){
+  if(h==null || !isFinite(h)) return;
   if(magnetic){
     const decl=cadMagneticDeclinationDeg();
     if(decl!=null) h=(h+decl+360)%360;
   }
-  cadTrueHeading=h; window.__cadRealHeading=true; cadStopHeadingSim();
+  cadTrueHeading=(h%360+360)%360; window.__cadRealHeading=true; cadStopHeadingSim();
   if(cadHeadingUp){ updateNorthArrow(); renderCadCanvas(true); }
   if(cadNavId && typeof cadNavPaint==='function') cadNavPaint();
-});
+}
+function cadApplyOrientation(e){
+  if(window.__cadAbsOri) return;
+  let h=null, magnetic=false;
+  const abs=e.absolute===true || e.type==='deviceorientationabsolute';
+  if(typeof e.webkitCompassHeading==='number' && !isNaN(e.webkitCompassHeading)) h=e.webkitCompassHeading;
+  else if(abs && typeof e.alpha==='number' && !isNaN(e.alpha)){ h=(360-e.alpha)%360; magnetic=true; }
+  cadCommitHeading(h, magnetic);
+}
+window.addEventListener('deviceorientation', cadApplyOrientation);
+window.addEventListener('deviceorientationabsolute', cadApplyOrientation);
+function cadStartCompassSensors(){
+  if(window.__cadCompassStarted) return;
+  window.__cadCompassStarted=true;
+  const acc={x:0,y:0,z:9.8};
+  window.addEventListener('devicemotion', ev=>{
+    const g=ev.accelerationIncludingGravity;
+    if(g && g.x!=null && g.y!=null && g.z!=null){ acc.x=g.x; acc.y=g.y; acc.z=g.z; }
+  });
+  try{
+    if(typeof AbsoluteOrientationSensor==='function'){
+      const s=new AbsoluteOrientationSensor({frequency:20, referenceFrame:'device'});
+      s.onreading=()=>{
+        const q=s.quaternion; if(!q || q.length<4) return;
+        const x=q[0], y=q[1], z=q[2], w=q[3];
+        const vx=2*(x*y-w*z), vy=1-2*(x*x+z*z);
+        if(!isFinite(vx) || !isFinite(vy) || (vx*vx+vy*vy)<1e-8) return;
+        let heading=Math.atan2(vx, vy)*180/Math.PI;
+        if(heading<0) heading+=360;
+        window.__cadAbsOri=true;
+        cadCommitHeading(heading, true);
+      };
+      s.onerror=()=>{};
+      s.start();
+    }
+  }catch(err){}
+  try{
+    if(typeof Magnetometer==='function'){
+      const m=new Magnetometer({frequency:20, referenceFrame:'device'});
+      m.onreading=()=>{
+        if(window.__cadAbsOri) return;
+        const mx=m.x, my=m.y, mz=m.z, ax=acc.x, ay=acc.y, az=acc.z;
+        if(!isFinite(mx)||!isFinite(my)||!isFinite(mz)) return;
+        const pitch=Math.atan2(-ax, Math.sqrt(ay*ay+az*az));
+        const roll=Math.atan2(ay, az);
+        const xh=mx*Math.cos(pitch)+mz*Math.sin(pitch);
+        const yh=mx*Math.sin(roll)*Math.sin(pitch)+my*Math.cos(roll)-mz*Math.sin(roll)*Math.cos(pitch);
+        let heading=Math.atan2(-yh, xh)*180/Math.PI;
+        if(!isFinite(heading)) return;
+        if(heading<0) heading+=360;
+        cadCommitHeading(heading, true);
+      };
+      m.onerror=()=>{};
+      m.start();
+    }
+  }catch(err){}
+}
+cadStartCompassSensors();
+window.addEventListener('pointerdown', cadStartCompassSensors, {once:true});
   // GeoTIFF/Raster state variables
   let rasterImage = null;
   let rasterBounds = null;
