@@ -4319,6 +4319,8 @@ function initCadCanvas(){
   let dataTypes=[];
   try{ const saved=JSON.parse(localStorage.getItem(TYPE_KEY)||'null'); dataTypes=Array.isArray(saved)&&saved.length?saved:defaultTypes(); }
   catch(e){ dataTypes=defaultTypes(); }
+  const LINE_NAMES=['خطواره','خش‌لغز','کانی','محور چین','نوع خط ۱','نوع خط ۲'];
+  dataTypes.forEach(tp=>{ if(typeof tp.line!=='boolean') tp.line=/^l/.test(String(tp.id||''))||LINE_NAMES.indexOf(tp.name)>=0; });
   function saveTypes(){ try{ localStorage.setItem(TYPE_KEY, JSON.stringify(dataTypes)); }catch(e){} }
   function typeLabel(tp){ return tp.custom?tp.custom:(tp.builtin?t(tp.name):tp.name); }
   function geoMark(line, idx, color){
@@ -4360,8 +4362,13 @@ function initCadCanvas(){
     }
     return '<svg viewBox="0 0 100 100" width="34" height="34" aria-hidden="true">'+body+'</svg>';
   }
+  function typeIsLine(tp){ return !!(tp && (tp.line===true || /^l\d+$/.test(String(tp.id||'')))); }
+  function syncClinoGeom(){
+    const tp=dataTypes.find(x=>typeLabel(x)===kindEl.value);
+    window.clinoGeom=typeIsLine(tp)?'line':'plane';
+  }
   function applyType(tp){
-    window.clinoGeom=tp.line?'line':'plane';
+    window.clinoGeom=typeIsLine(tp)?'line':'plane';
     window.clinoLineLock=null;
     window.clinoPlaneLock=null;
     const label=typeLabel(tp);
@@ -4471,7 +4478,7 @@ function initCadCanvas(){
   }
   document.getElementById('clino-kind-btn').addEventListener('click',()=>{ const um=document.getElementById('clino-unit-menu'); if(um) um.style.display='none'; renderSheet(); });
   const unitBtn=document.getElementById('clino-unit-btn');
-  if(unitBtn) unitBtn.addEventListener('click',()=>{ if(kindMenu) kindMenu.style.display='none'; openClinoUnitMenu(); });
+  if(unitBtn) unitBtn.addEventListener('click',()=>{ closeTypes(); openClinoUnitMenu(); });
   const listBtn=document.getElementById('clino-list');
   if(listBtn) listBtn.addEventListener('click',()=>{
     if(typeof switchTab==='function') switchTab('cad');
@@ -4690,10 +4697,10 @@ function initCadCanvas(){
     ctx.lineCap='round'; ctx.strokeStyle=ink; ctx.lineWidth=Math.max(4, r*0.028);
     if(plunge<2){
       ctx.beginPath(); ctx.moveTo(-r*0.62*ux, -r*0.62*uy); ctx.lineTo(r*0.62*ux, r*0.62*uy); ctx.stroke();
-      head(0.88, 0.62, 1); head(0.88, 0.62, -1);
+      head(r*0.88, r*0.62, 1); head(r*0.88, r*0.62, -1);
     }else{
       ctx.beginPath(); ctx.moveTo(-r*0.86*ux, -r*0.86*uy); ctx.lineTo(r*0.58*ux, r*0.58*uy); ctx.stroke();
-      head(0.88, 0.58, 1);
+      head(r*0.88, r*0.58, 1);
     }
     ctx.restore(); ctx.restore();
   }
@@ -4701,6 +4708,7 @@ function initCadCanvas(){
     const p=readPose();
     ctx.clearRect(0,0,600,600);
     const big=298, smallR=94, sx=496, sy=496;
+    if(typeof syncClinoGeom==='function') syncClinoGeom();
     const face=window.clinoGeom==='line'?drawLine:drawPlane;
     if(compassLarge){ drawCompass(300,300,big,p.heading,false); face(sx,sy,smallR,p); }
     else { face(300,300,big,p); drawCompass(sx,sy,smallR,p.heading,true); }
