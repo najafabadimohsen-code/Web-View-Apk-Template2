@@ -4592,16 +4592,18 @@ function initCadCanvas(){
       ctx.lineWidth=major?2.6:1.1; ctx.strokeStyle='#fff'; ctx.stroke();
     }
     const lock=window.clinoPlaneLock;
-    const pose=lock?{dip:lock.dip, dipDir:lock.dipDir, strike:lock.strike}:p;
+    const pose=lock?{dip:lock.dip, dipDir:lock.dipDir, strike:lock.strike, heading:lock.heading}:p;
     const dip=Math.max(0, Math.min(90, pose.dip));
+    const face=pose.heading||0;
+    const pt=(deg,radius)=>tip(deg-face, radius);
     const ink=lock?'#fff':'#e11d2e';
     if(pose.dipDir!=null){
       const rr=r*0.98, b=rr*Math.cos(dip*Math.PI/180);
       if(b>4){
         const k=(b*b-rr*rr)/(2*b);
-        const dir=tip(pose.dipDir,1);
+        const dir=pt(pose.dipDir,1);
         const o=[dir[0]*k, dir[1]*k];
-        const p1=tip(pose.strike, rr), p2=tip(pose.strike+180, rr), mid=tip(pose.dipDir, b);
+        const p1=pt(pose.strike, rr), p2=pt(pose.strike+180, rr), mid=pt(pose.dipDir, b);
         const ang=pt=>Math.atan2(pt[1]-o[1], pt[0]-o[0]);
         const nrm=a=>{ let x=a; while(x<0) x+=Math.PI*2; while(x>=Math.PI*2) x-=Math.PI*2; return x; };
         const a0=ang(p1), a1=ang(p2), am=ang(mid);
@@ -4616,11 +4618,11 @@ function initCadCanvas(){
         ctx.strokeStyle='rgba(255,255,255,.72)'; ctx.lineWidth=2.6; ctx.lineCap='round'; ctx.stroke();
       }
     }
-    const s1=tip(pose.strike, r*0.86), s2=tip(pose.strike+180, r*0.86);
+    const s1=pt(pose.strike, r*0.86), s2=pt(pose.strike+180, r*0.86);
     ctx.beginPath(); ctx.moveTo(s1[0], s1[1]); ctx.lineTo(s2[0], s2[1]);
     ctx.strokeStyle=ink; ctx.lineWidth=14; ctx.lineCap='round'; ctx.stroke();
     if(pose.dipDir!=null){
-      const d1=tip(pose.dipDir, r*0.36);
+      const d1=pt(pose.dipDir, r*0.36);
       ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(d1[0], d1[1]);
       ctx.strokeStyle=ink; ctx.lineWidth=14; ctx.lineCap='round'; ctx.stroke();
     }
@@ -4801,7 +4803,7 @@ function initCadCanvas(){
       if(window.clinoPlaneLock){ window.clinoPlaneLock=null; paint(); return; }
       const pose=readPose();
       if(pose.dipDir==null || pose.dip<2) return;
-      window.clinoPlaneLock={dip:pose.dip, dipDir:pose.dipDir, strike:pose.strike};
+      window.clinoPlaneLock={dip:pose.dip, dipDir:pose.dipDir, strike:pose.strike, heading:pose.heading};
     }
     paint();
   });
