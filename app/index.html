@@ -4718,7 +4718,7 @@ function initCadCanvas(){
     const clearBtn=document.getElementById('clino-loc-clear');
     if(window.clinoTargetId && !target) window.clinoTargetId=null;
     if(target){
-      clinoSetUnit(target.rockUnitId||'');
+      if(window.clinoUnitBound!==target.id){ window.clinoUnitBound=target.id; clinoSetUnit(target.rockUnitId||''); }
       if(latEl) latEl.textContent=target.name;
       if(lonEl){ lonEl.style.fontSize='15px'; lonEl.style.color=''; lonEl.style.fontWeight='650'; lonEl.style.direction='ltr'; lonEl.style.textAlign='left'; lonEl.textContent='E '+Math.round(target.easting)+'   N '+Math.round(target.northing); }
       if(utmEl) utmEl.textContent=(target.zone||'')+(target.hemisphere||'');
@@ -4726,14 +4726,14 @@ function initCadCanvas(){
       renderClinoReadings(target);
     } else if(!window.clinoShowLive){
       if(lonEl){ lonEl.style.fontSize='15px'; lonEl.style.color=''; lonEl.style.fontWeight='650'; lonEl.style.direction=''; lonEl.style.textAlign=''; lonEl.textContent=''; }
-      clinoSetUnit('');
+      if(window.clinoUnitBound!=='pick'){ window.clinoUnitBound='pick'; clinoSetUnit(''); }
       if(clearBtn) clearBtn.style.display='inline-block';
       renderClinoReadings(null);
       if(latEl) latEl.textContent='انتخاب نقطه';
       if(utmEl) utmEl.textContent='';
     } else {
       if(lonEl){ lonEl.style.fontSize='15px'; lonEl.style.color=''; lonEl.style.fontWeight='650'; lonEl.style.direction=''; lonEl.style.textAlign=''; }
-      clinoSetUnit('');
+      if(window.clinoUnitBound!=='live'){ window.clinoUnitBound='live'; clinoSetUnit(''); }
       if(clearBtn) clearBtn.style.display='inline-block';
       renderClinoReadings(null);
       if(g && gpsLastPosition && gpsLastPosition.coords){
