@@ -630,7 +630,7 @@ body:not(.map-full) .lang-seg button.on{background:#2563eb;color:#fff;border-col
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
       <div style="flex:1;line-height:1.35;min-width:0">
         <button type="button" id="clino-loc" style="width:100%;border:none;background:transparent;color:inherit;font:inherit;text-align:right;padding:0;cursor:pointer;line-height:1.35">
-          <div id="clino-lat" style="font-size:15px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">در انتظار GPS</div>
+          <div id="clino-lat" style="font-size:15px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">انتخاب نقطه</div>
           <div id="clino-lon" style="font-size:15px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
           <div id="clino-utm" style="font-size:13px;color:#b8b8b8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
         </button>
@@ -4734,14 +4734,14 @@ function initCadCanvas(){
       renderClinoReadings(target);
     } else if(!window.clinoShowLive){
       if(lonEl){ lonEl.style.fontSize='15px'; lonEl.style.color=''; lonEl.style.fontWeight='650'; lonEl.style.direction=''; lonEl.style.textAlign=''; lonEl.textContent=''; }
-      if(window.clinoUnitBound!=='pick'){ window.clinoUnitBound='pick'; clinoSetUnit(''); }
+      window.clinoUnitBound='pick';
       if(clearBtn) clearBtn.style.display='inline-block';
       renderClinoReadings(null);
       if(latEl) latEl.textContent='انتخاب نقطه';
       if(utmEl) utmEl.textContent='';
     } else {
       if(lonEl){ lonEl.style.fontSize='15px'; lonEl.style.color=''; lonEl.style.fontWeight='650'; lonEl.style.direction=''; lonEl.style.textAlign=''; }
-      if(window.clinoUnitBound!=='live'){ window.clinoUnitBound='live'; clinoSetUnit(''); }
+      window.clinoUnitBound='live';
       if(clearBtn) clearBtn.style.display='inline-block';
       renderClinoReadings(null);
       if(g && gpsLastPosition && gpsLastPosition.coords){
@@ -4750,10 +4750,6 @@ function initCadCanvas(){
         if(lonEl) lonEl.textContent=dms(c.longitude, false);
         const hm=new Date(); const hh=hm.getHours()%12||12; const mm=String(hm.getMinutes()).padStart(2,'0'); const ap=hm.getHours()>=12?'PM':'AM';
         if(utmEl) utmEl.textContent=g.hemisphere+' '+Math.round(g.easting)+' N '+Math.round(g.northing)+'  '+hh+':'+mm+' '+ap;
-      } else {
-        if(latEl) latEl.textContent='در انتظار GPS';
-        if(lonEl) lonEl.textContent='';
-        if(utmEl) utmEl.textContent='';
       }
     }
     const dd=document.getElementById('clino-dipdir');
@@ -4807,7 +4803,6 @@ function initCadCanvas(){
     if(!g || g.x==null || g.y==null || g.z==null) return;
     gx=g.x; gy=g.y; gz=g.z; haveG=true;
   });
-  if(window.clinoShowLive==null) window.clinoShowLive=true;
   setInterval(()=>{ if(document.getElementById('tab-clino').classList.contains('active')) paint(); }, 100);
 
   function openClinoPointPick(){
@@ -4821,7 +4816,7 @@ function initCadCanvas(){
   const locBtn=document.getElementById('clino-loc');
   if(locBtn) locBtn.addEventListener('click', openClinoPointPick);
   const locClear=document.getElementById('clino-loc-clear');
-  if(locClear) locClear.addEventListener('click', ()=>{ window.clinoTargetId=null; window.clinoShowLive=true; paint(); });
+  if(locClear) locClear.addEventListener('click', ()=>{ window.clinoTargetId=null; window.clinoShowLive=true; window.clinoUnitBound='live'; clinoSetUnit(''); paint(); });
   function clinoFlashSaved(){
     const save=document.getElementById('clino-save');
     if(!save) return;
@@ -5082,8 +5077,9 @@ function initCadCanvas(){
           const face=document.createElement('div'); face.style.cssText='position:relative;background:#fff;padding:10px 14px 8px;touch-action:pan-y;color:#111';
           const tp=(typeof dataTypes!=='undefined')?dataTypes.find(x=>typeLabel(x)===(r.pointKind||'')):null;
           const isLine=tp?!!tp.line:((r.geom||'')==='line');
-          const unit=rockUnitById(wp.rockUnitId)||(survey.rockUnits||[]).find(u=>u&&(u.id===wp.rockUnitId||u.name===wp.rockUnitId||u.name===wp.rockUnit||u.name===wp.rockUnitName))||null;
-          const tint=(unit&&unit.color)||'#3a3a3c';
+          const uid=wp.rockUnitId||wp.rockUnit||wp.rockUnitName||'';
+          const unit=rockUnitById(uid)||(survey.rockUnits||[]).find(u=>u&&(u.id===uid||u.name===uid||u.name===wp.rockUnit||u.name===wp.rockUnitName))||null;
+          const tint=(unit&&(unit.color||unit.hex))||wp.rockColor||'#3a3a3c';
           const turn=(Number(r.dipDirection)||0)-(isLine?47.5:48.8);
           const top=document.createElement('div'); top.style.cssText='display:flex;align-items:center;gap:8px';
           const mark=document.createElement('div'); mark.style.cssText='width:64px;flex:none;text-align:center';
@@ -5294,12 +5290,8 @@ function initCadCanvas(){
     origSwitch(id);
     if(wasClino && id!=='clino'){
       window.clinoTargetId=null;
-      window.clinoShowLive=true;
-      window.clinoUnitBound=null;
-    }
-    if(id==='clino' && !window.clinoTargetId){
-      window.clinoShowLive=true;
-      window.clinoUnitBound=null;
+      window.clinoShowLive=false;
+      window.clinoUnitBound='pick';
     }
     if(id==='notes' && typeof notesPaint==='function') notesPaint();
     if(id==='cad'){
