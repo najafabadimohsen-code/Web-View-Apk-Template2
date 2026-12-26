@@ -666,19 +666,19 @@ body:not(.map-full) .lang-seg button.on{background:#2563eb;color:#fff;border-col
     <div id="clino-readings" style="display:none;margin:0 0 8px;max-height:240px;overflow:auto"></div>
   </div>
 
-  <div id="tab-notes" class="tab-content" style="background:#fff;color:#111;margin:-12px;padding:0;min-height:100%;direction:rtl">
-    <div style="position:sticky;top:0;z-index:2;background:#fff;display:flex;align-items:center;padding:10px 0;border-bottom:1px solid #e5e5ea">
-      <button type="button" id="notes-pin" title="انتخاب نقطه" style="flex:1;background:transparent;color:#3a3a3c;border:none;height:36px;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 26s8-8.2 8-14a8 8 0 1 0-16 0c0 5.8 8 14 8 14z"/><circle cx="12" cy="12" r="2.2"/></svg></button>
+  <div id="tab-notes" class="tab-content" style="background:#000;color:#fff;margin:-12px;padding:0;min-height:100%;direction:rtl">
+    <div style="position:sticky;top:0;z-index:2;background:#000;display:flex;align-items:center;padding:10px 0;border-bottom:1px solid #2c2c2e">
+      <button type="button" id="notes-pin" title="انتخاب نقطه" style="flex:1;background:transparent;color:#fff;border:none;height:36px;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 26s8-8.2 8-14a8 8 0 1 0-16 0c0 5.8 8 14 8 14z"/><circle cx="12" cy="12" r="2.2"/></svg></button>
       <button type="button" id="notes-cam-btn" title="دوربین" style="flex:1;background:transparent;color:#3a3a3c;border:none;height:36px;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.2"/><path d="M9 6l1.2-2h3.6L15 6"/></svg></button>
       <button type="button" id="notes-edit" title="ویرایش" style="flex:1;background:transparent;color:#c7c7cc;border:none;height:36px;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></button>
     </div>
     <div id="notes-status" style="color:#c2410c;font-size:13px;padding:0 14px;min-height:0"></div>
-    <div id="notes-locality" style="display:none;align-items:center;gap:10px;padding:10px 14px;background:#d1d1d6">
-      <button type="button" id="notes-map" title="روی نقشه" style="flex:none;background:transparent;border:none;color:#3a3a3c;width:28px;height:32px;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center"><svg width="18" height="22" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 26s8-8.2 8-14a8 8 0 1 0-16 0c0 5.8 8 14 8 14z"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/></svg></button>
-      <button type="button" id="notes-loc-name" style="flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:transparent;border:none;color:#111;padding:0;cursor:pointer;font:inherit">
+    <div id="notes-locality" style="display:none;align-items:center;gap:10px;padding:10px 14px;background:#1c1c1e">
+      <button type="button" id="notes-map" title="روی نقشه" style="flex:none;background:transparent;border:none;color:#fff;width:28px;height:32px;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center"><svg width="18" height="22" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 26s8-8.2 8-14a8 8 0 1 0-16 0c0 5.8 8 14 8 14z"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/></svg></button>
+      <button type="button" id="notes-loc-name" style="flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:transparent;border:none;color:#fff;padding:0;cursor:pointer;font:inherit">
         <span id="notes-title" style="font-size:22px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span>
         <span style="flex:1"></span>
-        <span style="color:#636366;font-size:22px">›</span>
+        <span style="color:#a1a1aa;font-size:22px">›</span>
       </button>
     </div>
     <div id="notes-list" style="padding:8px 12px 28px"></div>
@@ -5027,13 +5027,13 @@ function initCadCanvas(){
     const editBtn=document.getElementById('notes-edit');
     if(!list) return;
     const wp=notesTarget?wpById(notesTarget):null;
-    const dim=on=>on?'#3a3a3c':'#c7c7cc';
+    const dim=on=>on?'#fff':'#636366';
     if(camBtn) camBtn.style.color=dim(!!wp);
     if(editBtn) editBtn.style.color=dim(!!wp);
     if(!wp){
       notesTarget=null;
       if(loc) loc.style.display='none';
-      list.innerHTML='<div style="color:#636366;padding:24px 4px">با سنجاق یک نقطه انتخاب کنید. عکس‌ها فقط زیر همان نقطه نمایش داده می‌شوند.</div>';
+      list.innerHTML='<div style="color:#a1a1aa;padding:24px 4px">با سنجاق یک نقطه انتخاب کنید. عکس‌ها فقط زیر همان نقطه نمایش داده می‌شوند.</div>';
       return;
     }
     if(loc) loc.style.display='flex';
@@ -5044,18 +5044,18 @@ function initCadCanvas(){
       const shots=(rows||[]).filter(photoOwned).filter(p=>(p.waypointID||p.waypointId)===wp.id).sort((a,b)=>(a.timestamp||0)-(b.timestamp||0));
       list.innerHTML='';
       const banner=document.createElement('div');
-      banner.style.cssText='margin:12px 0;padding:12px 14px;background:#f2f2f7;border-radius:12px;line-height:1.6';
-      banner.innerHTML='<div style="font-size:12px;color:#636366;margin-bottom:6px">یادداشت نقطه</div>';
+      banner.style.cssText='margin:12px 0;padding:12px 14px;background:#2c2c2e;border-radius:12px;line-height:1.6';
+      banner.innerHTML='<div style="font-size:12px;color:#a1a1aa;margin-bottom:6px">یادداشت نقطه</div>';
       const body=document.createElement('div');
       body.style.whiteSpace='pre-wrap';
-      body.style.color=note?'#111':'#8e8e93';
+      body.style.color=note?'#fff':'#8e8e93';
       body.textContent=note||t('بدون یادداشت');
       banner.appendChild(body);
       list.appendChild(banner);
       if(!shots.length){ const empty=document.createElement('div'); empty.style.cssText='color:#8e8e93;padding:8px 4px 14px'; empty.textContent=t('برای این نقطه هنوز عکسی نیست.'); list.appendChild(empty); }
       shots.forEach(p=>{
         const url=URL.createObjectURL(p.blob); notesUrls.push(url);
-        const wrap=document.createElement('div'); wrap.style.cssText='display:flex;direction:ltr;overflow:hidden;margin:0 0 12px;border-radius:14px;background:#f2f2f7';
+        const wrap=document.createElement('div'); wrap.style.cssText='display:flex;direction:ltr;overflow:hidden;margin:0 0 12px;border-radius:14px;background:#2c2c2e';
         const actions=document.createElement('div'); actions.dataset.acts='1'; actions.style.cssText='width:0;overflow:hidden;flex:none;display:flex';
         const ed=document.createElement('button'); ed.type='button'; ed.textContent=t('ویرایش'); ed.style.cssText='flex:1;border:none;background:#3b82f6;color:#fff;font:inherit';
         ed.addEventListener('click', ()=>openViewer(p, url));
@@ -5065,11 +5065,11 @@ function initCadCanvas(){
         const row=document.createElement('button');
         row.type='button';
         row.dataset.face='1';
-        row.style.cssText='flex:1 0 100%;display:block;margin:0;padding:0;border:none;background:#fff;cursor:pointer;color:#111;text-align:right;touch-action:pan-y';
+        row.style.cssText='flex:1 0 100%;display:block;margin:0;padding:0;border:none;background:#1c1c1e;cursor:pointer;color:#fff;text-align:right;touch-action:pan-y';
         const img=document.createElement('img');
         img.src=url; img.style.cssText='width:100%;height:180px;object-fit:cover;display:block';
         const cap=document.createElement('div');
-        cap.style.cssText='padding:8px 10px;font:12px ui-monospace,monospace;direction:ltr;color:#3a3a3c';
+        cap.style.cssText='padding:8px 10px;font:12px ui-monospace,monospace;direction:ltr;color:#a1a1aa';
         const z=p.zone!=null?p.zone:''; const h=p.hemisphere||'';
         cap.textContent='E '+(Number(p.easting)||0).toFixed(1)+' N '+(Number(p.northing)||0).toFixed(1)+' Z'+z+h+'  Az '+(Number(p.azimuth)||0).toFixed(0)+' true';
         row.appendChild(img); row.appendChild(cap);
@@ -5092,14 +5092,14 @@ function initCadCanvas(){
           llText=dms(ll.latitude,true)+'   '+dms(ll.longitude,false);
         }catch(err){}
         wp.readings.forEach(r=>{
-          const wrap=document.createElement('div'); wrap.style.cssText='display:flex;direction:ltr;overflow:hidden;margin:0 -12px;background:#fff;border-bottom:1px solid #e5e5ea';
+          const wrap=document.createElement('div'); wrap.style.cssText='display:flex;direction:ltr;overflow:hidden;margin:0 -12px;background:#1c1c1e;border-bottom:1px solid #3a3a3c';
           const actions=document.createElement('div'); actions.dataset.acts='1'; actions.style.cssText='width:0;overflow:hidden;flex:none;display:flex';
           const ed=document.createElement('button'); ed.type='button'; ed.textContent=t('ویرایش'); ed.style.cssText='flex:1;border:none;background:#3b82f6;color:#fff;font:inherit';
           ed.addEventListener('click', ()=>{ const next=prompt(t('یادداشت خوانش'), r.note||''); if(next===null) return; r.note=String(next).trim(); if(typeof surveySave==='function') surveySave(); notesPaint(); if(typeof renderClinoReadings==='function') renderClinoReadings(); });
           const del=document.createElement('button'); del.type='button'; del.textContent=t('حذف'); del.style.cssText='flex:1;border:none;background:#dc2626;color:#fff;font:inherit';
           del.addEventListener('click', ()=>{ if(!r.id) r.id='rd-'+Math.random().toString(36).slice(2,8); wp.readings=wp.readings.filter(x=>x.id!==r.id); if(typeof applyDipDisplay==='function') applyDipDisplay(wp); if(typeof surveySave==='function') surveySave(); notesPaint(); if(typeof renderClinoReadings==='function') renderClinoReadings(); });
           actions.append(ed, del);
-          const face=document.createElement('div'); face.dataset.face='1'; face.style.cssText='flex:1 0 100%;background:#fff;padding:10px 14px 8px;touch-action:pan-y;color:#111';
+          const face=document.createElement('div'); face.dataset.face='1'; face.style.cssText='flex:1 0 100%;background:#1c1c1e;padding:10px 14px 8px;touch-action:pan-y;color:#fff';
           const types=(typeof dataTypes!=='undefined')?dataTypes:(window.dataTypes||[]);
           const lab=window.typeLabel||typeLabel;
           const tp=types.find(x=>lab(x)===(r.pointKind||'')||x.name===(r.pointKind||'')||x.id===(r.pointKind||''));
@@ -5117,11 +5117,11 @@ function initCadCanvas(){
           dip.innerHTML=t('شیب')+': <b>'+Math.round(Number(r.dipAmount)||0)+'</b>';
           const az=document.createElement('div'); az.style.cssText='flex:1;min-width:0;font-size:17px';
           const azn=String(Math.round(((Number(r.dipDirection)||0)%360+360)%360)).padStart(3,'0');
-          az.innerHTML=t('آزیموت')+': <b style="direction:ltr;display:inline-block">'+azn+'</b>'+((r.note||'').trim()?'<div style="color:#636366;font-size:12px;font-weight:400;white-space:pre-wrap">'+String(r.note).replace(/</g,'')+'</div>':'');
-          const kind=document.createElement('div'); kind.style.cssText='text-align:left;color:#3a3a3c;font-size:15px;line-height:1.15';
+          az.innerHTML=t('آزیموت')+': <b style="direction:ltr;display:inline-block">'+azn+'</b>'+((r.note||'').trim()?'<div style="color:#a1a1aa;font-size:12px;font-weight:400;white-space:pre-wrap">'+String(r.note).replace(/</g,'')+'</div>':'');
+          const kind=document.createElement('div'); kind.style.cssText='text-align:left;color:#a1a1aa;font-size:15px;line-height:1.15';
           kind.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8e8e93" stroke-width="1.6"><path d="M20 13l-7 7-9-9V4h7z"/><circle cx="8.5" cy="8.5" r="1.2" fill="#8e8e93" stroke="none"/></svg><div>'+(r.pointKind||'—').replace(/</g,'')+'</div>';
           top.append(mark, dip, az, kind);
-          const meta=document.createElement('div'); meta.style.cssText='display:flex;justify-content:space-between;gap:8px;margin-top:6px;color:#3a3a3c;font-size:15px;direction:ltr';
+          const meta=document.createElement('div'); meta.style.cssText='display:flex;justify-content:space-between;gap:8px;margin-top:6px;color:#a1a1aa;font-size:15px;direction:ltr';
           const when=r.timestamp?new Date(r.timestamp).toLocaleTimeString(localStorage.getItem('kavosh_lang')==='en'?'en-US':'fa-IR',{hour:'numeric',minute:'2-digit'}):'';
           meta.innerHTML='<span>'+llText+'</span><span>'+when+'</span>';
           face.append(top, meta);
