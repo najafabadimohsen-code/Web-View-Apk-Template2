@@ -5077,8 +5077,8 @@ function initCadCanvas(){
           const face=document.createElement('div'); face.style.cssText='position:relative;background:#fff;padding:10px 14px 8px;touch-action:pan-y;color:#111';
           const tp=(typeof dataTypes!=='undefined')?dataTypes.find(x=>typeLabel(x)===(r.pointKind||'')):null;
           const isLine=tp?!!tp.line:((r.geom||'')==='line');
-          const unit=rockUnitById(wp.rockUnitId);
-          const tint=(unit&&unit.color)||'#111';
+          const unit=rockUnitById(wp.rockUnitId)||(survey.rockUnits||[]).find(u=>u&&(u.id===wp.rockUnitId||u.name===wp.rockUnitId||u.name===wp.rockUnit||u.name===wp.rockUnitName))||null;
+          const tint=(unit&&unit.color)||'#3a3a3c';
           const turn=(Number(r.dipDirection)||0)-(isLine?47.5:48.8);
           const top=document.createElement('div'); top.style.cssText='display:flex;align-items:center;gap:8px';
           const mark=document.createElement('div'); mark.style.cssText='width:64px;flex:none;text-align:center';
@@ -5285,7 +5285,13 @@ function initCadCanvas(){
 (function(){
   const origSwitch=switchTab;
   switchTab=function(id){
+    const wasClino=!!document.getElementById('tab-clino')&&document.getElementById('tab-clino').classList.contains('active');
     origSwitch(id);
+    if(wasClino && id!=='clino'){
+      window.clinoTargetId=null;
+      window.clinoShowLive=true;
+      window.clinoUnitBound=null;
+    }
     if(id==='notes' && typeof notesPaint==='function') notesPaint();
     if(id==='cad'){
       setTimeout(()=>{
