@@ -2612,11 +2612,17 @@ function applyDipDisplay(p){
   else { p.dipDirection=null; p.dipAmount=null; }
   return p;
 }
-function clinoSetUnit(id){
+function clinoSetUnit(id, persist){
   const hid=document.getElementById('clino-unit'), lab=document.getElementById('clino-unit-label');
-  if(hid) hid.value=id||'';
-  const u=typeof rockUnitById==='function'?rockUnitById(id):null;
+  const next=id||'';
+  if(hid) hid.value=next;
+  const u=typeof rockUnitById==='function'?rockUnitById(next):null;
   if(lab) lab.textContent=u?u.name:t('بدون واحد');
+  if(!persist || !window.clinoTargetId || typeof survey==='undefined') return;
+  const wp=(survey.waypoints||[]).find(w=>w.id===window.clinoTargetId);
+  if(!wp || (wp.rockUnitId||'')===next) return;
+  wp.rockUnitId=next;
+  if(typeof surveySave==='function') surveySave();
 }
 function deleteRockUnit(id){
   surveyEnsureUnits();
@@ -2715,9 +2721,10 @@ function openClinoUnitMenu(){
     b.style.cssText='display:flex;align-items:center;gap:8px;width:100%;text-align:right;padding:12px 14px;border:none;border-bottom:1px solid #3a3a3c;background:transparent;color:#fff;font:inherit;cursor:pointer';
     if(color){ const d=document.createElement('span'); d.style.cssText='width:10px;height:10px;border-radius:50%;background:'+color; b.appendChild(d); }
     const sp=document.createElement('span'); sp.textContent=label; b.appendChild(sp);
-    b.addEventListener('click',()=>{
-      if(id==='__new'){ const name=prompt(t('نام واحد')); menu.style.display='none'; if(!name||!String(name).trim()) return; const nid=rockEnsureNamed(String(name).trim()); surveySave(); clinoSetUnit(nid); return; }
-      clinoSetUnit(id); menu.style.display='none';
+    b.addEventListener('click',ev=>{
+      ev.stopPropagation();
+      if(id==='__new'){ const name=prompt(t('نام واحد')); menu.style.display='none'; if(!name||!String(name).trim()) return; const nid=rockEnsureNamed(String(name).trim()); surveySave(); clinoSetUnit(nid, true); return; }
+      clinoSetUnit(id, true); menu.style.display='none';
     });
     menu.appendChild(b);
   };
@@ -4341,7 +4348,7 @@ function initCadCanvas(){
         shaft+head+'<path d="M 31 45 A 22 22 0 0 1 58 74" '+sw+'/>',
         shaft+head+'<path d="M 42 32 A 22 22 0 0 0 69 61" '+sw+'/>'
       ];
-      body=marks[Math.max(0, Math.min(idx, 6))];
+      const i=Number(idx); body=marks[Math.max(0, Math.min(Number.isFinite(i)?i:0, 6))];
     }else{
       const o=[
         strike+'<line x1="50" y1="50" x2="66" y2="36" '+sw+'/>',
@@ -4358,7 +4365,7 @@ function initCadCanvas(){
         strike+'<polygon points="50,50 64,28 74,40" '+sw+'/><polygon points="50,50 26,60 36,72" '+sw+'/>',
         strike+'<polygon points="40,39 67,35 60,61 33,65" '+sw+'/>'
       ];
-      body=o[Math.max(0, Math.min(idx, 12))];
+      const i=Number(idx); body=o[Math.max(0, Math.min(Number.isFinite(i)?i:0, 12))];
     }
     return '<svg viewBox="0 0 100 100" width="34" height="34" aria-hidden="true">'+body+'</svg>';
   }
@@ -4726,7 +4733,7 @@ function initCadCanvas(){
     const clearBtn=document.getElementById('clino-loc-clear');
     if(window.clinoTargetId && !target) window.clinoTargetId=null;
     if(target){
-      if(window.clinoUnitBound!==target.id){ window.clinoUnitBound=target.id; clinoSetUnit(target.rockUnitId||''); }
+      if(window.clinoUnitBound!==target.id){ window.clinoUnitBound=target.id; const um=document.getElementById('clino-unit-menu'); if(!um||um.style.display==='none') clinoSetUnit(target.rockUnitId||''); }
       if(latEl) latEl.textContent=target.name;
       if(lonEl){ lonEl.style.fontSize='15px'; lonEl.style.color=''; lonEl.style.fontWeight='650'; lonEl.style.direction='ltr'; lonEl.style.textAlign='left'; lonEl.textContent='E '+Math.round(target.easting)+'   N '+Math.round(target.northing); }
       if(utmEl) utmEl.textContent=(target.zone||'')+(target.hemisphere||'');
@@ -4914,20 +4921,31 @@ function initCadCanvas(){
     const face=wrap.querySelector('[data-face]');
     const acts=wrap.querySelector('[data-acts]');
     if(!face||!acts) return;
-    let x0=0, base=0, last=0, pid=null, horiz=false;
+    wrap.style.position='relative';
+    wrap.style.overflow='hidden';
+    wrap.style.touchAction='pan-y';
+    acts.style.cssText='position:absolute;left:0;top:0;bottom:0;width:148px;display:flex;z-index:0';
+    face.style.position='relative';
+    face.style.zIndex='1';
+    face.style.flex='none';
+    face.style.width='100%';
+    face.style.boxSizing='border-box';
+    face.style.marginLeft='0';
+    let x0=0, y0=0, base=0, last=0, pid=null, horiz=false;
     function place(px, anim){
-      acts.style.width=px+'px';
-      acts.style.transition=anim?'width .18s ease':'none';
+      face.style.transition=anim?'margin-left .18s ease':'none';
+      face.style.marginLeft=px+'px';
       face._open=px>56;
     }
     wrap.addEventListener('pointerdown', e=>{
-      if(e.button||e.target.closest('[data-acts]')) return;
-      x0=e.clientX; base=face._open?148:0; last=base; horiz=false; pid=e.pointerId;
+      if(e.button||(e.target.closest&&e.target.closest('[data-acts]'))) return;
+      x0=e.clientX; y0=e.clientY; base=face._open?148:0; last=base; horiz=false; pid=e.pointerId;
+      face.style.transition='none';
     });
     wrap.addEventListener('pointermove', e=>{
       if(pid==null||e.pointerId!==pid) return;
-      const dx=e.clientX-x0;
-      if(!horiz){ if(Math.abs(dx)<8) return; horiz=true; try{ wrap.setPointerCapture(e.pointerId); }catch(err){} }
+      const dx=e.clientX-x0, dy=e.clientY-y0;
+      if(!horiz){ if(Math.hypot(dx,dy)<8) return; if(Math.abs(dy)>Math.abs(dx)){ pid=null; return; } horiz=true; try{ wrap.setPointerCapture(e.pointerId); }catch(err){} }
       if(e.cancelable) e.preventDefault();
       last=Math.max(0, Math.min(148, base+dx));
       place(last, false);
@@ -4936,10 +4954,9 @@ function initCadCanvas(){
       if(pid==null||(e.pointerId!=null&&e.pointerId!==pid)) return;
       pid=null;
       if(!horiz) return;
-      const open=last>56;
       face._swiped=true;
       setTimeout(()=>{ face._swiped=false; }, 320);
-      place(open?148:0, true);
+      place(last>56?148:0, true);
     }
     wrap.addEventListener('pointerup', end);
     wrap.addEventListener('pointercancel', end);
