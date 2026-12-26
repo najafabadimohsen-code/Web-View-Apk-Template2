@@ -4910,35 +4910,39 @@ function initCadCanvas(){
   function allPhotos(){ return tx('readonly', s=>{ return s.getAll(); }); }
   window.allPhotos=allPhotos;
   const pinSvg='<svg width="16" height="20" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 26s8-8.2 8-14a8 8 0 1 0-16 0c0 5.8 8 14 8 14z"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/></svg>';
-  function bindNoteSwipe(front){
+  function bindNoteSwipe(wrap){
+    const face=wrap.querySelector('[data-face]');
+    const acts=wrap.querySelector('[data-acts]');
+    if(!face||!acts) return;
     let x0=0, base=0, last=0, pid=null, horiz=false;
-    front.addEventListener('pointerdown', e=>{
-      if(e.button) return;
-      x0=e.clientX; base=front._open?148:0; last=base; horiz=false; pid=e.pointerId;
-      front.style.transition='none';
+    function place(px, anim){
+      acts.style.width=px+'px';
+      acts.style.transition=anim?'width .18s ease':'none';
+      face._open=px>56;
+    }
+    wrap.addEventListener('pointerdown', e=>{
+      if(e.button||e.target.closest('[data-acts]')) return;
+      x0=e.clientX; base=face._open?148:0; last=base; horiz=false; pid=e.pointerId;
     });
-    front.addEventListener('pointermove', e=>{
+    wrap.addEventListener('pointermove', e=>{
       if(pid==null||e.pointerId!==pid) return;
       const dx=e.clientX-x0;
-      if(!horiz){ if(Math.abs(dx)<8) return; horiz=true; try{ front.setPointerCapture(e.pointerId); }catch(err){} }
+      if(!horiz){ if(Math.abs(dx)<8) return; horiz=true; try{ wrap.setPointerCapture(e.pointerId); }catch(err){} }
       if(e.cancelable) e.preventDefault();
       last=Math.max(0, Math.min(148, base+dx));
-      front.style.transform='translateX('+last+'px)';
+      place(last, false);
     });
     function end(e){
       if(pid==null||(e.pointerId!=null&&e.pointerId!==pid)) return;
       pid=null;
       if(!horiz) return;
       const open=last>56;
-      front._open=open;
-      front._swiped=true;
-      setTimeout(()=>{ front._swiped=false; }, 320);
-      front.style.transition='transform .18s ease';
-      front.style.transform=open?'translateX(148px)':'translateX(0)';
-      front.style.pointerEvents=open?'none':'auto';
+      face._swiped=true;
+      setTimeout(()=>{ face._swiped=false; }, 320);
+      place(open?148:0, true);
     }
-    front.addEventListener('pointerup', end);
-    front.addEventListener('pointercancel', end);
+    wrap.addEventListener('pointerup', end);
+    wrap.addEventListener('pointercancel', end);
   }
   function photoOwned(p){ return (p.projectId||'p1')===(typeof projectId==='string'?projectId:'p1'); }
   function photoCounts(rows){
@@ -5032,8 +5036,8 @@ function initCadCanvas(){
       if(!shots.length){ const empty=document.createElement('div'); empty.style.cssText='color:#8e8e93;padding:8px 4px 14px'; empty.textContent=t('برای این نقطه هنوز عکسی نیست.'); list.appendChild(empty); }
       shots.forEach(p=>{
         const url=URL.createObjectURL(p.blob); notesUrls.push(url);
-        const wrap=document.createElement('div'); wrap.style.cssText='position:relative;overflow:hidden;margin:0 0 12px;border-radius:14px;background:#f2f2f7';
-        const actions=document.createElement('div'); actions.style.cssText='position:absolute;left:0;top:0;bottom:0;width:148px;display:flex;z-index:2';
+        const wrap=document.createElement('div'); wrap.style.cssText='display:flex;direction:ltr;overflow:hidden;margin:0 0 12px;border-radius:14px;background:#f2f2f7';
+        const actions=document.createElement('div'); actions.dataset.acts='1'; actions.style.cssText='width:0;overflow:hidden;flex:none;display:flex';
         const ed=document.createElement('button'); ed.type='button'; ed.textContent=t('ویرایش'); ed.style.cssText='flex:1;border:none;background:#3b82f6;color:#fff;font:inherit';
         ed.addEventListener('click', ()=>openViewer(p, url));
         const del=document.createElement('button'); del.type='button'; del.textContent=t('حذف'); del.style.cssText='flex:1;border:none;background:#dc2626;color:#fff;font:inherit';
@@ -5041,7 +5045,8 @@ function initCadCanvas(){
         actions.append(ed, del);
         const row=document.createElement('button');
         row.type='button';
-        row.style.cssText='position:relative;display:block;width:100%;margin:0;padding:0;border:none;background:#fff;cursor:pointer;color:#111;text-align:right;touch-action:pan-y';
+        row.dataset.face='1';
+        row.style.cssText='flex:1 0 100%;display:block;margin:0;padding:0;border:none;background:#fff;cursor:pointer;color:#111;text-align:right;touch-action:pan-y';
         const img=document.createElement('img');
         img.src=url; img.style.cssText='width:100%;height:180px;object-fit:cover;display:block';
         const cap=document.createElement('div');
@@ -5050,8 +5055,8 @@ function initCadCanvas(){
         cap.textContent='E '+(Number(p.easting)||0).toFixed(1)+' N '+(Number(p.northing)||0).toFixed(1)+' Z'+z+h+'  Az '+(Number(p.azimuth)||0).toFixed(0)+' true';
         row.appendChild(img); row.appendChild(cap);
         row.addEventListener('click', ()=>{ if(row._swiped||row._open) return; openViewer(p, url); });
-        bindNoteSwipe(row);
         wrap.append(actions, row);
+        bindNoteSwipe(wrap);
         list.appendChild(wrap);
       });
       migrateReadings(wp);
@@ -5068,27 +5073,27 @@ function initCadCanvas(){
           llText=dms(ll.latitude,true)+'   '+dms(ll.longitude,false);
         }catch(err){}
         wp.readings.forEach(r=>{
-          const wrap=document.createElement('div'); wrap.style.cssText='position:relative;overflow:hidden;margin:0 -12px;background:#fff;border-bottom:1px solid #e5e5ea';
-          const actions=document.createElement('div'); actions.style.cssText='position:absolute;left:0;top:0;bottom:0;width:148px;display:flex;z-index:2';
+          const wrap=document.createElement('div'); wrap.style.cssText='display:flex;direction:ltr;overflow:hidden;margin:0 -12px;background:#fff;border-bottom:1px solid #e5e5ea';
+          const actions=document.createElement('div'); actions.dataset.acts='1'; actions.style.cssText='width:0;overflow:hidden;flex:none;display:flex';
           const ed=document.createElement('button'); ed.type='button'; ed.textContent=t('ویرایش'); ed.style.cssText='flex:1;border:none;background:#3b82f6;color:#fff;font:inherit';
           ed.addEventListener('click', ()=>{ const next=prompt(t('یادداشت خوانش'), r.note||''); if(next===null) return; r.note=String(next).trim(); if(typeof surveySave==='function') surveySave(); notesPaint(); if(typeof renderClinoReadings==='function') renderClinoReadings(); });
           const del=document.createElement('button'); del.type='button'; del.textContent=t('حذف'); del.style.cssText='flex:1;border:none;background:#dc2626;color:#fff;font:inherit';
           del.addEventListener('click', ()=>{ if(!r.id) r.id='rd-'+Math.random().toString(36).slice(2,8); wp.readings=wp.readings.filter(x=>x.id!==r.id); if(typeof applyDipDisplay==='function') applyDipDisplay(wp); if(typeof surveySave==='function') surveySave(); notesPaint(); if(typeof renderClinoReadings==='function') renderClinoReadings(); });
           actions.append(ed, del);
-          const face=document.createElement('div'); face.style.cssText='position:relative;background:#fff;padding:10px 14px 8px;touch-action:pan-y;color:#111';
+          const face=document.createElement('div'); face.dataset.face='1'; face.style.cssText='flex:1 0 100%;background:#fff;padding:10px 14px 8px;touch-action:pan-y;color:#111';
           const types=(typeof dataTypes!=='undefined')?dataTypes:(window.dataTypes||[]);
           const lab=window.typeLabel||typeLabel;
           const tp=types.find(x=>lab(x)===(r.pointKind||'')||x.name===(r.pointKind||'')||x.id===(r.pointKind||''));
           const isLine=tp?!!(tp.line||/^l\d+$/.test(String(tp.id||''))):((r.geom||'')==='line');
           const keys=[wp.rockUnitId, wp.rockUnit, wp.rockUnitName].map(v=>String(v||'').trim()).filter(Boolean);
-          const unit=(survey.rockUnits||[]).find(u=>u&&keys.some(k=>String(u.id)===k||String(u.name)===k))||null;
-          const tint=(unit&&(unit.color||unit.hex))||wp.rockColor||'#3a3a3c';
+          const unit=(typeof rockUnitById==='function'&&rockUnitById(wp.rockUnitId))||(survey.rockUnits||[]).find(u=>u&&keys.some(k=>String(u.id)===k||String(u.name)===k))||null;
+          const tint=(unit&&(unit.color||unit.hex))||wp.rockColor||'#dc2626';
           const turn=(Number(r.dipDirection)||0)-(isLine?47.5:48.8);
           const top=document.createElement('div'); top.style.cssText='display:flex;align-items:center;gap:8px';
           const mark=document.createElement('div'); mark.style.cssText='width:64px;flex:none;text-align:center';
           const draw=window.geoMark||(typeof geoMark==='function'?geoMark:null);
           const svg=draw?draw(isLine, tp?tp.symbol:0, tint):'';
-          mark.innerHTML='<div style="width:40px;height:40px;margin:0 auto;transform:rotate('+turn+'deg)">'+(svg?svg.replace('width="34" height="34"','width="40" height="40"'):'')+'</div>'+(unit&&unit.name?'<div style="font-size:13px;font-weight:600;color:'+tint+';white-space:nowrap;overflow:hidden">'+unit.name.replace(/</g,'')+'</div>':'');
+          mark.innerHTML='<div style="width:40px;height:40px;margin:0 auto;color:'+tint+';transform:rotate('+turn+'deg)">'+(svg?svg.replace('width="34" height="34"','width="40" height="40"'):'<svg viewBox="0 0 100 100" width="40" height="40"><line x1="22" y1="18" x2="78" y2="82" stroke="'+tint+'" stroke-width="4.5"/></svg>')+'</div>'+(unit&&unit.name?'<div style="font-size:13px;font-weight:600;color:'+tint+';white-space:nowrap;overflow:hidden">'+unit.name.replace(/</g,'')+'</div>':'');
           const dip=document.createElement('div'); dip.style.cssText='font-size:17px;min-width:78px';
           dip.innerHTML=t('شیب')+': <b>'+Math.round(Number(r.dipAmount)||0)+'</b>';
           const az=document.createElement('div'); az.style.cssText='flex:1;min-width:0;font-size:17px';
@@ -5101,8 +5106,9 @@ function initCadCanvas(){
           const when=r.timestamp?new Date(r.timestamp).toLocaleTimeString(localStorage.getItem('kavosh_lang')==='en'?'en-US':'fa-IR',{hour:'numeric',minute:'2-digit'}):'';
           meta.innerHTML='<span>'+llText+'</span><span>'+when+'</span>';
           face.append(top, meta);
-          bindNoteSwipe(face);
-          wrap.append(actions, face); list.appendChild(wrap);
+          wrap.append(actions, face);
+          bindNoteSwipe(wrap);
+          list.appendChild(wrap);
         });
       }
     }).catch(()=>{ if(!list.children.length) list.innerHTML='<div style="color:#f87171">'+t('عکس‌ها خوانده نشد.')+'</div>'; });
