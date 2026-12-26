@@ -678,7 +678,6 @@ body:not(.map-full) .lang-seg button.on{background:#2563eb;color:#fff;border-col
       <button type="button" id="st-both" onclick="stereoSetShow('both')" style="flex:1;border:none;border-radius:999px;padding:8px;font-weight:700;background:#2c2c2e;color:#fff" data-fa="هر دو">هر دو</button>
     </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
-      <button type="button" id="st-mean" onclick="stereoSetMean()" style="flex:1;border:none;border-radius:999px;padding:8px;font-weight:700;background:#fff;color:#111">میانگین</button>
       <button type="button" id="st-eqa" onclick="stereoSetProj('equal-area')" style="flex:1;border:none;border-radius:999px;padding:8px;font-weight:700;background:#fff;color:#111" data-fa="مساحت‌مساوی">مساحت‌مساوی</button>
       <button type="button" id="st-eqang" onclick="stereoSetProj('equal-angle')" style="flex:1;border:none;border-radius:999px;padding:8px;font-weight:700;background:#2c2c2e;color:#fff" data-fa="زاویه‌مساوی">زاویه‌مساوی</button>
     </div>
@@ -686,6 +685,10 @@ body:not(.map-full) .lang-seg button.on{background:#2563eb;color:#fff;border-col
       <canvas id="stereo-canvas" width="640" height="640" style="width:100%;height:auto;background:#000;touch-action:manipulation"></canvas>
       <button type="button" onclick="stereoOpenFilter()" aria-label="فیلتر" style="position:absolute;top:8px;left:8px;width:40px;height:40px;border:none;border-radius:10px;background:rgba(28,28,30,.92);color:#fff;font-size:18px">☰</button>
       <button type="button" onclick="stereoOpenNote()" aria-label="یادداشت" style="position:absolute;top:8px;right:8px;width:40px;height:40px;border:none;border-radius:10px;background:rgba(28,28,30,.92);color:#fff;font-size:18px">✎</button>
+      <label style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:rgba(28,28,30,.92);color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;white-space:nowrap">
+        <span data-fa="صفحه میانگین">صفحه میانگین</span>
+        <input id="st-mean" type="checkbox" checked onchange="stereoSetMean(this.checked)" style="width:46px;height:26px;accent-color:#34c759;margin:0">
+      </label>
     </div>
     <div id="stereo-read" style="margin-top:8px;font-size:14px;line-height:1.6"></div>
     <p style="margin-top:6px;color:#8e8e93;font-size:12px;line-height:1.6">میانگین سبز فقط از صفحه‌های روشن در فیلتر است. خط داخل میانگین صفحه نمی‌شود. اگر چند نوع صفحه با هم روشن باشند هشدار داده می‌شود.</p>
@@ -5474,7 +5477,7 @@ let stereoFilterPage=0;
 let stereoMeanOn=true;
 function stereoSetProj(p){ stereoProj=p; stereoPaint(); }
 function stereoSetShow(s){ stereoShow=s; stereoPaint(); }
-function stereoSetMean(){ stereoMeanOn=!stereoMeanOn; stereoPaint(); }
+function stereoSetMean(on){ stereoMeanOn=(typeof on==='boolean')?on:!stereoMeanOn; const inp=document.getElementById('st-mean'); if(inp) inp.checked=stereoMeanOn; stereoPaint(); }
 function stereoOpenFilter(){ const el=document.getElementById('stereo-filter'); if(el) el.hidden=false; stereoFilterPaint(); }
 function stereoCloseFilter(){ const el=document.getElementById('stereo-filter'); if(el) el.hidden=true; stereoPaint(); }
 function stereoFilterTab(n){ stereoFilterPage=n; stereoFilterPaint(); }
@@ -5595,14 +5598,14 @@ function stereoPaint(){
       g.beginPath(); g.moveTo(q[0]-5,q[1]); g.lineTo(q[0]+5,q[1]); g.moveTo(q[0],q[1]-5); g.lineTo(q[0],q[1]+5); g.stroke();
     }
   }
-  ['st-mean','st-eqa','st-eqang','st-poles','st-arcs','st-both'].forEach(id=>{
+  ['st-eqa','st-eqang','st-poles','st-arcs','st-both'].forEach(id=>{
     const b=document.getElementById(id); if(!b) return;
-    const on=(id==='st-mean'&&stereoMeanOn)||(id==='st-eqa'&&stereoProj==='equal-area')||(id==='st-eqang'&&stereoProj==='equal-angle')||(id==='st-poles'&&stereoShow==='poles')||(id==='st-arcs'&&stereoShow==='arcs')||(id==='st-both'&&stereoShow==='both');
+    const on=(id==='st-eqa'&&stereoProj==='equal-area')||(id==='st-eqang'&&stereoProj==='equal-angle')||(id==='st-poles'&&stereoShow==='poles')||(id==='st-arcs'&&stereoShow==='arcs')||(id==='st-both'&&stereoShow==='both');
     b.style.background=on?'#fff':'#2c2c2e'; b.style.color=on?'#111':'#fff';
-    if(id!=='st-mean') b.textContent=t(b.getAttribute('data-fa')||b.textContent);
+    b.textContent=t(b.getAttribute('data-fa')||b.textContent);
   });
   const meanBtn=document.getElementById('st-mean');
-  if(meanBtn) meanBtn.textContent=t('میانگین');
+  if(meanBtn) meanBtn.checked=stereoMeanOn;
   const rd=document.getElementById('stereo-read');
   if(rd){
     const lines=rows.filter(r=>r.line).length;
