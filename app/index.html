@@ -852,7 +852,6 @@ body:not(.map-full) .lang-seg button.on{background:#2563eb;color:#fff;border-col
         <div class="field"><label>زون</label><input type="number" step="1" id="baro-zone" style="direction:ltr"></div>
         <button type="button" class="btn" id="baro-fill">X و Y و Z و زون از موقعیت فعلی</button>
         <button type="button" class="btn" id="baro-lock">قفل فشارسنج روی این نقطه</button>
-        <button type="button" class="btn" id="baro-save">ذخیره</button>
         <button type="button" class="btn btn-ghost" id="baro-clear">حذف نقطه مبنا</button>
         <div class="hint" id="baro-status" aria-live="polite"></div>
         <button type="button" class="btn btn-ghost" id="baro-close">بستن</button>
@@ -1402,15 +1401,14 @@ function baroReadFields(){
   return {x:x,y:y,z:z,zone:Math.round(zone)};
 }
 function baroForceGPS(){ baroState.sessionLocked=false; baroState.mode='gps'; }
-function baroSaveDatum(){
-  const d=baroReadFields(); if(!d){ baroSay('baro-status','نقطه مبنا وارد نشده'); return; }
-  baroState.x=d.x; baroState.y=d.y; baroState.z=d.z; baroState.zone=d.zone; baroForceGPS();
+function baroPersistFields(){
+  const d=baroReadFields(); if(!d) return false;
+  baroState.x=d.x; baroState.y=d.y; baroState.z=d.z; baroState.zone=d.zone;
   try{
     localStorage.setItem('kavosh_baro_x',String(d.x)); localStorage.setItem('kavosh_baro_y',String(d.y));
     localStorage.setItem('kavosh_baro_z',String(d.z)); localStorage.setItem('kavosh_baro_zone',String(d.zone));
   }catch(e){}
-  baroSay('baro-status','مختصات ذخیره شد. تا قفل این نشست، ارتفاع از GPS است.');
-  baroPaint();
+  return true;
 }
 function baroClearDatum(){
   baroState.x=baroState.y=baroState.z=baroState.zone=null; baroForceGPS();
@@ -1448,7 +1446,7 @@ function baroFill(){
   },500);
 }
 function baroLock(){
-  if(!baroHasDatum()){ baroSay('baro-status','نقطه مبنا وارد نشده'); return; }
+  if(!baroPersistFields()){ baroSay('baro-status','نقطه مبنا وارد نشده'); return; }
   if(!baroState.hasSensor||baroState.rel==null){ baroSay('baro-status', baroState.hasSensor?'فشارسنج هنوز آماده نیست. چند ثانیه در موقعیت زنده بمانید.':'این مرورگر فشار ندارد. تا اتصال سنسور، قفل فشارسنج ممکن نیست.'); return; }
   const pos=gpsLastPosition; if(!pos||!pos.coords){ baroSay('baro-status','موقعیت GPS نیست.'); return; }
   const zone=baroZoneOf(pos.coords.latitude,pos.coords.longitude);
@@ -1493,7 +1491,7 @@ function baroInitUI(){
   put('baro-x',baroState.x); put('baro-y',baroState.y); put('baro-z',baroState.z); put('baro-zone',baroState.zone);
   const bind=(id,fn)=>{ const el=document.getElementById(id); if(el) el.addEventListener('click',fn); };
   bind('elev-auto',()=>baroSetMode('auto')); bind('elev-gps',()=>baroSetMode('gps')); bind('elev-baro',()=>baroSetMode('baro'));
-  bind('baro-fill',baroFill); bind('baro-save',baroSaveDatum); bind('baro-lock',baroLock); bind('baro-clear',baroClearDatum);
+  bind('baro-fill',baroFill); bind('baro-lock',baroLock); bind('baro-clear',baroClearDatum);
   bind('baro-open',()=>{ const s=document.getElementById('baro-sheet'); if(s) s.classList.add('open'); });
   bind('baro-close',()=>{ const s=document.getElementById('baro-sheet'); if(s) s.classList.remove('open'); });
   baroPaint();
