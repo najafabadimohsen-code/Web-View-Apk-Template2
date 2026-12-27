@@ -90,12 +90,38 @@ public class MainActivity extends Activity {
     private boolean gpsAltListening;
     private boolean nmeaListening;
     private volatile double gpsAlt = Double.NaN;
+    private boolean gpsUpdatesOn;
+    private final android.os.Handler gpsAltHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable gpsAltTick = new Runnable() {
+        @Override public void run() {
+            if (!gpsAltListening) return;
+            ensureGpsUpdates();
+            try {
+                Location last = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER);
+                double alt = altitudeOf(last);
+                if (!Double.isNaN(alt)) pushGpsAlt(alt);
+            } catch (Exception ignored) {}
+            gpsAltHandler.postDelayed(this, 2000);
+        }
+    };
+    private static double altitudeOf(Location location) {
+        if (location == null) return Double.NaN;
+        double alt = location.getAltitude();
+        if (Double.isNaN(alt) || Double.isInfinite(alt)) return Double.NaN;
+        if (location.hasAltitude()) return alt;
+        // Some Samsung builds fill getAltitude() but leave hasAltitude() false.
+        // 0 means "missing" here; a mine site is not at mean sea level.
+        if (Math.abs(alt) > 0.5) return alt;
+        return Double.NaN;
+    }
     private void pushGpsAlt(double meters) {
-        if (Double.isNaN(meters) || Double.isInfinite(meters)) return;
+        if (Double.isNaN(meters) || Double.isInfinite(meters) || Math.abs(meters) < 0.5) return;
         gpsAlt = meters;
         final WebView view = webView;
         if (view == null) return;
-        view.post(() -> view.evaluateJavascript("window.kavoshGpsAlt=" + meters, null));
+        final String js = "window.kavoshGpsAlt=" + meters +
+                ";if(window.kavoshNoteGpsAlt)window.kavoshNoteGpsAlt(" + meters + ")";
+        view.post(() -> view.evaluateJavascript(js, null));
     }
     private final OnNmeaMessageListener nmeaListener = new OnNmeaMessageListener() {
         @Override public void onNmeaMessage(String message, long timestamp) {
@@ -112,8 +138,8 @@ public class MainActivity extends Activity {
     };
     private final LocationListener gpsAltListener = new LocationListener() {
         @Override public void onLocationChanged(Location location) {
-            if (location == null || !location.hasAltitude()) return;
-            pushGpsAlt(location.getAltitude());
+            double alt = altitudeOf(location);
+            if (!Double.isNaN(alt)) pushGpsAlt(alt);
         }
         @Override public void onStatusChanged(String provider, int status, android.os.Bundle extras) {}
         @Override public void onProviderEnabled(String provider) {}
@@ -226,26 +252,37 @@ public class MainActivity extends Activity {
             if (last == null) {
                 try { last = locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER); } catch (Exception ignored) {}
             }
-            if (last != null && last.hasAltitude()) pushGpsAlt(last.getAltitude());
+            double lastAlt = altitudeOf(last);
+            if (!Double.isNaN(lastAlt)) pushGpsAlt(lastAlt);
             boolean started = false;
-            if (locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
-                locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, gpsAltListener);
-                started = true;
-            }
+            ensureGpsUpdates();
+            started = gpsUpdatesOn;
             if (Build.VERSION.SDK_INT >= 24) {
-                locationManager.addNmeaListener(nmeaListener);
-                nmeaListening = true;
-                started = true;
+                boolean added = locationManager.addNmeaListener(nmeaListener);
+                nmeaListening = added;
+                started = started || added;
             }
             gpsAltListening = started;
+            if (started) gpsAltHandler.postDelayed(gpsAltTick, 2000);
         } catch (SecurityException ignored) {}
+    }
+
+    private void ensureGpsUpdates() {
+        if (gpsUpdatesOn || locationManager == null) return;
+        try {
+            if (!locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) return;
+            locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, gpsAltListener);
+            gpsUpdatesOn = true;
+        } catch (Exception ignored) {}
     }
 
     private void stopGpsAlt() {
         if (locationManager == null) return;
-        if (gpsAltListening) {
+        gpsAltHandler.removeCallbacks(gpsAltTick);
+        if (gpsAltListening || gpsUpdatesOn) {
             try { locationManager.removeUpdates(gpsAltListener); } catch (Exception ignored) {}
             gpsAltListening = false;
+            gpsUpdatesOn = false;
         }
         if (nmeaListening) {
             try { locationManager.removeNmeaListener(nmeaListener); } catch (Exception ignored) {}
