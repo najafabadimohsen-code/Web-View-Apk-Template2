@@ -33,6 +33,9 @@ import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
 import android.provider.Settings;
 import android.util.DisplayMetrics;
 import android.view.KeyEvent;
@@ -82,12 +85,29 @@ public class MainActivity extends Activity {
     private SensorManager sensorManager;
     private Sensor pressureSensor;
     private boolean pressureListening;
+    private LocationManager locationManager;
+    private boolean gpsAltListening;
+    private volatile double gpsAlt = Double.NaN;
+    private final LocationListener gpsAltListener = new LocationListener() {
+        @Override public void onLocationChanged(Location location) {
+            if (location == null || !location.hasAltitude()) return;
+            gpsAlt = location.getAltitude();
+            final WebView view = webView;
+            if (view == null) return;
+            final double meters = gpsAlt;
+            view.post(() -> view.evaluateJavascript("window.kavoshGpsAlt=" + meters, null));
+        }
+        @Override public void onStatusChanged(String provider, int status, android.os.Bundle extras) {}
+        @Override public void onProviderEnabled(String provider) {}
+        @Override public void onProviderDisabled(String provider) {}
+    };
     private final SensorEventListener pressureListener = new SensorEventListener() {
         @Override
         public void onSensorChanged(SensorEvent event) {
             if (event.sensor.getType() != Sensor.TYPE_PRESSURE) return;
             float hPa = event.values[0];
             if (hPa <= 0f) return;
+            // ISA altitude in metres. The page anchors this to the benchmark Z.
             final double meters = 44330.0 * (1.0 - Math.pow(hPa / 1013.25, 0.190284));
             final WebView view = webView;
             if (view == null) return;
@@ -177,15 +197,47 @@ public class MainActivity extends Activity {
         pressureListening = false;
     }
 
+    private void startGpsAlt() {
+        if (gpsAltListening) return;
+        if (!has(Manifest.permission.ACCESS_FINE_LOCATION) && !has(Manifest.permission.ACCESS_COARSE_LOCATION)) return;
+        if (locationManager == null) locationManager = (LocationManager) getSystemService(LOCATION_SERVICE);
+        if (locationManager == null) return;
+        try {
+            Location last = null;
+            try { last = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER); } catch (Exception ignored) {}
+            if (last == null) {
+                try { last = locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER); } catch (Exception ignored) {}
+            }
+            if (last != null && last.hasAltitude()) {
+                gpsAlt = last.getAltitude();
+                final WebView view = webView;
+                final double meters = gpsAlt;
+                if (view != null) view.post(() -> view.evaluateJavascript("window.kavoshGpsAlt=" + meters, null));
+            }
+            if (locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, gpsAltListener);
+                gpsAltListening = true;
+            }
+        } catch (SecurityException ignored) {}
+    }
+
+    private void stopGpsAlt() {
+        if (!gpsAltListening || locationManager == null) return;
+        try { locationManager.removeUpdates(gpsAltListener); } catch (Exception ignored) {}
+        gpsAltListening = false;
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
         startPressure();
+        startGpsAlt();
     }
 
     @Override
     protected void onPause() {
         stopPressure();
+        stopGpsAlt();
         super.onPause();
     }
 
@@ -298,6 +350,7 @@ public class MainActivity extends Activity {
         public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
             if (has(Manifest.permission.ACCESS_FINE_LOCATION)) {
                 callback.invoke(origin, true, false);
+                startGpsAlt();
                 return;
             }
             pendingGeoCallback = callback;
@@ -388,6 +441,7 @@ public class MainActivity extends Activity {
                 boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
                 pendingGeoCallback.invoke(pendingGeoOrigin, granted, false);
                 pendingGeoCallback = null;
+                if (granted) startGpsAlt();
             }
             return;
         }
@@ -412,6 +466,11 @@ public class MainActivity extends Activity {
         public String deviceId() {
             String id = Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID);
             return id == null ? "" : id;
+        }
+
+        @JavascriptInterface
+        public String gpsAltitude() {
+            return Double.isNaN(gpsAlt) ? "" : String.valueOf(gpsAlt);
         }
     }
 
