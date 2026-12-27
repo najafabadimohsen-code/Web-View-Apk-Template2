@@ -1412,9 +1412,21 @@ function baroFill(){
   baroPut('baro-y',u.northing.toFixed(3));
   const zone=baroZoneOf(pos.coords.latitude,pos.coords.longitude);
   if(zone) baroPut('baro-zone',String(zone));
+  const writeZ=(alt)=>baroPut('baro-z',alt.toFixed(1));
   const alt=baroGpsAlt(pos);
-  if(alt!=null) baroPut('baro-z',alt.toFixed(1));
-  else baroSay('baro-status','X و Y و زون آمد. ارتفاع ماهواره هنوز نرسیده؛ چند ثانیه در فضای باز بمانید و دوباره بزنید.');
+  if(alt!=null){ writeZ(alt); return; }
+  baroSay('baro-status','X و Y و زون آمد. منتظر ارتفاع ماهواره… در فضای باز بمانید.');
+  let tries=0;
+  const timer=setInterval(()=>{
+    tries++;
+    const z=baroGpsAlt(gpsLastPosition);
+    if(z!=null){ clearInterval(timer); writeZ(z); baroSay('baro-status','ارتفاع ماهواره آمد.'); }
+    else if(tries>=20){
+      clearInterval(timer);
+      const bridge=!!(window.KavoshBridge&&typeof KavoshBridge.gpsAltitude==='function');
+      baroSay('baro-status', bridge?'ارتفاع ماهواره نرسید. چند ثانیه در فضای باز بمانید و دوباره بزنید.':'ارتفاع در این نسخه از برنامه وصل نیست. MainActivity جدید را نصب کنید.');
+    }
+  },500);
 }
 function baroLock(){
   if(!baroHasDatum()){ baroSay('baro-status','نقطه مبنا وارد نشده'); return; }
