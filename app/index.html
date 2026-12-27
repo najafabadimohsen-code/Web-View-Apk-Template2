@@ -1334,16 +1334,35 @@ function baroZoneOf(lat,lon){
   return Math.min(60,Math.max(1,Math.floor((Number(lon)+180)/6)+1));
 }
 function baroGpsAlt(pos){
-  if(pos&&pos.coords&&isFinite(pos.coords.altitude)) return pos.coords.altitude;
-  if(typeof window.kavoshGpsAlt==='number'&&isFinite(window.kavoshGpsAlt)) return window.kavoshGpsAlt;
+  const c=pos&&pos.coords;
+  const acc=c?c.altitudeAccuracy:null;
+  // WebView often reports altitude 0 with no vertical accuracy. That is not a fix.
+  const webOk=c&&isFinite(c.altitude)&&isFinite(acc)&&acc>=0&&Math.abs(c.altitude)>=0.5;
+  if(webOk) return c.altitude;
+  if(typeof window.kavoshGpsAlt==='number'&&isFinite(window.kavoshGpsAlt)&&Math.abs(window.kavoshGpsAlt)>=0.5) return window.kavoshGpsAlt;
   try{
     if(window.KavoshBridge&&typeof KavoshBridge.gpsAltitude==='function'){
-      const n=Number(KavoshBridge.gpsAltitude());
-      if(isFinite(n)){ window.kavoshGpsAlt=n; return n; }
+      const raw=KavoshBridge.gpsAltitude();
+      if(raw!=null&&String(raw).trim()!==''){
+        const n=Number(raw);
+        if(isFinite(n)&&Math.abs(n)>=0.5){ window.kavoshGpsAlt=n; return n; }
+      }
     }
   }catch(e){}
   return null;
 }
+window.kavoshNoteGpsAlt=function(meters){
+  const n=Number(meters);
+  if(!isFinite(n)||Math.abs(n)<0.5) return;
+  window.kavoshGpsAlt=n;
+  if(baroState.sessionLocked&&baroState.mode!=='gps') return;
+  lastAlt=n;
+  const altEl=document.getElementById('raw-alt');
+  if(altEl) altEl.innerText=n.toFixed(1)+' m \u00b7 GPS';
+  const pos=gpsLastPosition;
+  if(pos&&pos.coords&&typeof surveyOnGps==='function') surveyOnGps(pos.coords.latitude,pos.coords.longitude,n);
+  if(lastUTM&&typeof rampOnGps==='function') rampOnGps(lastUTM,n,pos&&pos.coords?pos.coords.accuracy:null);
+};
 function baroNoteGPS(pos){
   if(baroState.sessionLocked||!baroState.hasSensor||baroState.rel==null||!pos||!pos.coords) return;
   const vac=pos.coords.altitudeAccuracy, z=baroGpsAlt(pos);
