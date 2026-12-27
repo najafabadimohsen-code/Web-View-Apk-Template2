@@ -36,6 +36,7 @@ import android.hardware.SensorManager;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
+import android.location.OnNmeaMessageListener;
 import android.provider.Settings;
 import android.util.DisplayMetrics;
 import android.view.KeyEvent;
@@ -87,15 +88,32 @@ public class MainActivity extends Activity {
     private boolean pressureListening;
     private LocationManager locationManager;
     private boolean gpsAltListening;
+    private boolean nmeaListening;
     private volatile double gpsAlt = Double.NaN;
+    private void pushGpsAlt(double meters) {
+        if (Double.isNaN(meters) || Double.isInfinite(meters)) return;
+        gpsAlt = meters;
+        final WebView view = webView;
+        if (view == null) return;
+        view.post(() -> view.evaluateJavascript("window.kavoshGpsAlt=" + meters, null));
+    }
+    private final OnNmeaMessageListener nmeaListener = new OnNmeaMessageListener() {
+        @Override public void onNmeaMessage(String message, long timestamp) {
+            if (message == null || message.indexOf("GGA") < 0) return;
+            int star = message.indexOf('*');
+            String body = star > 0 ? message.substring(0, star) : message;
+            String[] p = body.split(",", -1);
+            if (p.length < 10 || p[6].isEmpty() || p[9].isEmpty()) return;
+            try {
+                if (Integer.parseInt(p[6]) <= 0) return;
+                pushGpsAlt(Double.parseDouble(p[9]));
+            } catch (NumberFormatException ignored) {}
+        }
+    };
     private final LocationListener gpsAltListener = new LocationListener() {
         @Override public void onLocationChanged(Location location) {
             if (location == null || !location.hasAltitude()) return;
-            gpsAlt = location.getAltitude();
-            final WebView view = webView;
-            if (view == null) return;
-            final double meters = gpsAlt;
-            view.post(() -> view.evaluateJavascript("window.kavoshGpsAlt=" + meters, null));
+            pushGpsAlt(location.getAltitude());
         }
         @Override public void onStatusChanged(String provider, int status, android.os.Bundle extras) {}
         @Override public void onProviderEnabled(String provider) {}
@@ -208,23 +226,31 @@ public class MainActivity extends Activity {
             if (last == null) {
                 try { last = locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER); } catch (Exception ignored) {}
             }
-            if (last != null && last.hasAltitude()) {
-                gpsAlt = last.getAltitude();
-                final WebView view = webView;
-                final double meters = gpsAlt;
-                if (view != null) view.post(() -> view.evaluateJavascript("window.kavoshGpsAlt=" + meters, null));
-            }
+            if (last != null && last.hasAltitude()) pushGpsAlt(last.getAltitude());
+            boolean started = false;
             if (locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
                 locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, gpsAltListener);
-                gpsAltListening = true;
+                started = true;
             }
+            if (Build.VERSION.SDK_INT >= 24) {
+                locationManager.addNmeaListener(nmeaListener);
+                nmeaListening = true;
+                started = true;
+            }
+            gpsAltListening = started;
         } catch (SecurityException ignored) {}
     }
 
     private void stopGpsAlt() {
-        if (!gpsAltListening || locationManager == null) return;
-        try { locationManager.removeUpdates(gpsAltListener); } catch (Exception ignored) {}
-        gpsAltListening = false;
+        if (locationManager == null) return;
+        if (gpsAltListening) {
+            try { locationManager.removeUpdates(gpsAltListener); } catch (Exception ignored) {}
+            gpsAltListening = false;
+        }
+        if (nmeaListening) {
+            try { locationManager.removeNmeaListener(nmeaListener); } catch (Exception ignored) {}
+            nmeaListening = false;
+        }
     }
 
     @Override
