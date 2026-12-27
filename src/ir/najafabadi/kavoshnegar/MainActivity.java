@@ -29,10 +29,6 @@ import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.print.PrintManager;
 import android.provider.MediaStore;
-import android.hardware.Sensor;
-import android.hardware.SensorEvent;
-import android.hardware.SensorEventListener;
-import android.hardware.SensorManager;
 import android.provider.Settings;
 import android.util.DisplayMetrics;
 import android.view.KeyEvent;
@@ -79,25 +75,6 @@ public class MainActivity extends Activity {
     private static final String PREFS = "silicon_prefs";
 
     private WebView webView;
-    private SensorManager sensorManager;
-    private Sensor pressureSensor;
-    private boolean pressureListening;
-    private final SensorEventListener pressureListener = new SensorEventListener() {
-        @Override
-        public void onSensorChanged(SensorEvent event) {
-            if (event.sensor.getType() != Sensor.TYPE_PRESSURE) return;
-            float hPa = event.values[0];
-            if (hPa <= 0f) return;
-            // ISA altitude in metres. The page anchors this to the benchmark Z.
-            final double meters = 44330.0 * (1.0 - Math.pow(hPa / 1013.25, 0.190284));
-            final WebView view = webView;
-            if (view == null) return;
-            view.post(() -> view.evaluateJavascript(
-                    "if(window.kavoshNotePressure)window.kavoshNotePressure(" + meters + ")", null));
-        }
-        @Override
-        public void onAccuracyChanged(Sensor sensor, int accuracy) {}
-    };
     private PermissionRequest pendingMediaRequest;
     private GeolocationPermissions.Callback pendingGeoCallback;
     private String pendingGeoOrigin;
@@ -161,33 +138,7 @@ public class MainActivity extends Activity {
             enqueueDownload(url);
         });
 
-        sensorManager = (SensorManager) getSystemService(SENSOR_SERVICE);
-        if (sensorManager != null) pressureSensor = sensorManager.getDefaultSensor(Sensor.TYPE_PRESSURE);
-
         webView.loadUrl("https://appassets.androidplatform.net/assets/index.html");
-    }
-
-    private void startPressure() {
-        if (pressureListening || sensorManager == null || pressureSensor == null) return;
-        pressureListening = sensorManager.registerListener(pressureListener, pressureSensor, SensorManager.SENSOR_DELAY_NORMAL);
-    }
-
-    private void stopPressure() {
-        if (!pressureListening || sensorManager == null) return;
-        sensorManager.unregisterListener(pressureListener);
-        pressureListening = false;
-    }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        startPressure();
-    }
-
-    @Override
-    protected void onPause() {
-        stopPressure();
-        super.onPause();
     }
 
     private void applySystemBars() {
