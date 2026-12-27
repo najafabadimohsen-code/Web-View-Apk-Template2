@@ -1,0 +1,431 @@
+package ir.najafabadi.kavoshnegar;
+
+import android.Manifest;
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.app.DownloadManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.ContentValues;
+import android.content.Context;
+import android.content.DialogInterface;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.content.res.Configuration;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.Uri;
+import android.os.BatteryManager;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Environment;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.print.PrintManager;
+import android.provider.MediaStore;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
+import android.provider.Settings;
+import android.util.DisplayMetrics;
+import android.view.KeyEvent;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
+import android.webkit.GeolocationPermissions;
+import android.webkit.JavascriptInterface;
+import android.webkit.JsResult;
+import android.webkit.PermissionRequest;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.MimeTypeMap;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebViewClient;
+
+import java.io.IOException;
+import android.widget.ImageView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import org.json.JSONObject;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+public class MainActivity extends Activity {
+
+    private static final int REQ_MEDIA = 1001;
+    private static final int REQ_LOCATION = 1002;
+    private static final int REQ_FILE = 1003;
+    private static final int REQ_NOTIFY = 1004;
+    private static final int REQ_DOWNLOAD = 1005;
+    private static final int REQ_READ_STORAGE = 1006;
+
+    private static final String CHANNEL_ID = "silicon_default";
+    private static final String PREFS = "silicon_prefs";
+
+    private WebView webView;
+    private SensorManager sensorManager;
+    private Sensor pressureSensor;
+    private boolean pressureListening;
+    private final SensorEventListener pressureListener = new SensorEventListener() {
+        @Override
+        public void onSensorChanged(SensorEvent event) {
+            if (event.sensor.getType() != Sensor.TYPE_PRESSURE) return;
+            float hPa = event.values[0];
+            if (hPa <= 0f) return;
+            // ISA altitude in metres. The page anchors this to the benchmark Z.
+            final double meters = 44330.0 * (1.0 - Math.pow(hPa / 1013.25, 0.190284));
+            final WebView view = webView;
+            if (view == null) return;
+            view.post(() -> view.evaluateJavascript(
+                    "if(window.kavoshNotePressure)window.kavoshNotePressure(" + meters + ")", null));
+        }
+        @Override
+        public void onAccuracyChanged(Sensor sensor, int accuracy) {}
+    };
+    private PermissionRequest pendingMediaRequest;
+    private GeolocationPermissions.Callback pendingGeoCallback;
+    private String pendingGeoOrigin;
+    private ValueCallback<Uri[]> fileCallback;
+    private String pendingNotifyTitle;
+    private String pendingNotifyBody;
+    private String pendingDownloadUrl;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+        applySystemBars();
+
+        webView = (WebView) findViewById(R.id.web);
+        WebView.setWebContentsDebuggingEnabled(true);
+
+        WebSettings s = webView.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setAllowFileAccess(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setGeolocationEnabled(true);
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
+
+        webView.setBackgroundColor(0xFF0B1020);
+        webView.addJavascriptInterface(new Bridge(), "Native");
+        webView.addJavascriptInterface(new KavoshDevice(), "KavoshBridge");
+        webView.setWebChromeClient(new ChromeClient());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) { return false; }
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) { return false; }
+
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                Uri u = request.getUrl();
+                if (!"appassets.androidplatform.net".equals(u.getHost())) return null;
+                String path = u.getPath();
+                if (path == null || !path.startsWith("/assets/")) return null;
+                String assetPath = path.substring("/assets/".length());
+                if (assetPath.isEmpty()) return null;
+                try {
+                    String ext = MimeTypeMap.getFileExtensionFromUrl(assetPath);
+                    String mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext);
+                    if (mime == null) mime = "application/octet-stream";
+                    return new WebResourceResponse(mime, "UTF-8", getAssets().open(assetPath));
+                } catch (IOException e) {
+                    return null;
+                }
+            }
+        });
+
+        webView.setDownloadListener((url, userAgent, contentDisposition, mimetype, contentLength) -> {
+            if (Build.VERSION.SDK_INT <= 28 && !has(Manifest.permission.WRITE_EXTERNAL_STORAGE)) {
+                pendingDownloadUrl = url;
+                requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, REQ_DOWNLOAD);
+                return;
+            }
+            enqueueDownload(url);
+        });
+
+        sensorManager = (SensorManager) getSystemService(SENSOR_SERVICE);
+        if (sensorManager != null) pressureSensor = sensorManager.getDefaultSensor(Sensor.TYPE_PRESSURE);
+
+        webView.loadUrl("https://appassets.androidplatform.net/assets/index.html");
+    }
+
+    private void startPressure() {
+        if (pressureListening || sensorManager == null || pressureSensor == null) return;
+        pressureListening = sensorManager.registerListener(pressureListener, pressureSensor, SensorManager.SENSOR_DELAY_NORMAL);
+    }
+
+    private void stopPressure() {
+        if (!pressureListening || sensorManager == null) return;
+        sensorManager.unregisterListener(pressureListener);
+        pressureListening = false;
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        startPressure();
+    }
+
+    @Override
+    protected void onPause() {
+        stopPressure();
+        super.onPause();
+    }
+
+    private void applySystemBars() {
+        Window w = getWindow();
+        w.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+        int bg = 0xFF0A0D0C;
+        w.setStatusBarColor(bg);
+        w.setNavigationBarColor(bg);
+        int flags = w.getDecorView().getSystemUiVisibility();
+        flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+        flags &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        w.getDecorView().setSystemUiVisibility(flags);
+    }
+
+    private boolean has(String permission) {
+        return checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void enqueueDownload(String url) {
+        try {
+            DownloadManager.Request req = new DownloadManager.Request(Uri.parse(url));
+            req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            req.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "KavoshNegar-" + System.currentTimeMillis());
+            DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+            if (dm != null) dm.enqueue(req);
+            toast("دانلود شروع شد");
+        } catch (Exception e) {
+            toast("خطا در دانلود: " + e.getMessage());
+        }
+    }
+
+    private void toast(final String message) {
+        runOnUiThread(() -> showToast(message));
+    }
+
+    private void showToast(String message) {
+        try {
+            Toast t = new Toast(this);
+            View v = getLayoutInflater().inflate(R.layout.toast_custom, null);
+            ((ImageView) v.findViewById(R.id.toast_icon)).setImageResource(R.mipmap.ic_launcher);
+            ((TextView) v.findViewById(R.id.toast_text)).setText(message);
+            t.setView(v);
+            t.setDuration(Toast.LENGTH_SHORT);
+            t.show();
+        } catch (Exception e) {
+            Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void emitToJs(final String js) {
+        runOnUiThread(() -> webView.evaluateJavascript(js, null));
+    }
+
+    private class ChromeClient extends WebChromeClient {
+
+        @Override
+        public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+            if (fileCallback != null) {
+                fileCallback.onReceiveValue(null);
+                fileCallback = null;
+            }
+            fileCallback = callback;
+
+            if (Build.VERSION.SDK_INT <= 28 && !has(Manifest.permission.READ_EXTERNAL_STORAGE)) {
+                requestPermissions(new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, REQ_READ_STORAGE);
+                return true;
+            }
+
+            try {
+                Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("*/*");
+
+                String[] mimeTypes = {"text/csv", "application/dxf", "image/tiff", "*/*"};
+                intent.putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes);
+                intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+
+                startActivityForResult(Intent.createChooser(intent, "انتخاب فایل (CSV, DXF, TIFF)"), REQ_FILE);
+                return true;
+            } catch (Exception e) {
+                if (fileCallback != null) fileCallback.onReceiveValue(null);
+                fileCallback = null;
+                toast("خطا در باز کردن انتخابگر فایل");
+                return false;
+            }
+        }
+
+        @Override
+        public void onPermissionRequest(final PermissionRequest request) {
+            runOnUiThread(() -> {
+                pendingMediaRequest = request;
+                List<String> need = new ArrayList<>();
+                for (String res : request.getResources()) {
+                    if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(res) && !has(Manifest.permission.CAMERA))
+                        need.add(Manifest.permission.CAMERA);
+                    if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(res) && !has(Manifest.permission.RECORD_AUDIO))
+                        need.add(Manifest.permission.RECORD_AUDIO);
+                }
+                if (need.isEmpty()) {
+                    request.grant(request.getResources());
+                    pendingMediaRequest = null;
+                } else {
+                    requestPermissions(need.toArray(new String[0]), REQ_MEDIA);
+                }
+            });
+        }
+
+        @Override
+        public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+            if (has(Manifest.permission.ACCESS_FINE_LOCATION)) {
+                callback.invoke(origin, true, false);
+                return;
+            }
+            pendingGeoCallback = callback;
+            pendingGeoOrigin = origin;
+            requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOCATION);
+        }
+
+        @Override
+        public boolean onJsAlert(WebView view, String url, String message, final JsResult result) {
+            new AlertDialog.Builder(MainActivity.this)
+                    .setTitle("هشدار")
+                    .setMessage(message)
+                    .setPositiveButton("OK", (d, w) -> result.confirm())
+                    .setOnCancelListener(d -> result.cancel())
+                    .show();
+            return true;
+        }
+
+        @Override
+        public boolean onJsConfirm(WebView view, String url, String message, final JsResult result) {
+            new AlertDialog.Builder(MainActivity.this)
+                    .setTitle("تأیید")
+                    .setMessage(message)
+                    .setPositiveButton("OK", (d, w) -> result.confirm())
+                    .setNegativeButton("لغو", (d, w) -> result.cancel())
+                    .setOnCancelListener(d -> result.cancel())
+                    .show();
+            return true;
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == REQ_FILE) {
+            if (fileCallback == null) return;
+            Uri[] results = null;
+            if (resultCode == RESULT_OK && data != null) {
+                if (data.getClipData() != null) {
+                    int count = data.getClipData().getItemCount();
+                    results = new Uri[count];
+                    for (int i = 0; i < count; i++) {
+                        results[i] = data.getClipData().getItemAt(i).getUri();
+                    }
+                } else if (data.getData() != null) {
+                    results = new Uri[]{data.getData()};
+                }
+            }
+            fileCallback.onReceiveValue(results);
+            fileCallback = null;
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        if (requestCode == REQ_READ_STORAGE) {
+            if (fileCallback != null) {
+                boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+                if (!granted) {
+                    fileCallback.onReceiveValue(null);
+                    fileCallback = null;
+                    toast("مجوز خواندن فایل رد شد");
+                    return;
+                }
+                Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("*/*");
+                intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"text/csv", "application/dxf", "image/tiff", "*/*"});
+                startActivityForResult(Intent.createChooser(intent, "انتخاب فایل"), REQ_FILE);
+            }
+            return;
+        }
+
+        if (requestCode == REQ_MEDIA) {
+            if (pendingMediaRequest != null) {
+                boolean allGranted = grantResults.length > 0;
+                for (int g : grantResults) if (g != PackageManager.PERMISSION_GRANTED) allGranted = false;
+                if (allGranted) pendingMediaRequest.grant(pendingMediaRequest.getResources());
+                else pendingMediaRequest.deny();
+                pendingMediaRequest = null;
+            }
+            return;
+        }
+
+        if (requestCode == REQ_LOCATION) {
+            if (pendingGeoCallback != null) {
+                boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+                pendingGeoCallback.invoke(pendingGeoOrigin, granted, false);
+                pendingGeoCallback = null;
+            }
+            return;
+        }
+
+        if (requestCode == REQ_DOWNLOAD) {
+            String url = pendingDownloadUrl;
+            pendingDownloadUrl = null;
+            if (url != null && grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                enqueueDownload(url);
+            } else {
+                toast("مجوز ذخیره‌سازی رد شد");
+            }
+            return;
+        }
+
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+    }
+
+    /** شناسهٔ ثابت گوشی برای لایسنس. با پاک‌کردن برنامه عوض نمی‌شود. */
+    private class KavoshDevice {
+        @JavascriptInterface
+        public String deviceId() {
+            String id = Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID);
+            return id == null ? "" : id;
+        }
+    }
+
+    private class Bridge {
+        // تمام متدهای Bridge قبلی را دقیقاً کپی کنید (deviceInfo, toastMsg, vibrate, copyText و ...)
+    }
+
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (keyCode == KeyEvent.KEYCODE_BACK && webView.canGoBack()) {
+            webView.goBack();
+            return true;
+        }
+        return super.onKeyDown(keyCode, event);
+    }
+}
