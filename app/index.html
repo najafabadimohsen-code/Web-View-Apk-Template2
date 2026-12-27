@@ -1329,15 +1329,29 @@ function baroLoad(){
 }
 function baroHasDatum(){ return [baroState.x,baroState.y,baroState.z,baroState.zone].every(v=>v!=null&&isFinite(v)); }
 function baroPressureOn(){ return baroState.sessionLocked && baroState.hasSensor; }
-function baroZoneOf(lat,lon){ const u=wgs84ToUTM(lat,lon); const n=parseInt(String(u.zone),10); return isFinite(n)?n:null; }
+function baroZoneOf(lat,lon){
+  if(!isFinite(lon)) return null;
+  return Math.min(60,Math.max(1,Math.floor((Number(lon)+180)/6)+1));
+}
+function baroGpsAlt(pos){
+  if(pos&&pos.coords&&isFinite(pos.coords.altitude)) return pos.coords.altitude;
+  if(typeof window.kavoshGpsAlt==='number'&&isFinite(window.kavoshGpsAlt)) return window.kavoshGpsAlt;
+  try{
+    if(window.KavoshBridge&&typeof KavoshBridge.gpsAltitude==='function'){
+      const n=Number(KavoshBridge.gpsAltitude());
+      if(isFinite(n)){ window.kavoshGpsAlt=n; return n; }
+    }
+  }catch(e){}
+  return null;
+}
 function baroNoteGPS(pos){
   if(baroState.sessionLocked||!baroState.hasSensor||baroState.rel==null||!pos||!pos.coords) return;
-  const vac=pos.coords.altitudeAccuracy, z=pos.coords.altitude;
+  const vac=pos.coords.altitudeAccuracy, z=baroGpsAlt(pos);
   if(vac==null||vac<0||vac>BARO_OPEN_SKY||vac>baroState.anchorVac||!isFinite(z)) return;
   baroState.anchorZ=z; baroState.anchorRel=baroState.rel; baroState.anchorVac=vac; baroState.baroM=z;
 }
 function elevReading(pos){
-  const gps=pos&&pos.coords&&isFinite(pos.coords.altitude)?pos.coords.altitude:null;
+  const gps=baroGpsAlt(pos);
   if(!baroState.sessionLocked) return {m:gps,baro:false};
   if(baroState.mode==='gps') return {m:gps,baro:false};
   if(baroState.mode==='baro') return baroState.baroM!=null?{m:baroState.baroM,baro:true}:{m:gps,baro:false};
@@ -1385,13 +1399,22 @@ function baroClearDatum(){
   ['baro-x','baro-y','baro-z','baro-zone'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
   baroSay('baro-status','مبنا پاک شد.'); baroPaint();
 }
+function baroPut(id,text){
+  const el=document.getElementById(id); if(!el) return;
+  const s=String(text);
+  el.value=s;
+  if(String(el.value)!==s){ const t=el.type; el.type='text'; el.value=s; el.type=t; if(String(el.value)!==s){ el.type='text'; el.value=s; } }
+}
 function baroFill(){
   const pos=gpsLastPosition; if(!pos||!pos.coords||!isFinite(pos.coords.latitude)){ baroSay('baro-status','موقعیت GPS نیست.'); return; }
   const u=wgs84ToUTM(pos.coords.latitude,pos.coords.longitude);
-  document.getElementById('baro-x').value=u.easting.toFixed(3);
-  document.getElementById('baro-y').value=u.northing.toFixed(3);
-  if(isFinite(pos.coords.altitude)) document.getElementById('baro-z').value=pos.coords.altitude.toFixed(3);
-  const z=baroZoneOf(pos.coords.latitude,pos.coords.longitude); if(z) document.getElementById('baro-zone').value=String(z);
+  baroPut('baro-x',u.easting.toFixed(3));
+  baroPut('baro-y',u.northing.toFixed(3));
+  const zone=baroZoneOf(pos.coords.latitude,pos.coords.longitude);
+  if(zone) baroPut('baro-zone',String(zone));
+  const alt=baroGpsAlt(pos);
+  if(alt!=null) baroPut('baro-z',alt.toFixed(1));
+  else baroSay('baro-status','X و Y و زون آمد. ارتفاع ماهواره هنوز نرسیده؛ چند ثانیه در فضای باز بمانید و دوباره بزنید.');
 }
 function baroLock(){
   if(!baroHasDatum()){ baroSay('baro-status','نقطه مبنا وارد نشده'); return; }
