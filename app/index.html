@@ -36,6 +36,25 @@ header{background:#1e293b;color:#fff;padding:16px;text-align:center;font-size:1.
 #tab-projects .proj-tool{background:none;border:none;color:#f2f2f7;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;font-weight:600;flex:1;cursor:pointer;padding:4px 0}
 #tab-projects .proj-tool:disabled{opacity:.32;cursor:default}
 #tab-projects .proj-box{border:1px solid rgba(174,174,178,.4);border-radius:16px;padding:14px;margin-top:12px;text-align:right;background:transparent}
+#proj-note{max-height:72px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+#stations{background:#171717;border:1px solid #3a3a3c;border-radius:16px;padding:10px;margin-top:12px;color:#f2f2f7;text-align:right}
+#stations .st-head{display:flex;align-items:center;gap:2px}
+#stations .st-head b{margin-inline-start:auto;font-size:14px;font-weight:600}
+#stations button.ic{width:36px;height:36px;border:0;background:transparent;color:inherit;font-size:18px}
+#stations button.ic:disabled{opacity:.35}
+#stations .st-list{max-height:160px;overflow:auto}
+#stations .st-row{display:flex;justify-content:space-between;gap:8px;width:100%;padding:8px;border:0;background:transparent;color:inherit;font:inherit}
+#stations .st-row.on{background:rgba(255,255,255,.08)}
+#stations .st-row small{color:#aeaeb2}
+#st-sheet{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:80;align-items:flex-end;justify-content:center}
+#st-sheet.on{display:flex}
+#st-sheet .box{background:#1c1c1e;color:#f2f2f7;width:min(520px,100%);border-radius:16px 16px 0 0;padding:14px;text-align:right}
+#st-sheet label{display:block;font-size:12px;color:#aeaeb2;margin-top:8px}
+#st-sheet input,#st-sheet textarea{width:100%;box-sizing:border-box;background:#2c2c2e;color:#fff;border:0;border-radius:8px;padding:8px;margin-top:4px}
+#st-sheet .row{display:flex;gap:8px;margin-top:12px}
+#st-sheet .row button{flex:1;height:40px;border-radius:10px;border:0}
+#st-sheet .ok{background:#0a84ff;color:#fff}
+#st-sheet .cancel{background:#3a3a3c;color:#fff}
 #proj-current .proj-name{font-size:22px;font-weight:650;color:#f2f2f7}
 #proj-current .proj-date{font-size:12px;color:#aeaeb2;margin-top:4px}
 #proj-note{flex:1;min-height:180px;color:#aeaeb2;font-size:15px;white-space:pre-wrap;align-content:start}
@@ -648,13 +667,13 @@ body:not(.map-full) .lang-seg button.on{background:#2563eb;color:#fff;border-col
     </div>
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
       <div style="flex:1;line-height:1.35;min-width:0">
-        <button type="button" id="clino-loc" style="width:100%;border:none;background:transparent;color:inherit;font:inherit;text-align:right;padding:0;cursor:pointer;line-height:1.35">
-          <div id="clino-lat" style="font-size:15px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">انتخاب نقطه</div>
-          <div id="clino-lon" style="font-size:15px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
-          <div id="clino-utm" style="font-size:13px;color:#b8b8b8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+        <button type="button" id="clino-loc" style="display:block;width:100%;border:none;background:transparent;color:inherit;font:inherit;text-align:right;padding:0 0 8px;margin:0 0 8px;cursor:pointer;line-height:1.35">
+          <span id="clino-lat" style="display:block;font-size:20px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">انتخاب نقطه</span>
         </button>
+        <div id="clino-lon" style="font-size:15px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none"></div>
+        <div id="clino-utm" style="font-size:13px;color:#b8b8b8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none"></div>
       </div>
-      <button type="button" id="clino-loc-clear" style="display:inline-block;flex:none;align-self:center;border:none;background:#383838;color:#fff;border-radius:8px;padding:4px 8px;font:inherit;font-size:12px;line-height:1.2;cursor:pointer">زنده</button>
+
       <div id="clino-acc" style="width:78px;height:78px;border-radius:50%;border:4px solid #737373;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none">
         <div id="clino-acc-n" style="font-size:22px;font-weight:800;line-height:1">—</div>
         <div style="font-size:11px;font-weight:650">متر</div>
@@ -804,12 +823,33 @@ body:not(.map-full) .lang-seg button.on{background:#2563eb;color:#fff;border-col
     </div>
     <div id="proj-current" class="proj-box"></div>
     <div id="proj-note" class="proj-box"></div>
+    <div id="stations">
+      <div class="st-head">
+        <button type="button" class="ic" onclick="openStationForm(null)">+</button>
+        <button type="button" class="ic" id="st-edit" disabled onclick="openStationForm(stSel)">✎</button>
+        <button type="button" class="ic" id="st-del" disabled onclick="deleteStationAsk()">⌫</button>
+        <b data-i18n="ایستگاه">ایستگاه</b>
+      </div>
+      <div class="st-list" id="st-list"></div>
+    </div>
     <div id="proj-status"></div>
     <div id="proj-counts" class="proj-box"></div>
     <div id="rock-units" class="proj-box"></div>
     <input type="file" id="proj-zip" accept=".zip,application/zip" style="display:none" onchange="importProjectZip(this)">
     <a id="proj-dl" style="display:none"></a>
   </div>
+  <div id="st-sheet"><div class="box">
+    <b id="st-title"></b>
+    <label id="st-l-name"></label><input id="st-name">
+    <label>X</label><input id="st-x" inputmode="decimal">
+    <label>Y</label><input id="st-y" inputmode="decimal">
+    <label>Z</label><input id="st-z" inputmode="decimal">
+    <label id="st-l-date"></label><input id="st-date" type="datetime-local">
+    <label id="st-l-note"></label><textarea id="st-note" rows="2"></textarea>
+    <div id="st-zone" style="margin-top:8px;font-size:12px;color:#aeaeb2"></div>
+    <div id="st-err" style="color:#ff453a;font-size:12px"></div>
+    <div class="row"><button type="button" class="cancel" id="st-cancel" onclick="closeStationForm()"></button><button type="button" class="ok" id="st-ok" onclick="commitStation()"></button></div>
+  </div></div>
   <div id="proj-sheet"><div class="sheet">
     <h3 id="proj-sheet-title"></h3>
     <div id="proj-sheet-body"></div>
@@ -983,7 +1023,7 @@ const sideDrawer = document.getElementById('side-drawer');
 
 const LANG_KEY="kavosh_lang";
 let appLang=localStorage.getItem(LANG_KEY)||"";
-const I18N_EN={"آزیموت":"Azimuth","خوانش":"Reading","خوانش‌ها":"Readings","حذف خوانش":"Delete reading","یادداشت خوانش":"Reading note","ویرایش یادداشت":"Edit note","میانگین":"Mean","واحد سنگی":"Rock unit","بدون واحد":"No unit","واحد جدید":"New unit","نام واحد":"Unit name","پروژه‌ها":"Projects","نقشه":"Map","شیب سنج":"Clinometer","عکس/یادداشت":"Photo / note","موقعیت زنده":"Live position","تشخیص پله":"Bench","تبدیل دستی":"Manual convert","شیب رمپ":"Ramp slope","تنظیمات":"Settings","راهنمای برنامه":"Guide","کاوش‌نگار":"KavoshNegar","بستن":"Close","انصراف":"Cancel","تأیید":"OK","ذخیره":"Save","حذف":"Delete","ویرایش":"Edit","جدید":"New","خروجی":"Export","تعویض":"Switch","لایسنس":"License","فعال‌سازی":"Activate","نسخه رایگان":"Free edition","نسخه فعال‌شده":"Licensed","شناسه دستگاه":"Device ID","وضعیت":"Status","کپی شناسه دستگاه":"Copy device ID","ورود کد فعال‌سازی":"Enter activation code","محاسبه و تولید کد لایسنس":"Generate license code","کپی کد لایسنس برای ارسال":"Copy license code","فعال‌سازی آنی همین دستگاه (بدون نیاز به کد)":"Activate this device now","پنل مدیریت و صدور لایسنس":"Admin license panel","تولید کلید فعال‌سازی آفلاین":"Offline activation key","شناسه دستگاه کاربر":"User device ID","مبدأ مختصات محلی (Origin)":"Local origin","زاویه و مقیاس شبکه":"Grid angle and scale","زاویه دوران (درجه)":"Rotation (degrees)","ضریب مقیاس (Scale)":"Scale factor","پارامترهای پله معدن":"Bench parameters","ارتفاع مبنا (m)":"Reference elevation (m)","ارتفاع هر پله (m)":"Bench height (m)","شماره پله = (ارتفاع مبنا − Z) ÷ ارتفاع پله":"Bench = (reference elevation − Z) ÷ bench height","بازنشانی به ۱۸۰۰ و ۱۵":"Reset to 1800 and 15","فایل نقاط معدن":"Mine points file","هیچ فایلی بارگذاری نشده است":"No file loaded","پاک کردن داده‌های ذخیره شده":"Clear saved data","ذخیره تغییرات پارامترها":"Save parameter changes","بازنشانی همه به مقادیر پیش‌فرض":"Reset all to defaults","زبان برنامه":"App language","مختصات محلی معدن":"Local mine coordinates","اطلاعات خام GPS":"Raw GPS","طول جغرافیایی":"Longitude","عرض جغرافیایی":"Latitude","ارتفاع (m)":"Elevation (m)","دقت GPS":"GPS accuracy","ماهواره":"Satellites","سرعت":"Speed","جهت":"Heading","محاسبه و تبدیل":"Calculate","نتیجه محاسبه":"Result","کپی نتیجه":"Copy result","مختصات ورودی":"Input coordinates","ذخیره در نقشه CAD":"Save to CAD map","ذخیره در وی‌پوینت‌های نقشه CAD":"Save as CAD waypoint","نام وی‌پوینت":"Waypoint name","نوع نقطه":"Point type","نقطه محل":"Locality","انتخاب نوع داده":"Select Data Type","ویرایش نماد":"Edit Symbol","نمادهای صفحه":"Plane Symbols","نمادهای خط":"Line Symbols","نوع جدید":"New type","صفحه جدید":"New plane","خط جدید":"New line","ناحیه (Zone)":"Zone","نیمکره":"Hemisphere","شمالی (N)":"North (N)","جنوبی (S)":"South (S)","تشخیص پله معدن":"Bench detection","تحلیل موقعیت در معدن":"Position in the pit","شماره پله و جبهه معدن":"Bench and face","جبهه معدن (Sector)":"Pit face (sector)","نزدیک‌ترین نقطه (ID)":"Nearest point (ID)","فاصله افقی تا نقطه":"Horizontal distance","تراز ارتفاعی (Z)":"Elevation (Z)","Easting نقطه":"Point Easting","Northing نقطه":"Point Northing","ارتفاع مبنا (تنظیمات)":"Reference elevation (settings)","ارتفاع پله (تنظیمات)":"Bench height (settings)","شروع برداشت":"Start survey","پایان برداشت":"Stop survey","برداشت مسیر رمپ":"Ramp path survey","پاک کردن مسیر":"Clear path","شیب متوسط":"Average grade","مقدار شیب":"Slope","جهت شیب":"Dip direction","عکس و یادداشت":"Photo and note","یادداشت":"Note","ثبت":"Save","ثبت شد":"Saved","صفحه":"Plane","خط":"Line","پلانج":"Plunge","روند":"Trend","لبه بلند گوشی را موازی خط بگذارید. بالای گوشی را به سمت پایین‌رونده ببرید؛ پلانج و روند با هم خوانده می‌شوند.":"Lay the long edge along the line. Point the top of the phone down-plunge. Plunge and trend are read together.","خط هنوز مشخص نیست. لبه بلند را روی خط بگذارید و بالای گوشی را به سمت پایین‌رونده ببرید.":"The line is not set yet. Lay the long edge on the line and point the top of the phone down-plunge.","انتخاب نقطه":"Pick point","بارگذاری DXF":"Load DXF","لایه‌بندی":"Layers","شفافیت:":"Opacity:","نقاط مسیر":"Path points","سکشن دوبعدی":"2D section","TIFF/نقشه":"TIFF / map","نسخه ۱.۰":"Version 1.0","مثال: 372500.45":"e.g. 372500.45","مثال: 3256505":"e.g. 3256505","مثال: 599540":"e.g. 599540","مثال: 98200":"e.g. 98200","شناسه کپی شد.":"Device ID copied.","کد لایسنس کپی شد.":"License code copied.","کد واردشده معتبر نیست.":"That code is not valid.","این دستگاه با موفقیت فعال شد.":"This device is now activated.","فعال‌سازی با موفقیت انجام شد.":"Activation succeeded.","شناسه دستگاه را وارد کنید.":"Enter the device ID.","تغییرات پارامترها با موفقیت ذخیره شد.":"Parameters saved.","همه پارامترها به مقادیر پیش‌فرض بازگشت.":"All parameters were reset.","لطفاً هر دو مقدار را به درستی به عدد وارد کنید.":"Enter both values as numbers.","هیچ نقطه معتبری یافت نشد. فایل باید حداقل ۴ ستون (ID, X, Y, Z) داشته باشد.":"No valid points. The file needs at least 4 columns (ID, X, Y, Z).","دقت GPS کم است؛ این نقطه ثبت نشد.":"GPS accuracy is too low; this point was not saved.","نقطه ثبت شد. به راه رفتن ادامه دهید.":"Point saved. Keep walking.","در حال برداشت. روی رمپ راه بروید.":"Surveying. Walk along the ramp.","مسیر کوتاه است. چند متر دیگر روی رمپ راه بروید.":"The path is short. Walk a few more meters.","هشدار ایمنی: شیب از حد ۱۲٪ بیشتر است.":"Safety warning: grade is over 12%.","توجه ایمنی: شیب بیش از ۱۰٪ است؛ شیب معمول رمپ معدن حدود ۸ تا ۱۰٪ است.":"Caution: grade is over 10%. A typical mine ramp is about 8–10%.","شیب در محدوده معمول ۸ تا ۱۰٪ یا کمتر قرار دارد.":"Grade is within the usual 8–10% or less.","اول GPS را در تب موقعیت زنده بگیرید.":"Get a GPS fix on the Live position tab first.","موقعیت GPS به‌روز است":"GPS position is current","در انتظار دریافت موقعیت GPS":"Waiting for GPS","پروژه جدید":"New project","تعویض پروژه":"Switch project","نام خالی است.":"Name is empty.","این نام قبلاً استفاده شده.":"That name is already used.","پروژه بازیابی شد.":"Project restored.","فایل زیپ خوانده نشد.":"Could not read the zip file.","ذخیره شد.":"Saved.","ذخیره انجام نشد.":"Save failed.","عکس ذخیره شد.":"Photo saved.","عکس ذخیره نشد":"Photo was not saved","یادداشت ذخیره شد.":"Note saved.","بدون یادداشت":"No note","مسیر پاک شد.":"Path cleared.","نقطه پیدا نشد.":"Point not found.","اول یک نقطه انتخاب کنید.":"Select a point first.","نقطه‌ای نیست.":"No points.","نقطه‌ای ثبت نشده است.":"No points yet.","مسیری ثبت نشده است.":"No path yet.","قطب‌نما: لمس برای شمال بالا، نگه داشتن برای حالت شمال دستگاه":"Compass: tap for north-up, hold for heading-up","حالت شمال دستگاه فعال؛ لمس برای شمال بالا":"Heading-up is on; tap for north-up","ادمین — فعال":"Admin — on","نتیجه (مختصات UTM)":"Result (UTM)","فایل CSV ذخیره‌شده":"Saved CSV file","نمایش":"Show","مخفی کردن":"Hide","شروع":"Start","پایان":"End","نام":"Name","طول":"Length","ارتفاع":"Elevation","نقطه":"Point","نقاط":"Points","مسیرها":"Tracks","پروژه":"Project","شمال":"North","جنوب":"South","شرق":"East","غرب":"West","شرقی":"East","غربی":"West","شمالی":"North","جنوبی":"South","شمال‌شرق":"NE","جنوب‌شرق":"SE","شمال‌غرب":"NW","جنوب‌غرب":"SW","مرکز":"Center","ساخت":"Create","ورودی":"Import","برگشت":"Back","تراز ارتفاعی":"Elevation","طول افقی":"Horizontal length","بیشینه سرعت":"Max speed","میانگین سرعت":"Average speed","بازه ارتفاع":"Elevation range","ناوبری فعال":"Navigation on","به مقصد رسیده‌اید":"You have arrived","ذخیره نقطه در مرکز نقشه":"Save point at map center","انتخاب نقطه در مرکز نقشه":"Pick point at map center","نمایش نام نقاط":"Show point names","مخفی کردن نام نقاط":"Hide point names","نمایش ماهواره":"Show imagery","مخفی کردن ماهواره":"Hide imagery","شروع ضبط مسیر":"Start track","توقف ضبط مسیر":"Stop track","فایل TIFF معتبر نیست":"Not a valid TIFF","فرمت TIFF نامعتبر است":"Invalid TIFF format","فقط فایل‌های TIFF غیرفشرده پشتیبانی می‌شوند.":"Only uncompressed TIFF files are supported.","دوربین روی این دستگاه نیست.":"This device has no camera.","تصویر دوربین هنوز آماده نیست. یک لحظه صبر کنید.":"The camera image is not ready yet.","برای این نقطه هنوز عکسی نیست.":"This point has no photo yet.","مرورگر از GPS پشتیبانی نمی‌کند":"This browser has no GPS","صبر کنید تا جهت قطب‌نما مشخص شود.":"Wait until the compass heading is ready.","شیب هنوز مشخص نیست. گوشی را روی صفحه بگذارید.":"Slope is not ready. Lay the phone on the surface.","در حال آماده‌سازی نسخه پشتیبان… لطفاً صبر کنید.":"Preparing the backup… please wait.","فایل آماده است. روی پیوند بزنید و مسیر ذخیره را انتخاب کنید.":"The file is ready. Tap the link and choose where to save it.","نقطه یا مسیر قابل نمایشی روی بوم نیست.":"Nothing to draw on the canvas.","برای نمودار حداقل دو نقطه لازم است.":"The chart needs at least two points.","صفحه را عوض نمی‌کند؛ فایلی با زون دیگر باز نمی‌شود.":"The page zone stays fixed; a file from another zone will not open.","زون صفحه ":"Page zone ","فایل فعال: ":"Active file: ","ثبت شد: ":"Saved: ","خطای GPS: ":"GPS error: ","North (شمالی)":"North","North-East (شمال شرقی)":"North-East","East (شرقی)":"East","South-East (جنوب شرقی)":"South-East","South (جنوبی)":"South","South-West (جنوب غربی)":"South-West","West (غربی)":"West","North-West (شمال غربی)":"North-West","Center (مرکز پیت)":"Pit center"," · ضبط":" · rec"," · در حال ضبط":" · recording","بدون شرح":"No description","پروژه ۱":"Project 1","نامشخص":"Unknown","ذخیره لغو شد.":"Save cancelled.","محاسبه انجام شد.":"Calculated.","داده نامعتبر است":"Invalid data","نقطه معتبری یافت نشد":"No valid point found","انتخاب برای حذف":"Select to delete","اول با سنجاق یک نقطه انتخاب کنید.":"Pin a point first.","رسیدید؛ لمس برای تغییر یا لغو":"Arrived; tap to change or cancel","رمپ بین پله ":"Ramp between benches ","رمپ روی پله ":"Ramp on bench ","شیب متوسط رمپ ":"Average ramp grade ","در مرکز معدن":"At pit center","در سمت ":" on the "," دارای شیب متوسط ":" with average grade ","متر":"m","درجه ":" deg "," نقطه":" points","نقطه ":"Point ","پروژه ":"Project ","فایل «":"File “","» بارگذاری شد — ":"” loaded — ","» بازیابی شد — ":"” restored — ","فایل ذخیره‌شده «":"Saved file “"," (بازیابی)":" (restored)"," (بازیابی ":" (restored "," (ذخیره‌شده برای دفعات بعد)":" (saved for next time)","انتخاب مسیر و ذخیره: ":"Choose a track and save: ","شناسه دستگاه: ":"Device ID: ","است.":""," تا ":" to "," معدن":" mine","٪ و جهت ":"% bearing ","با موفقیت ذخیره شد":"Saved","بازیابی داده ذخیره‌شده ناموفق بود؛ لطفاً فایل CSV را دوباره بارگذاری کنید.":"Could not restore the saved data. Load the CSV again.","ذخیره CSV در حافظه محلی ناموفق بود:":"Could not save the CSV on this device:"," (ذخیره در دستگاه ناموفق بود؛ فضای حافظه را بررسی کنید)":" (could not save on this device; check storage)","پاک کردن CSV از حافظه محلی ناموفق بود:":"Could not clear the saved CSV:","بازیابی CSV ذخیره‌شده ناموفق بود:":"Could not restore the saved CSV:","فایل معتبر نیست.":"The file is not valid.","فایل KML معتبر نیست.":"The KML file is not valid.","فایل CSV معتبر نیست.":"The CSV file is not valid.","نام نقطه نمی‌تواند خالی باشد.":"The point name cannot be empty.","مختصات Easting و Northing باید عدد معتبر باشند.":"Easting and Northing must be valid numbers.","بکاپ با عکس‌ها برگشت.":"Backup with photos restored.","بکاپ عکس‌ها ساخته نشد.":"Could not build the photo backup.","فایل بکاپ نیست":"Not a backup file","خطا در بکاپ: ":"Backup error: ","خطا در ورود ":"Import error ","هیچ نقطه یا مسیری در فایل پیدا نشد.":"No points or tracks were found in the file.","ثبت شد روی ":"Saved on ","نقطه‌ای را بزنید تا شیب روی همان نقطه ذخیره شود.":"Tap a point to save the slope on it.","ابتدا موقعیت GPS را در تب «موقعیت زنده» دریافت کنید.":"Get a GPS fix on the Live position tab first.","ابتدا در تب «موقعیت زنده» موقعیت GPS را دریافت کنید.":"Get a GPS fix on the Live position tab first.","فایل TIFF فاقد اطلاعات ژئورفرنس (GeoTIFF) معتبر است یا موقعیت مکانی آن شناسایی نشد.":"This TIFF has no valid GeoTIFF georeference.","خطا در بارگذاری فایل TIFF: ":"Could not load the TIFF: ","خطا در خواندن فایل TIFF.":"Could not read the TIFF file.","خطا در خواندن فایل DXF: ":"Could not read the DXF: ","خطا در خواندن فایل.":"Could not read the file.","ماهواره…":"Imagery…","شرح":"Description","زبان برنامه / Language":"App language","فارسی یا English را انتخاب کنید. بعداً از تنظیمات هم می‌توانید عوض کنید.":"Choose Persian or English. You can change this later in Settings.","فارسی یا English. You can change this later in Settings.":"Persian or English. You can change this later in Settings.","فارسی":"Persian","مدیریت و نقشه‌برداری معدن":"Mine survey and mapping","فعال‌سازی کاوش‌نگار":"Activate KavoshNegar","با شماره تلفن ۰۹۰۳۷۲۰۵۵۰۰ جهت گرفتن لایسنس تماس بگیرید.":"Call 09037205500 to get a license.","مختصات UTM (WGS84)":"UTM coordinates (WGS84)","دریافت و به‌روزرسانی GPS":"Get and update GPS","زون:":"Zone:","هنوز فایلی بارگذاری نشده است":"No file loaded yet","برای بارگذاری فایل نقاط معدن، لطفاً به برگه «تنظیمات» بروید و فایل اکسل/CSV خود را انتخاب کنید.":"To load mine points, open Settings and choose your CSV file.","در حال دریافت سیگنال GPS...":"Waiting for a GPS signal...","نقطه با مختصات UTM ذخیره می‌شود: در حالت UTM همان ورودی، و در حالت محلی نتیجهٔ تبدیل.":"The point is saved in UTM: the entered values in UTM mode, or the converted result in local mode.","شروع را بزنید و روی رمپ راه بروید تا پایان. هر چند متر یک نقطهٔ GPS با ارتفاع ثبت می‌شود. شیب از برازش پایدار ارتفاع روی طول مسیر حساب می‌شود و نقطه‌های پرت کنار گذاشته می‌شوند. اگر فایل پله بار شده باشد، شمارهٔ پله و سمت معدن هم در جمله می‌آید.":"Tap Start and walk the ramp until you finish. A GPS point with elevation is stored every few meters. Grade is a robust fit of elevation versus distance, and outliers are dropped. If a bench file is loaded, the bench number and pit side are included.","نقاط ثبت‌شده":"Recorded points","شروع را بزنید و روی رمپ حرکت کنید.":"Tap Start and walk along the ramp.","محور افقی مسافت روی مسیر است و محور عمودی ارتفاع. نقطه‌های خاکستری پرت تشخیص داده شده‌اند.":"Horizontal axis is distance along the path; vertical axis is elevation. Gray points were marked as outliers.","نتیجه":"Result","نقاط پذیرفته / پرت":"Accepted / outliers","در حال دریافت موقعیت":"Getting position","✎ یادداشت عکس":"✎ Photo note","📍 موقعیت":"📍 Position","کاوش‌نگار ابزاری جامع و همراه برای آشنایی با ابزارها و شیوه استفاده":"KavoshNegar is a field companion for the tools and how to use them","معرفی نرم‌افزار تخصصی کاوش‌نگار":"About KavoshNegar","کاوش‌نگار برای ساده‌سازی کارهای روزمره نقشه‌برداری و پایش معدن طراحی شده است. ابزارهای موقعیت‌یابی، مدیریت عوارض، تبدیل مختصات و محاسبه شیب را در یک محیط یکپارچه در اختیار شما می‌گذارد.":"KavoshNegar is built for everyday mine survey and monitoring. Positioning, feature management, coordinate conversion, and slope calculation sit in one place.","موقعیت‌یابی زنده و مختصات UTM":"Live position and UTM","در بخش موقعیت زنده، موقعیت دستگاه و مختصات آن را مشاهده کنید. نمایش مختصات UTM به تنظیمات سیستم مختصات انتخاب‌شده وابسته است؛ برای نتیجه دقیق، زون و تنظیمات را بررسی کنید.":"In Live position, watch the device location and its coordinates. UTM depends on the coordinate settings you chose; check the zone and settings for an accurate result.","نقشه CAD و مدیریت عوارض نقشه‌برداری":"CAD map and survey features","در نقشه CAD عوارض و نقاط نقشه‌برداری را مرور و مدیریت کنید. از ابزارهای نمایش و کنترل نقشه برای دسترسی سریع‌تر به اطلاعات مکانی استفاده کنید.":"On the CAD map, review and manage survey features and points. Use the display tools to reach spatial information faster.","ورود و خروجی داده‌ها":"Import and export","داده‌های KML، DXF و CSV را برای استفاده در گردش‌کار نقشه‌برداری وارد یا صادر کنید. هنگام ورود اطلاعات، نام‌های تکراری قابل بررسی‌اند و می‌توانید موردهای موجود را بازنویسی کنید یا داده‌های تازه را بیفزایید.":"Import or export KML, DXF, and CSV for your survey workflow. Duplicate names can be reviewed so you can replace existing items or add the new ones.","پایش هوشمند پله‌ها":"Bench monitoring","از بخش تشخیص پله برای بررسی داده‌های CSV و مدل ارتفاعی و پایش پله‌های معدن استفاده کنید. برای تحلیل درست، مطمئن شوید فایل ورودی و داده‌های ارتفاعی با هم سازگارند.":"Use Bench to review the CSV and elevation model and to monitor mine benches. For a correct result, the input file and elevation data must match.","تبدیل دستی مختصات":"Manual coordinate conversion","مختصات را بین WGS84 و UTM تبدیل کنید و برای بازگشت به مختصات جغرافیایی از تبدیل معکوس بهره ببرید. زون UTM مناسب منطقه را پیش از تبدیل انتخاب کنید.":"Convert between WGS84 and UTM, and use the inverse conversion to return to geographic coordinates. Choose the UTM zone for the area before converting.","محاسبه شیب رمپ معدنی":"Mine ramp grade","شیب از مسیر چندنقطه‌ای GPS حساب می‌شود. شروع و پایان را بزنید و روی رمپ راه بروید. نقاط پرت با برازش آماری حذف می‌شوند و سکشن دوبعدی مسیر نشان داده می‌شود. اگر فایل پله بار شده باشد شماره پله و سمت معدن هم نوشته می‌شود.":"Grade comes from a multi-point GPS path. Tap start and finish and walk the ramp. Outliers are removed by a statistical fit, and a 2D section of the path is shown. If a bench file is loaded, the bench number and pit side are included.","تنظیمات و ذخیره‌سازی محلی":"Settings and local storage","در تنظیمات، گزینه‌های مرتبط با مختصات و داده‌های برنامه را مدیریت کنید. اطلاعاتی که برنامه به‌صورت محلی ذخیره می‌کند از همان دستگاه در دسترس خواهد بود.":"In Settings, manage coordinate options and app data. What the app stores locally stays on this device.","توسعه‌دهنده و طراح: محسن نجف‌آبادی":"Developer and designer: Mohsen Najafabadi","نسخه ۱.۰ — کاوش‌نگار":"Version 1.0 — KavoshNegar","شمال‌شرقی":"Northeast","جنوب‌شرقی":"Southeast","جنوب‌غربی":"Southwest","شمال‌غربی":"Northwest","مسافت":"Distance"," درجه ":" deg "," است.":"."," است. انتخاب ":". Choosing "," صفحه را عوض نمی‌کند؛ فایلی با زون دیگر باز نمی‌شود.":" does not change the page; a file from another zone will not open.","    مسیر ":"    Track ","    عکس …":"    Photo …","    عکس ":"    Photo ","    عکس 0":"    Photo 0","مسیر-":"Track-","ناوبری به نقطه":"Navigate to point","روی نقشه":"On the map","ورود KML":"Import KML","خروجی KML":"Export KML","ورود CSV":"Import CSV","خروجی CSV":"Export CSV","ورود DXF":"Import DXF","خروجی DXF":"Export DXF","بکاپ کامل (نقطه و عکس)":"Full backup (points and photos)","بازگردانی بکاپ":"Restore backup","مدت":"Duration","، ":", ","آیا می‌خواهید اطلاعات جایگزین شوند یا با نام جدید اضافه گردند؟":"Replace the existing items, or add them under new names?","ویرایش نقطه":"Edit point","بکاپ":"Backup","زون TIFF (":"TIFF zone (",") با زون DXF روی صفحه (":") does not match the DXF zone on this page (",") یکی نیست. فایل باز نشد.":"). The file was not opened.",") با زون صفحه (":") does not match the page zone (","حالت Heading-Up فعال؛ لمس برای شمال بالا":"Heading-up is on; tap for north-up","قطب‌نما: لمس برای شمال بالا، نگه داشتن برای Heading-Up":"Compass: tap for north-up, hold for heading-up","زون DXF (":"DXF zone (",") با زون TIFF روی صفحه (":") does not match the TIFF zone on this page (","کلیواژ":"Cleavage","خش‌لغز":"Slickenside","کانی":"Mineral","محور چین":"Fold axis","نوع صفحه ۱":"Plane Type 1","نوع صفحه ۲":"Plane Type 2","نوع صفحه ۳":"Plane Type 3","نوع صفحه ۴":"Plane Type 4","نوع خط ۱":"Line Type 1","نوع خط ۲":"Line Type 2","انواع صفحه":"Plane Data Types","انواع خط":"Line Data Types","خطواره":"Lineation","گسل":"Fault","درزه":"Joint","چین":"Fold","رگه":"Vein","کنتاکت":"Contact","نمونه":"Sample","سایر":"Other","زمان":"Time","عکس‌ها خوانده نشد.":"Photos could not be read.","کد لایسنس ":"License code ","پنل مدیریت و صدور لایسنس (محسن نجف‌آبادی)":"License admin (Mohsen Najafabadi)","شناسه دستگاه کاربر (متقاضی)":"User device ID","نقشه CAD قفل است":"CAD map is locked","برای مشاهده و استفاده از نقشه CAD، فعال‌سازی لایسنس لازم است.":"A license is required to use the CAD map.","نسخه فعال":"Licensed","نقاط و مسیرها":"Points and tracks","تمام":"Done","باشد":"OK","برای انتخاب نقطه بزنید":"Tap to pick a point","زنده":"Live","نام نقطه (اختیاری)":"Point name (optional)","تبدیل متن خروجی به UTF-8 ناموفق بود.":"Could not encode the export as UTF-8.","با سنجاق یک نقطه انتخاب کنید. عکس‌ها فقط زیر همان نقطه نمایش داده می‌شوند.":"Pin a point first. Photos are shown only under that point.","یادداشت نقطه":"Point note","عکس بدون مختصات یا آزیموت ذخیره نشد":"Photo not saved: missing coordinates or azimuth","نمایش نقطه روی نقشه":"Show point on the map","یادداشت عکس":"Photo note","موقعیت":"Position","انتخاب از عکس‌های قبلی":"Choose from existing photos","مختصات محلی":"Local coordinates","اطلاعات GPS":"GPS info","دقت افقی":"Horizontal accuracy","در حال دریافت موقعیت GPS...":"Waiting for GPS...","به‌روزرسانی موقعیت":"Update position","UTM من":"My UTM","%.2f متر":"%.2f m","نوع تبدیل":"Conversion type","مثال: نقطه 1":"Example: Point 1","مثال: 1250":"Example: 1250","مدیریت سیستم و ادمین":"Admin","مدیریت و صدور لایسنس کاربران":"Issue user licenses","قفل/بازنشانی حالت ادمین و لایسنس":"Lock admin and license","وضعیت لایسنس":"License","وضعیت: فعال":"Status: active","وضعیت: رایگان / فعال‌نشده":"Status: free / not activated","ورود کد لایسنس ":"Enter license code","فایل اکسل نقاط معدن (پیت)":"Mine points file (pit)","در حال حاضر هیچ فایلی بارگذاری نشده است.":"No file is loaded.","فایل بارگذاری شده:":"Loaded file:","تعداد کل نقاط:":"Point count:","مرکز تقریبی پیت (X / Y):":"Approximate pit center (X / Y):","بارگذاری فایل نقاط (CSV/اکسل)":"Load points (CSV)","بارگذاری مجدد / تعویض فایل":"Replace file","حذف داده‌های فایل جاری":"Clear current file","زاویه دوران (درجه):":"Rotation (degrees):","ضریب مقیاس (Scale):":"Scale:","شماره پله = (ارتفاع مبنا − Z) ÷ ارتفاع پله. ارتفاع پله باید بزرگ‌تر از صفر باشد.":"Bench = (reference − Z) ÷ bench height. Bench height must be greater than zero.","ارتفاع مبنا (m):":"Reference elevation (m):","ارتفاع هر پله (m):":"Bench height (m):","در سمت شمال معدن":"On the north side of the pit","در سمت شمال‌شرق معدن":"On the northeast side of the pit","در سمت شرق معدن":"On the east side of the pit","در سمت جنوب‌شرق معدن":"On the southeast side of the pit","در سمت جنوب معدن":"On the south side of the pit","در سمت جنوب‌غرب معدن":"On the southwest side of the pit","در سمت غرب معدن":"On the west side of the pit","در سمت شمال‌غرب معدن":"On the northwest side of the pit","شروع را بزنید و روی رمپ راه بروید تا پایان. هر چند متر یک نقطه GPS با ارتفاع ثبت می‌شود. شیب از برازش پایدار تیل–سن روی طول مسیر به دست می‌آید و نقطه‌های پرت کنار گذاشته می‌شوند.":"Tap Start and walk the ramp until you finish. A GPS point with elevation is stored every few meters. Grade is a Theil–Sen fit along the path, and outliers are dropped.","محور افقی مسافت مسیر است و محور عمودی ارتفاع. نقطه‌های خاکستری پرت هستند.":"Horizontal axis is path distance; vertical axis is elevation. Gray points are outliers.","در انتظار GPS دقیق…":"Waiting for a precise GPS fix…","DXF ذخیره‌شده":"Saved DXF","فایل DXF ذخیره‌شده شامل موجودیت قابل نمایش نیست.":"The saved DXF has nothing to display.","نقشه ذخیره‌شده":"Saved map","ثبت نقطه":"Save point","عدم ثبت نقطه":"Don't save point","توقف ثبت ترک":"Stop track","شروع ثبت ترک":"Start track","توقف ناوبری":"Stop navigation","فهرست نقاط و ترک‌ها":"Points and tracks","بستن لایه‌ها":"Close layers","لایه‌ها":"Layers","حذف لایه DXF":"Remove DXF layer","حذف لایه رستر / نقشه":"Remove raster / map","شفافیت نقشه":"Map opacity","فاصله: %@  •  سمت شبکه: %.0f°":"Distance: %@  •  Grid bearing: %.0f°","دنبال‌کردن":"Follow","زوم روی نقاط و مسیرها":"Zoom to points and tracks","مقصد ناوبری حذف شده است.":"The navigation target was removed.","فایل DXF شامل موجودیت قابل نمایش نیست.":"The DXF has nothing to display.","فرمت تصویر قابل خواندن نیست.":"The image format could not be read.","زون UTM در TIFF پیدا نشد. زون را دستی انتخاب کنید و دوباره باز کنید.":"No UTM zone was found in the TIFF. Choose the zone manually and open it again.","زون UTM این TIFF مشخص نیست و DXF روی صفحه است. فایل باز نشد.":"This TIFF has no UTM zone and a DXF is on the page. The file was not opened.","لغو ناوبری":"Cancel navigation","انتخاب نقطه مقصد":"Choose a destination","هنوز نقطه‌ای ثبت نشده است.":"No points saved yet.","شروع ناوبری به این نقطه و بازگشت به نقشه":"Navigate to this point and return to the map","پنهان کردن نقطه":"Hide point","نمایش نقطه":"Show point","جهت شیب %03.0f°   مقدار شیب %.0f°":"Dip direction %03.0f°   dip %.0f°","دقت افقی ±%.1f m":"Horizontal accuracy ±%.1f m","ناوبری":"Navigation","هنوز مسیری ثبت نشده است.":"No tracks saved yet.","ضبط":"Record","پنهان کردن مسیر":"Hide track","نمایش مسیر":"Show track","ورودی و خروجی":"Import and export","ورود اطلاعات KML":"Import KML","اطلاعات تکراری یافت شد":"Duplicate names found","جایگزین شود (Override)":"Replace","اضافه شود (بدون جایگزینی)":"Add without replacing","برخی از نقاط یا مسیرها همنام با اطلاعات موجود هستند:\\n":"Some points or tracks use names that already exist:\\n","\\nآیا می‌خواهید اطلاعات جایگزین شوند یا با نام جدید اضافه گردند؟":"\\nReplace the existing items, or add them under new names?","خطا در ورود KML":"KML import failed","باشه":"OK","خطای نامشخص":"Unknown error","در حال ضبط":"Recording","طول مسیر":"Track length","مقطع ارتفاعی":"Elevation profile","ارتفاع نسبت به فاصلهٔ طی‌شده روی مسیر":"Elevation versus distance along the track","سرعت از فاصله و زمان بین نقطه‌های ذخیره‌شده حساب شده، نه از فیلد جداگانهٔ GPS. بازه‌های کوتاه‌تر از ۰٫۵ ثانیه یا بلندتر از ۲ دقیقه در بیشینهٔ سرعت نادیده گرفته می‌شوند.":"Speed is computed from distance and time between saved points, not from a separate GPS field. Gaps shorter than 0.5 s or longer than 2 minutes are ignored for maximum speed.","جزئیات مسیر":"Track details","%.1f تا %.1f m":"%.1f to %.1f m","برای مقطع ارتفاعی حداقل دو نقطه لازم است.":"An elevation profile needs at least two points.","ارتفاع  %.1f m":"Elevation  %.1f m","فاصله  0":"Distance  0","جزئیات نقطه نشانه":"Waypoint details","لغو":"Cancel","ذخیره تغییرات انجام نشد.":"Changes were not saved.","راهنما":"Guide","خطای موقعیت GPS: ":"GPS error: ","مسیر ":"Track ","عکس ":"Photo ","فرمت خروجی پشتیبانی نمی‌شود: ":"Unsupported export format: ","ساخت فایل خروجی ناموفق بود: ":"Could not create the export file: ","ثبت شد  ":"Saved  "," روی نقشه":" on the map","زمان: ":"Time: ","مختصات: ":"Coordinates: ","ناوبری به ":"Navigate to ","نقاط (":"Points (","مسیرها (":"Tracks (","زون ":"Zone ","خطا در خواندن DXF: ":"Could not read the DXF: ","خطا در خواندن TIFF/تصویر: ":"Could not read the TIFF/image: ","  جهت ":"  bearing ","  مقدار ":"  amount ","فرمت نقطه نشانه":"Waypoint details","جزئیات نقطه‌ی نشانه":"Waypoint details","פרטי נקודת نشانه":"Waypoint details","استریونت":"Stereonet","قطب‌ها":"Poles","صفحه‌ها":"Planes","هر دو":"Both","مساحت‌مساوی":"Equal area","زاویه‌مساوی":"Equal angle","فیلتر استریونت":"Stereonet filter","واحدها":"Units","انواع":"Types","یادداشت میانگین":"Mean note","افزودن به یادداشت نقطه":"Add to waypoint note","ذخیره روی نقطه":"Save on waypoint","ذخیره در شرح پروژه":"Save in project note","صفحه میانگین":"Mean plane"," صفحه، ":" planes, "," خط":" lines","صفحه ":"Plane ","خط ":"Line ","صفحهٔ میانگین خاموش است.":"The mean plane is off.","صفحه‌ای برای میانگین روشن نیست.":"No visible plane to average.","چند نوع با هم میانگین شده‌اند. برای جدا کردن، در فیلتر فقط یک نوع را روشن بگذارید.":"Several plane types were averaged together. Leave only one type on in the filter to separate them.","میانگین سبز فقط از صفحه‌های روشن در فیلتر است. خط داخل میانگین صفحه نمی‌شود. اگر چند نوع صفحه با هم روشن باشند هشدار داده می‌شود.":"The green mean uses only planes left on in the filter. Lines are not included. A warning appears if several plane types are on together.","قرائتی ذخیره نشده.":"No saved readings.","بدون نوع":"No type"};
+const I18N_EN={"آزیموت":"Azimuth","خوانش":"Reading","خوانش‌ها":"Readings","هنوز خوانشی ثبت نشده است.":"No readings saved yet.","حذف خوانش":"Delete reading","یادداشت خوانش":"Reading note","ویرایش یادداشت":"Edit note","میانگین":"Mean","واحد سنگی":"Rock unit","بدون واحد":"No unit","واحد جدید":"New unit","نام واحد":"Unit name","پروژه‌ها":"Projects","نقشه":"Map","شیب سنج":"Clinometer","عکس/یادداشت":"Photo / note","موقعیت زنده":"Live position","تشخیص پله":"Bench","تبدیل دستی":"Manual convert","شیب رمپ":"Ramp slope","تنظیمات":"Settings","راهنمای برنامه":"Guide","کاوش‌نگار":"KavoshNegar","بستن":"Close","انصراف":"Cancel","تأیید":"OK","ذخیره":"Save","حذف":"Delete","ویرایش":"Edit","جدید":"New","خروجی":"Export","تعویض":"Switch","لایسنس":"License","فعال‌سازی":"Activate","نسخه رایگان":"Free edition","نسخه فعال‌شده":"Licensed","شناسه دستگاه":"Device ID","وضعیت":"Status","کپی شناسه دستگاه":"Copy device ID","ورود کد فعال‌سازی":"Enter activation code","محاسبه و تولید کد لایسنس":"Generate license code","کپی کد لایسنس برای ارسال":"Copy license code","فعال‌سازی آنی همین دستگاه (بدون نیاز به کد)":"Activate this device now","پنل مدیریت و صدور لایسنس":"Admin license panel","تولید کلید فعال‌سازی آفلاین":"Offline activation key","شناسه دستگاه کاربر":"User device ID","مبدأ مختصات محلی (Origin)":"Local origin","زاویه و مقیاس شبکه":"Grid angle and scale","زاویه دوران (درجه)":"Rotation (degrees)","ضریب مقیاس (Scale)":"Scale factor","پارامترهای پله معدن":"Bench parameters","ارتفاع مبنا (m)":"Reference elevation (m)","ارتفاع هر پله (m)":"Bench height (m)","شماره پله = (ارتفاع مبنا − Z) ÷ ارتفاع پله":"Bench = (reference elevation − Z) ÷ bench height","بازنشانی به ۱۸۰۰ و ۱۵":"Reset to 1800 and 15","فایل نقاط معدن":"Mine points file","هیچ فایلی بارگذاری نشده است":"No file loaded","پاک کردن داده‌های ذخیره شده":"Clear saved data","ذخیره تغییرات پارامترها":"Save parameter changes","بازنشانی همه به مقادیر پیش‌فرض":"Reset all to defaults","زبان برنامه":"App language","مختصات محلی معدن":"Local mine coordinates","اطلاعات خام GPS":"Raw GPS","طول جغرافیایی":"Longitude","عرض جغرافیایی":"Latitude","ارتفاع (m)":"Elevation (m)","دقت GPS":"GPS accuracy","ماهواره":"Satellites","سرعت":"Speed","جهت":"Heading","محاسبه و تبدیل":"Calculate","نتیجه محاسبه":"Result","کپی نتیجه":"Copy result","مختصات ورودی":"Input coordinates","ذخیره در نقشه CAD":"Save to CAD map","ذخیره در وی‌پوینت‌های نقشه CAD":"Save as CAD waypoint","نام وی‌پوینت":"Waypoint name","نوع نقطه":"Point type","نقطه محل":"Locality","انتخاب نوع داده":"Select Data Type","ویرایش نماد":"Edit Symbol","نمادهای صفحه":"Plane Symbols","نمادهای خط":"Line Symbols","نوع جدید":"New type","صفحه جدید":"New plane","خط جدید":"New line","ناحیه (Zone)":"Zone","نیمکره":"Hemisphere","شمالی (N)":"North (N)","جنوبی (S)":"South (S)","تشخیص پله معدن":"Bench detection","تحلیل موقعیت در معدن":"Position in the pit","شماره پله و جبهه معدن":"Bench and face","جبهه معدن (Sector)":"Pit face (sector)","نزدیک‌ترین نقطه (ID)":"Nearest point (ID)","فاصله افقی تا نقطه":"Horizontal distance","تراز ارتفاعی (Z)":"Elevation (Z)","Easting نقطه":"Point Easting","Northing نقطه":"Point Northing","ارتفاع مبنا (تنظیمات)":"Reference elevation (settings)","ارتفاع پله (تنظیمات)":"Bench height (settings)","شروع برداشت":"Start survey","پایان برداشت":"Stop survey","برداشت مسیر رمپ":"Ramp path survey","پاک کردن مسیر":"Clear path","شیب متوسط":"Average grade","مقدار شیب":"Slope","جهت شیب":"Dip direction","عکس و یادداشت":"Photo and note","یادداشت":"Note","ثبت":"Save","ثبت شد":"Saved","صفحه":"Plane","خط":"Line","پلانج":"Plunge","روند":"Trend","لبه بلند گوشی را موازی خط بگذارید. بالای گوشی را به سمت پایین‌رونده ببرید؛ پلانج و روند با هم خوانده می‌شوند.":"Lay the long edge along the line. Point the top of the phone down-plunge. Plunge and trend are read together.","خط هنوز مشخص نیست. لبه بلند را روی خط بگذارید و بالای گوشی را به سمت پایین‌رونده ببرید.":"The line is not set yet. Lay the long edge on the line and point the top of the phone down-plunge.","انتخاب نقطه":"Pick point","بارگذاری DXF":"Load DXF","لایه‌بندی":"Layers","شفافیت:":"Opacity:","نقاط مسیر":"Path points","سکشن دوبعدی":"2D section","TIFF/نقشه":"TIFF / map","نسخه ۱.۰":"Version 1.0","مثال: 372500.45":"e.g. 372500.45","مثال: 3256505":"e.g. 3256505","مثال: 599540":"e.g. 599540","مثال: 98200":"e.g. 98200","شناسه کپی شد.":"Device ID copied.","کد لایسنس کپی شد.":"License code copied.","کد واردشده معتبر نیست.":"That code is not valid.","این دستگاه با موفقیت فعال شد.":"This device is now activated.","فعال‌سازی با موفقیت انجام شد.":"Activation succeeded.","شناسه دستگاه را وارد کنید.":"Enter the device ID.","تغییرات پارامترها با موفقیت ذخیره شد.":"Parameters saved.","همه پارامترها به مقادیر پیش‌فرض بازگشت.":"All parameters were reset.","لطفاً هر دو مقدار را به درستی به عدد وارد کنید.":"Enter both values as numbers.","هیچ نقطه معتبری یافت نشد. فایل باید حداقل ۴ ستون (ID, X, Y, Z) داشته باشد.":"No valid points. The file needs at least 4 columns (ID, X, Y, Z).","دقت GPS کم است؛ این نقطه ثبت نشد.":"GPS accuracy is too low; this point was not saved.","نقطه ثبت شد. به راه رفتن ادامه دهید.":"Point saved. Keep walking.","در حال برداشت. روی رمپ راه بروید.":"Surveying. Walk along the ramp.","مسیر کوتاه است. چند متر دیگر روی رمپ راه بروید.":"The path is short. Walk a few more meters.","هشدار ایمنی: شیب از حد ۱۲٪ بیشتر است.":"Safety warning: grade is over 12%.","توجه ایمنی: شیب بیش از ۱۰٪ است؛ شیب معمول رمپ معدن حدود ۸ تا ۱۰٪ است.":"Caution: grade is over 10%. A typical mine ramp is about 8–10%.","شیب در محدوده معمول ۸ تا ۱۰٪ یا کمتر قرار دارد.":"Grade is within the usual 8–10% or less.","اول GPS را در تب موقعیت زنده بگیرید.":"Get a GPS fix on the Live position tab first.","موقعیت GPS به‌روز است":"GPS position is current","در انتظار دریافت موقعیت GPS":"Waiting for GPS","پروژه جدید":"New project","تعویض پروژه":"Switch project","نام خالی است.":"Name is empty.","این نام قبلاً استفاده شده.":"That name is already used.","پروژه بازیابی شد.":"Project restored.","فایل زیپ خوانده نشد.":"Could not read the zip file.","ذخیره شد.":"Saved.","ذخیره انجام نشد.":"Save failed.","عکس ذخیره شد.":"Photo saved.","عکس ذخیره نشد":"Photo was not saved","یادداشت ذخیره شد.":"Note saved.","بدون یادداشت":"No note","مسیر پاک شد.":"Path cleared.","نقطه پیدا نشد.":"Point not found.","اول یک نقطه انتخاب کنید.":"Select a point first.","نقطه‌ای نیست.":"No points.","نقطه‌ای ثبت نشده است.":"No points yet.","مسیری ثبت نشده است.":"No path yet.","قطب‌نما: لمس برای شمال بالا، نگه داشتن برای حالت شمال دستگاه":"Compass: tap for north-up, hold for heading-up","حالت شمال دستگاه فعال؛ لمس برای شمال بالا":"Heading-up is on; tap for north-up","ادمین — فعال":"Admin — on","نتیجه (مختصات UTM)":"Result (UTM)","فایل CSV ذخیره‌شده":"Saved CSV file","نمایش":"Show","مخفی کردن":"Hide","شروع":"Start","پایان":"End","نام":"Name","طول":"Length","ارتفاع":"Elevation","نقطه":"Point","نقاط":"Points","مسیرها":"Tracks","پروژه":"Project","شمال":"North","جنوب":"South","شرق":"East","غرب":"West","شرقی":"East","غربی":"West","شمالی":"North","جنوبی":"South","شمال‌شرق":"NE","جنوب‌شرق":"SE","شمال‌غرب":"NW","جنوب‌غرب":"SW","مرکز":"Center","ساخت":"Create","ورودی":"Import","برگشت":"Back","تراز ارتفاعی":"Elevation","طول افقی":"Horizontal length","بیشینه سرعت":"Max speed","میانگین سرعت":"Average speed","بازه ارتفاع":"Elevation range","ناوبری فعال":"Navigation on","به مقصد رسیده‌اید":"You have arrived","ذخیره نقطه در مرکز نقشه":"Save point at map center","انتخاب نقطه در مرکز نقشه":"Pick point at map center","نمایش نام نقاط":"Show point names","مخفی کردن نام نقاط":"Hide point names","نمایش ماهواره":"Show imagery","مخفی کردن ماهواره":"Hide imagery","شروع ضبط مسیر":"Start track","توقف ضبط مسیر":"Stop track","فایل TIFF معتبر نیست":"Not a valid TIFF","فرمت TIFF نامعتبر است":"Invalid TIFF format","فقط فایل‌های TIFF غیرفشرده پشتیبانی می‌شوند.":"Only uncompressed TIFF files are supported.","دوربین روی این دستگاه نیست.":"This device has no camera.","تصویر دوربین هنوز آماده نیست. یک لحظه صبر کنید.":"The camera image is not ready yet.","برای این نقطه هنوز عکسی نیست.":"This point has no photo yet.","مرورگر از GPS پشتیبانی نمی‌کند":"This browser has no GPS","صبر کنید تا جهت قطب‌نما مشخص شود.":"Wait until the compass heading is ready.","شیب هنوز مشخص نیست. گوشی را روی صفحه بگذارید.":"Slope is not ready. Lay the phone on the surface.","در حال آماده‌سازی نسخه پشتیبان… لطفاً صبر کنید.":"Preparing the backup… please wait.","فایل آماده است. روی پیوند بزنید و مسیر ذخیره را انتخاب کنید.":"The file is ready. Tap the link and choose where to save it.","نقطه یا مسیر قابل نمایشی روی بوم نیست.":"Nothing to draw on the canvas.","برای نمودار حداقل دو نقطه لازم است.":"The chart needs at least two points.","صفحه را عوض نمی‌کند؛ فایلی با زون دیگر باز نمی‌شود.":"The page zone stays fixed; a file from another zone will not open.","زون صفحه ":"Page zone ","فایل فعال: ":"Active file: ","ثبت شد: ":"Saved: ","خطای GPS: ":"GPS error: ","North (شمالی)":"North","North-East (شمال شرقی)":"North-East","East (شرقی)":"East","South-East (جنوب شرقی)":"South-East","South (جنوبی)":"South","South-West (جنوب غربی)":"South-West","West (غربی)":"West","North-West (شمال غربی)":"North-West","Center (مرکز پیت)":"Pit center"," · ضبط":" · rec"," · در حال ضبط":" · recording","بدون شرح":"No description","ایستگاه":"Station","ایستگاه صحرایی":"Field station","ایستگاهی نیست":"No stations","ایستگاه جدید":"New station","ویرایش ایستگاه":"Edit station","نام ایستگاه":"Station name","یادداشت اختیاری":"Optional note","مختصات نیست":"No coordinates","نام و مختصات لازم است":"Name and coordinates are required","حذف این ایستگاه؟ داده‌های وصل‌شده بدون ایستگاه می‌مانند.":"Delete this station? Linked data stays, unassigned.","تاریخ":"Date","زون":"Zone","ثبت":"Save","انصراف":"Cancel","پروژه ۱":"Project 1","نامشخص":"Unknown","ذخیره لغو شد.":"Save cancelled.","محاسبه انجام شد.":"Calculated.","داده نامعتبر است":"Invalid data","نقطه معتبری یافت نشد":"No valid point found","انتخاب برای حذف":"Select to delete","اول با سنجاق یک نقطه انتخاب کنید.":"Pin a point first.","رسیدید؛ لمس برای تغییر یا لغو":"Arrived; tap to change or cancel","رمپ بین پله ":"Ramp between benches ","رمپ روی پله ":"Ramp on bench ","شیب متوسط رمپ ":"Average ramp grade ","در مرکز معدن":"At pit center","در سمت ":" on the "," دارای شیب متوسط ":" with average grade ","متر":"m","درجه ":" deg "," نقطه":" points","نقطه ":"Point ","پروژه ":"Project ","فایل «":"File “","» بارگذاری شد — ":"” loaded — ","» بازیابی شد — ":"” restored — ","فایل ذخیره‌شده «":"Saved file “"," (بازیابی)":" (restored)"," (بازیابی ":" (restored "," (ذخیره‌شده برای دفعات بعد)":" (saved for next time)","انتخاب مسیر و ذخیره: ":"Choose a track and save: ","شناسه دستگاه: ":"Device ID: ","است.":""," تا ":" to "," معدن":" mine","٪ و جهت ":"% bearing ","با موفقیت ذخیره شد":"Saved","بازیابی داده ذخیره‌شده ناموفق بود؛ لطفاً فایل CSV را دوباره بارگذاری کنید.":"Could not restore the saved data. Load the CSV again.","ذخیره CSV در حافظه محلی ناموفق بود:":"Could not save the CSV on this device:"," (ذخیره در دستگاه ناموفق بود؛ فضای حافظه را بررسی کنید)":" (could not save on this device; check storage)","پاک کردن CSV از حافظه محلی ناموفق بود:":"Could not clear the saved CSV:","بازیابی CSV ذخیره‌شده ناموفق بود:":"Could not restore the saved CSV:","فایل معتبر نیست.":"The file is not valid.","فایل KML معتبر نیست.":"The KML file is not valid.","فایل CSV معتبر نیست.":"The CSV file is not valid.","نام نقطه نمی‌تواند خالی باشد.":"The point name cannot be empty.","مختصات Easting و Northing باید عدد معتبر باشند.":"Easting and Northing must be valid numbers.","بکاپ با عکس‌ها برگشت.":"Backup with photos restored.","بکاپ عکس‌ها ساخته نشد.":"Could not build the photo backup.","فایل بکاپ نیست":"Not a backup file","خطا در بکاپ: ":"Backup error: ","خطا در ورود ":"Import error ","هیچ نقطه یا مسیری در فایل پیدا نشد.":"No points or tracks were found in the file.","ثبت شد روی ":"Saved on ","نقطه‌ای را بزنید تا شیب روی همان نقطه ذخیره شود.":"Tap a point to save the slope on it.","ابتدا موقعیت GPS را در تب «موقعیت زنده» دریافت کنید.":"Get a GPS fix on the Live position tab first.","ابتدا در تب «موقعیت زنده» موقعیت GPS را دریافت کنید.":"Get a GPS fix on the Live position tab first.","فایل TIFF فاقد اطلاعات ژئورفرنس (GeoTIFF) معتبر است یا موقعیت مکانی آن شناسایی نشد.":"This TIFF has no valid GeoTIFF georeference.","خطا در بارگذاری فایل TIFF: ":"Could not load the TIFF: ","خطا در خواندن فایل TIFF.":"Could not read the TIFF file.","خطا در خواندن فایل DXF: ":"Could not read the DXF: ","خطا در خواندن فایل.":"Could not read the file.","ماهواره…":"Imagery…","شرح":"Description","زبان برنامه / Language":"App language","فارسی یا English را انتخاب کنید. بعداً از تنظیمات هم می‌توانید عوض کنید.":"Choose Persian or English. You can change this later in Settings.","فارسی یا English. You can change this later in Settings.":"Persian or English. You can change this later in Settings.","فارسی":"Persian","مدیریت و نقشه‌برداری معدن":"Mine survey and mapping","فعال‌سازی کاوش‌نگار":"Activate KavoshNegar","با شماره تلفن ۰۹۰۳۷۲۰۵۵۰۰ جهت گرفتن لایسنس تماس بگیرید.":"Call 09037205500 to get a license.","مختصات UTM (WGS84)":"UTM coordinates (WGS84)","دریافت و به‌روزرسانی GPS":"Get and update GPS","زون:":"Zone:","هنوز فایلی بارگذاری نشده است":"No file loaded yet","برای بارگذاری فایل نقاط معدن، لطفاً به برگه «تنظیمات» بروید و فایل اکسل/CSV خود را انتخاب کنید.":"To load mine points, open Settings and choose your CSV file.","در حال دریافت سیگنال GPS...":"Waiting for a GPS signal...","نقطه با مختصات UTM ذخیره می‌شود: در حالت UTM همان ورودی، و در حالت محلی نتیجهٔ تبدیل.":"The point is saved in UTM: the entered values in UTM mode, or the converted result in local mode.","شروع را بزنید و روی رمپ راه بروید تا پایان. هر چند متر یک نقطهٔ GPS با ارتفاع ثبت می‌شود. شیب از برازش پایدار ارتفاع روی طول مسیر حساب می‌شود و نقطه‌های پرت کنار گذاشته می‌شوند. اگر فایل پله بار شده باشد، شمارهٔ پله و سمت معدن هم در جمله می‌آید.":"Tap Start and walk the ramp until you finish. A GPS point with elevation is stored every few meters. Grade is a robust fit of elevation versus distance, and outliers are dropped. If a bench file is loaded, the bench number and pit side are included.","نقاط ثبت‌شده":"Recorded points","شروع را بزنید و روی رمپ حرکت کنید.":"Tap Start and walk along the ramp.","محور افقی مسافت روی مسیر است و محور عمودی ارتفاع. نقطه‌های خاکستری پرت تشخیص داده شده‌اند.":"Horizontal axis is distance along the path; vertical axis is elevation. Gray points were marked as outliers.","نتیجه":"Result","نقاط پذیرفته / پرت":"Accepted / outliers","در حال دریافت موقعیت":"Getting position","✎ یادداشت عکس":"✎ Photo note","📍 موقعیت":"📍 Position","کاوش‌نگار ابزاری جامع و همراه برای آشنایی با ابزارها و شیوه استفاده":"KavoshNegar is a field companion for the tools and how to use them","معرفی نرم‌افزار تخصصی کاوش‌نگار":"About KavoshNegar","کاوش‌نگار برای ساده‌سازی کارهای روزمره نقشه‌برداری و پایش معدن طراحی شده است. ابزارهای موقعیت‌یابی، مدیریت عوارض، تبدیل مختصات و محاسبه شیب را در یک محیط یکپارچه در اختیار شما می‌گذارد.":"KavoshNegar is built for everyday mine survey and monitoring. Positioning, feature management, coordinate conversion, and slope calculation sit in one place.","موقعیت‌یابی زنده و مختصات UTM":"Live position and UTM","در بخش موقعیت زنده، موقعیت دستگاه و مختصات آن را مشاهده کنید. نمایش مختصات UTM به تنظیمات سیستم مختصات انتخاب‌شده وابسته است؛ برای نتیجه دقیق، زون و تنظیمات را بررسی کنید.":"In Live position, watch the device location and its coordinates. UTM depends on the coordinate settings you chose; check the zone and settings for an accurate result.","نقشه CAD و مدیریت عوارض نقشه‌برداری":"CAD map and survey features","در نقشه CAD عوارض و نقاط نقشه‌برداری را مرور و مدیریت کنید. از ابزارهای نمایش و کنترل نقشه برای دسترسی سریع‌تر به اطلاعات مکانی استفاده کنید.":"On the CAD map, review and manage survey features and points. Use the display tools to reach spatial information faster.","ورود و خروجی داده‌ها":"Import and export","داده‌های KML، DXF و CSV را برای استفاده در گردش‌کار نقشه‌برداری وارد یا صادر کنید. هنگام ورود اطلاعات، نام‌های تکراری قابل بررسی‌اند و می‌توانید موردهای موجود را بازنویسی کنید یا داده‌های تازه را بیفزایید.":"Import or export KML, DXF, and CSV for your survey workflow. Duplicate names can be reviewed so you can replace existing items or add the new ones.","پایش هوشمند پله‌ها":"Bench monitoring","از بخش تشخیص پله برای بررسی داده‌های CSV و مدل ارتفاعی و پایش پله‌های معدن استفاده کنید. برای تحلیل درست، مطمئن شوید فایل ورودی و داده‌های ارتفاعی با هم سازگارند.":"Use Bench to review the CSV and elevation model and to monitor mine benches. For a correct result, the input file and elevation data must match.","تبدیل دستی مختصات":"Manual coordinate conversion","مختصات را بین WGS84 و UTM تبدیل کنید و برای بازگشت به مختصات جغرافیایی از تبدیل معکوس بهره ببرید. زون UTM مناسب منطقه را پیش از تبدیل انتخاب کنید.":"Convert between WGS84 and UTM, and use the inverse conversion to return to geographic coordinates. Choose the UTM zone for the area before converting.","محاسبه شیب رمپ معدنی":"Mine ramp grade","شیب از مسیر چندنقطه‌ای GPS حساب می‌شود. شروع و پایان را بزنید و روی رمپ راه بروید. نقاط پرت با برازش آماری حذف می‌شوند و سکشن دوبعدی مسیر نشان داده می‌شود. اگر فایل پله بار شده باشد شماره پله و سمت معدن هم نوشته می‌شود.":"Grade comes from a multi-point GPS path. Tap start and finish and walk the ramp. Outliers are removed by a statistical fit, and a 2D section of the path is shown. If a bench file is loaded, the bench number and pit side are included.","تنظیمات و ذخیره‌سازی محلی":"Settings and local storage","در تنظیمات، گزینه‌های مرتبط با مختصات و داده‌های برنامه را مدیریت کنید. اطلاعاتی که برنامه به‌صورت محلی ذخیره می‌کند از همان دستگاه در دسترس خواهد بود.":"In Settings, manage coordinate options and app data. What the app stores locally stays on this device.","توسعه‌دهنده و طراح: محسن نجف‌آبادی":"Developer and designer: Mohsen Najafabadi","نسخه ۱.۰ — کاوش‌نگار":"Version 1.0 — KavoshNegar","شمال‌شرقی":"Northeast","جنوب‌شرقی":"Southeast","جنوب‌غربی":"Southwest","شمال‌غربی":"Northwest","مسافت":"Distance"," درجه ":" deg "," است.":"."," است. انتخاب ":". Choosing "," صفحه را عوض نمی‌کند؛ فایلی با زون دیگر باز نمی‌شود.":" does not change the page; a file from another zone will not open.","    مسیر ":"    Track ","    عکس …":"    Photo …","    عکس ":"    Photo ","    عکس 0":"    Photo 0","مسیر-":"Track-","ناوبری به نقطه":"Navigate to point","روی نقشه":"On the map","ورود KML":"Import KML","خروجی KML":"Export KML","ورود CSV":"Import CSV","خروجی CSV":"Export CSV","ورود DXF":"Import DXF","خروجی DXF":"Export DXF","بکاپ کامل (نقطه و عکس)":"Full backup (points and photos)","بازگردانی بکاپ":"Restore backup","مدت":"Duration","، ":", ","آیا می‌خواهید اطلاعات جایگزین شوند یا با نام جدید اضافه گردند؟":"Replace the existing items, or add them under new names?","ویرایش نقطه":"Edit point","بکاپ":"Backup","زون TIFF (":"TIFF zone (",") با زون DXF روی صفحه (":") does not match the DXF zone on this page (",") یکی نیست. فایل باز نشد.":"). The file was not opened.",") با زون صفحه (":") does not match the page zone (","حالت Heading-Up فعال؛ لمس برای شمال بالا":"Heading-up is on; tap for north-up","قطب‌نما: لمس برای شمال بالا، نگه داشتن برای Heading-Up":"Compass: tap for north-up, hold for heading-up","زون DXF (":"DXF zone (",") با زون TIFF روی صفحه (":") does not match the TIFF zone on this page (","کلیواژ":"Cleavage","خش‌لغز":"Slickenside","کانی":"Mineral","محور چین":"Fold axis","نوع صفحه ۱":"Plane Type 1","نوع صفحه ۲":"Plane Type 2","نوع صفحه ۳":"Plane Type 3","نوع صفحه ۴":"Plane Type 4","نوع خط ۱":"Line Type 1","نوع خط ۲":"Line Type 2","انواع صفحه":"Plane Data Types","انواع خط":"Line Data Types","خطواره":"Lineation","گسل":"Fault","درزه":"Joint","چین":"Fold","رگه":"Vein","کنتاکت":"Contact","نمونه":"Sample","سایر":"Other","زمان":"Time","عکس‌ها خوانده نشد.":"Photos could not be read.","کد لایسنس ":"License code ","پنل مدیریت و صدور لایسنس (محسن نجف‌آبادی)":"License admin (Mohsen Najafabadi)","شناسه دستگاه کاربر (متقاضی)":"User device ID","نقشه CAD قفل است":"CAD map is locked","برای مشاهده و استفاده از نقشه CAD، فعال‌سازی لایسنس لازم است.":"A license is required to use the CAD map.","نسخه فعال":"Licensed","نقاط و مسیرها":"Points and tracks","تمام":"Done","باشد":"OK","برای انتخاب نقطه بزنید":"Tap to pick a point","زنده":"Live","نام نقطه (اختیاری)":"Point name (optional)","تبدیل متن خروجی به UTF-8 ناموفق بود.":"Could not encode the export as UTF-8.","با سنجاق یک نقطه انتخاب کنید. عکس‌ها فقط زیر همان نقطه نمایش داده می‌شوند.":"Pin a point first. Photos are shown only under that point.","یادداشت نقطه":"Point note","عکس بدون مختصات یا آزیموت ذخیره نشد":"Photo not saved: missing coordinates or azimuth","نمایش نقطه روی نقشه":"Show point on the map","یادداشت عکس":"Photo note","موقعیت":"Position","انتخاب از عکس‌های قبلی":"Choose from existing photos","مختصات محلی":"Local coordinates","اطلاعات GPS":"GPS info","دقت افقی":"Horizontal accuracy","در حال دریافت موقعیت GPS...":"Waiting for GPS...","به‌روزرسانی موقعیت":"Update position","UTM من":"My UTM","%.2f متر":"%.2f m","نوع تبدیل":"Conversion type","مثال: نقطه 1":"Example: Point 1","مثال: 1250":"Example: 1250","مدیریت سیستم و ادمین":"Admin","مدیریت و صدور لایسنس کاربران":"Issue user licenses","قفل/بازنشانی حالت ادمین و لایسنس":"Lock admin and license","وضعیت لایسنس":"License","وضعیت: فعال":"Status: active","وضعیت: رایگان / فعال‌نشده":"Status: free / not activated","ورود کد لایسنس ":"Enter license code","فایل اکسل نقاط معدن (پیت)":"Mine points file (pit)","در حال حاضر هیچ فایلی بارگذاری نشده است.":"No file is loaded.","فایل بارگذاری شده:":"Loaded file:","تعداد کل نقاط:":"Point count:","مرکز تقریبی پیت (X / Y):":"Approximate pit center (X / Y):","بارگذاری فایل نقاط (CSV/اکسل)":"Load points (CSV)","بارگذاری مجدد / تعویض فایل":"Replace file","حذف داده‌های فایل جاری":"Clear current file","زاویه دوران (درجه):":"Rotation (degrees):","ضریب مقیاس (Scale):":"Scale:","شماره پله = (ارتفاع مبنا − Z) ÷ ارتفاع پله. ارتفاع پله باید بزرگ‌تر از صفر باشد.":"Bench = (reference − Z) ÷ bench height. Bench height must be greater than zero.","ارتفاع مبنا (m):":"Reference elevation (m):","ارتفاع هر پله (m):":"Bench height (m):","در سمت شمال معدن":"On the north side of the pit","در سمت شمال‌شرق معدن":"On the northeast side of the pit","در سمت شرق معدن":"On the east side of the pit","در سمت جنوب‌شرق معدن":"On the southeast side of the pit","در سمت جنوب معدن":"On the south side of the pit","در سمت جنوب‌غرب معدن":"On the southwest side of the pit","در سمت غرب معدن":"On the west side of the pit","در سمت شمال‌غرب معدن":"On the northwest side of the pit","شروع را بزنید و روی رمپ راه بروید تا پایان. هر چند متر یک نقطه GPS با ارتفاع ثبت می‌شود. شیب از برازش پایدار تیل–سن روی طول مسیر به دست می‌آید و نقطه‌های پرت کنار گذاشته می‌شوند.":"Tap Start and walk the ramp until you finish. A GPS point with elevation is stored every few meters. Grade is a Theil–Sen fit along the path, and outliers are dropped.","محور افقی مسافت مسیر است و محور عمودی ارتفاع. نقطه‌های خاکستری پرت هستند.":"Horizontal axis is path distance; vertical axis is elevation. Gray points are outliers.","در انتظار GPS دقیق…":"Waiting for a precise GPS fix…","DXF ذخیره‌شده":"Saved DXF","فایل DXF ذخیره‌شده شامل موجودیت قابل نمایش نیست.":"The saved DXF has nothing to display.","نقشه ذخیره‌شده":"Saved map","ثبت نقطه":"Save point","عدم ثبت نقطه":"Don't save point","توقف ثبت ترک":"Stop track","شروع ثبت ترک":"Start track","توقف ناوبری":"Stop navigation","فهرست نقاط و ترک‌ها":"Points and tracks","بستن لایه‌ها":"Close layers","لایه‌ها":"Layers","حذف لایه DXF":"Remove DXF layer","حذف لایه رستر / نقشه":"Remove raster / map","شفافیت نقشه":"Map opacity","فاصله: %@  •  سمت شبکه: %.0f°":"Distance: %@  •  Grid bearing: %.0f°","دنبال‌کردن":"Follow","زوم روی نقاط و مسیرها":"Zoom to points and tracks","مقصد ناوبری حذف شده است.":"The navigation target was removed.","فایل DXF شامل موجودیت قابل نمایش نیست.":"The DXF has nothing to display.","فرمت تصویر قابل خواندن نیست.":"The image format could not be read.","زون UTM در TIFF پیدا نشد. زون را دستی انتخاب کنید و دوباره باز کنید.":"No UTM zone was found in the TIFF. Choose the zone manually and open it again.","زون UTM این TIFF مشخص نیست و DXF روی صفحه است. فایل باز نشد.":"This TIFF has no UTM zone and a DXF is on the page. The file was not opened.","لغو ناوبری":"Cancel navigation","انتخاب نقطه مقصد":"Choose a destination","هنوز نقطه‌ای ثبت نشده است.":"No points saved yet.","شروع ناوبری به این نقطه و بازگشت به نقشه":"Navigate to this point and return to the map","پنهان کردن نقطه":"Hide point","نمایش نقطه":"Show point","جهت شیب %03.0f°   مقدار شیب %.0f°":"Dip direction %03.0f°   dip %.0f°","دقت افقی ±%.1f m":"Horizontal accuracy ±%.1f m","ناوبری":"Navigation","هنوز مسیری ثبت نشده است.":"No tracks saved yet.","ضبط":"Record","پنهان کردن مسیر":"Hide track","نمایش مسیر":"Show track","ورودی و خروجی":"Import and export","ورود اطلاعات KML":"Import KML","اطلاعات تکراری یافت شد":"Duplicate names found","جایگزین شود (Override)":"Replace","اضافه شود (بدون جایگزینی)":"Add without replacing","برخی از نقاط یا مسیرها همنام با اطلاعات موجود هستند:\\n":"Some points or tracks use names that already exist:\\n","\\nآیا می‌خواهید اطلاعات جایگزین شوند یا با نام جدید اضافه گردند؟":"\\nReplace the existing items, or add them under new names?","خطا در ورود KML":"KML import failed","باشه":"OK","خطای نامشخص":"Unknown error","در حال ضبط":"Recording","طول مسیر":"Track length","مقطع ارتفاعی":"Elevation profile","ارتفاع نسبت به فاصلهٔ طی‌شده روی مسیر":"Elevation versus distance along the track","سرعت از فاصله و زمان بین نقطه‌های ذخیره‌شده حساب شده، نه از فیلد جداگانهٔ GPS. بازه‌های کوتاه‌تر از ۰٫۵ ثانیه یا بلندتر از ۲ دقیقه در بیشینهٔ سرعت نادیده گرفته می‌شوند.":"Speed is computed from distance and time between saved points, not from a separate GPS field. Gaps shorter than 0.5 s or longer than 2 minutes are ignored for maximum speed.","جزئیات مسیر":"Track details","%.1f تا %.1f m":"%.1f to %.1f m","برای مقطع ارتفاعی حداقل دو نقطه لازم است.":"An elevation profile needs at least two points.","ارتفاع  %.1f m":"Elevation  %.1f m","فاصله  0":"Distance  0","جزئیات نقطه نشانه":"Waypoint details","لغو":"Cancel","ذخیره تغییرات انجام نشد.":"Changes were not saved.","راهنما":"Guide","خطای موقعیت GPS: ":"GPS error: ","مسیر ":"Track ","عکس ":"Photo ","فرمت خروجی پشتیبانی نمی‌شود: ":"Unsupported export format: ","ساخت فایل خروجی ناموفق بود: ":"Could not create the export file: ","ثبت شد  ":"Saved  "," روی نقشه":" on the map","زمان: ":"Time: ","مختصات: ":"Coordinates: ","ناوبری به ":"Navigate to ","نقاط (":"Points (","مسیرها (":"Tracks (","زون ":"Zone ","خطا در خواندن DXF: ":"Could not read the DXF: ","خطا در خواندن TIFF/تصویر: ":"Could not read the TIFF/image: ","  جهت ":"  bearing ","  مقدار ":"  amount ","فرمت نقطه نشانه":"Waypoint details","جزئیات نقطه‌ی نشانه":"Waypoint details","פרטי נקודת نشانه":"Waypoint details","استریونت":"Stereonet","قطب‌ها":"Poles","صفحه‌ها":"Planes","هر دو":"Both","مساحت‌مساوی":"Equal area","زاویه‌مساوی":"Equal angle","فیلتر استریونت":"Stereonet filter","واحدها":"Units","انواع":"Types","یادداشت میانگین":"Mean note","افزودن به یادداشت نقطه":"Add to waypoint note","ذخیره روی نقطه":"Save on waypoint","ذخیره در شرح پروژه":"Save in project note","صفحه میانگین":"Mean plane"," صفحه، ":" planes, "," خط":" lines","صفحه ":"Plane ","خط ":"Line ","صفحهٔ میانگین خاموش است.":"The mean plane is off.","صفحه‌ای برای میانگین روشن نیست.":"No visible plane to average.","چند نوع با هم میانگین شده‌اند. برای جدا کردن، در فیلتر فقط یک نوع را روشن بگذارید.":"Several plane types were averaged together. Leave only one type on in the filter to separate them.","میانگین سبز فقط از صفحه‌های روشن در فیلتر است. خط داخل میانگین صفحه نمی‌شود. اگر چند نوع صفحه با هم روشن باشند هشدار داده می‌شود.":"The green mean uses only planes left on in the filter. Lines are not included. A warning appears if several plane types are on together.","قرائتی ذخیره نشده.":"No saved readings.","بدون نوع":"No type"};
 function t(s){ if(appLang!=="en"||s==null) return s; let k=String(s); if(Object.prototype.hasOwnProperty.call(I18N_EN,k)) return I18N_EN[k]; const keys=Object.keys(I18N_EN).sort((a,b)=>b.length-a.length); const letter=/[\u0600-\u06FF\u0590-\u05FF]/; for(const key of keys){ if(key.length<2||k.indexOf(key)<0) continue; const val=I18N_EN[key]; let i=0, out=""; while(i<k.length){ const at=k.indexOf(key,i); if(at<0){ out+=k.slice(i); break; } const before=at>0?k[at-1]:""; const after=(at+key.length<k.length)?k[at+key.length]:""; const clash=(letter.test(before)&&letter.test(key[0]))||(letter.test(after)&&letter.test(key[key.length-1])); if(clash){ out+=k.slice(i, at+1); i=at+1; continue; } out+=k.slice(i, at)+val; i=at+key.length; } k=out; } return k; }
 const __i18nOrig=new WeakMap();
 function applyAppLang(){
@@ -1030,6 +1070,7 @@ function setAppLang(code){
   applyAppLang();
 }
 Object.assign(I18N_EN,{
+"بدون ایستگاه":"No station",
 "منبع ارتفاع":"Elevation source","خودکار":"Auto","فقط GPS":"GPS only","فقط فشارسنج":"Barometer only",
 "نقطه مبنای فشارسنج":"Barometer benchmark","زون":"Zone","X (شرقی)":"X (easting)","Y (شمالی)":"Y (northing)","Z (متر)":"Z (m)","پر کردن از GPS":"Fill from GPS","ذخیره":"Save","X و Y و Z و زون از موقعیت فعلی":"X, Y, Z and zone from current position","حذف نقطه مبنا":"Remove benchmark","بستن":"Close","اگر این نقطه را وارد و روی همان‌جا قفل کنید، ارتفاع از Z آن و فشارسنج می‌آید. اگر خالی باشد، موقعیت زنده استفاده می‌شود.":"Enter this point and lock while standing there; elevation then comes from its Z and the barometer. If empty, the live position is used.","این نشست روی نقطه مبنا قفل است":"This session is locked to the benchmark","مختصات ذخیره شده؛ هنوز این نشست قفل نشده":"Coordinates saved; this session is not locked yet","نقطه مبنا وارد نشده":"No benchmark entered",
 "قفل فشارسنج روی این نقطه":"Lock barometer to this point","پاک کردن":"Clear","فشارسنج":"Barometer",
@@ -2924,17 +2965,17 @@ function selectedCadZone(){const v=(document.getElementById('cad-src-zone')||{})
 function getCadZoneSettings(){if(cadZoneLocked){const hemi=cadLockedSouth?'S':'N';return {zone:cadLockedZone,southern:cadLockedSouth,hemi};}return selectedCadZone();}
 const SURVEY_KEY='kavosh_survey_v1';
 const PROJ_KEY='kavosh_projects_v1';
-let survey={waypoints:[],tracks:[],rockUnits:[]};
+let survey={waypoints:[],tracks:[],rockUnits:[],stations:[]};
 let projects=[{id:'p1',name:'پروژه ۱',created:new Date().toISOString()}];
 let projectId='p1';
 function surveyBlobKey(id){ return SURVEY_KEY+':'+id; }
 function readSurvey(id){
   try{ const raw=JSON.parse(localStorage.getItem(surveyBlobKey(id))||'null');
-    if(raw){ const wps=Array.isArray(raw.waypoints)?raw.waypoints:[]; wps.forEach(applyDipDisplay); return {waypoints:wps, tracks:Array.isArray(raw.tracks)?raw.tracks:[], rockUnits:Array.isArray(raw.rockUnits)?raw.rockUnits:[]}; }
+    if(raw){ const wps=Array.isArray(raw.waypoints)?raw.waypoints:[]; wps.forEach(applyDipDisplay); return {waypoints:wps, tracks:Array.isArray(raw.tracks)?raw.tracks:[], rockUnits:Array.isArray(raw.rockUnits)?raw.rockUnits:[], stations:Array.isArray(raw.stations)?raw.stations:[]}; }
   }catch(e){}
-  return {waypoints:[],tracks:[],rockUnits:[]};
+  return {waypoints:[],tracks:[],rockUnits:[],stations:[]};
 }
-function writeSurvey(id,s){ try{ localStorage.setItem(surveyBlobKey(id), JSON.stringify({waypoints:s.waypoints,tracks:s.tracks,rockUnits:Array.isArray(s.rockUnits)?s.rockUnits:[]})); }catch(e){} }
+function writeSurvey(id,s){ try{ localStorage.setItem(surveyBlobKey(id), JSON.stringify({waypoints:s.waypoints,tracks:s.tracks,rockUnits:Array.isArray(s.rockUnits)?s.rockUnits:[],stations:Array.isArray(s.stations)?s.stations:[]})); }catch(e){} }
 const ROCK_COLORS=['#dc2626','#f97316','#eab308','#22c55e','#14b8a6','#3b82f6','#a855f7','#ec4899','#7f1d1d','#b45309','#854d0e','#166534','#0f766e','#1e3a8a','#6b21a8','#9d174d','#78716c','#44403c','#d6d3d1','#0a0a0a','#84cc16','#06b6d4','#fb7185','#a16207'];
 function surveyEnsureUnits(){ if(!Array.isArray(survey.rockUnits)) survey.rockUnits=[]; }
 function rockUnitById(id){ surveyEnsureUnits(); return id?survey.rockUnits.find(u=>u.id===id)||null:null; }
@@ -2993,11 +3034,6 @@ function clinoSetUnit(id, persist){
   if(hid) hid.value=next;
   const u=typeof rockUnitById==='function'?rockUnitById(next):null;
   if(lab) lab.textContent=u?u.name:t('بدون واحد');
-  if(!persist || !window.clinoTargetId || typeof survey==='undefined') return;
-  const wp=(survey.waypoints||[]).find(w=>w.id===window.clinoTargetId);
-  if(!wp || (wp.rockUnitId||'')===next) return;
-  wp.rockUnitId=next;
-  if(typeof surveySave==='function') surveySave();
 }
 function deleteRockUnit(id){
   surveyEnsureUnits();
@@ -3234,7 +3270,7 @@ function newProject(name, note){
   const id='p'+Date.now();
   projects.push({id, name:title, note:String(note||''), created:new Date().toISOString()});
   projectId=id;
-  survey={waypoints:[],tracks:[],rockUnits:[]};
+  survey={waypoints:[],tracks:[],rockUnits:[],stations:[]};
   writeSurvey(id, survey);
   try{ localStorage.setItem('kavosh_settings_v1:'+id, JSON.stringify(Object.assign({}, DEFAULTS))); }catch(e){}
   try{ localStorage.removeItem('mine_csv_points_v1:'+id); }catch(e){}
@@ -3262,8 +3298,97 @@ function deleteProject(gone){
   if(projectId===gone){ projectId=next.id; applyProject(next.id); }
   else { saveProjects(); paintProjectList(); }
 }
+let stSel=null, stEditing=null;
+function surveyEnsureStations(){ if(!Array.isArray(survey.stations)) survey.stations=[]; }
+function paintStations(){
+  surveyEnsureStations();
+  const list=document.getElementById('st-list');
+  if(!list) return;
+  list.replaceChildren();
+  if(!survey.stations.length){
+    const e=document.createElement('div'); e.style.cssText='color:#aeaeb2;font-size:12px;padding:6px'; e.textContent=t('ایستگاهی نیست'); list.append(e);
+  } else survey.stations.forEach(s=>{
+    const b=document.createElement('button'); b.type='button'; b.className='st-row'+(s.id===stSel?' on':'');
+    const name=document.createElement('span'); name.textContent=s.name;
+    const xy=document.createElement('small'); xy.textContent=Math.round(s.easting)+'  '+Math.round(s.northing);
+    b.append(name, xy);
+    b.onclick=()=>{ stSel=s.id; paintStations(); };
+    list.append(b);
+  });
+  const ed=document.getElementById('st-edit'), del=document.getElementById('st-del');
+  if(ed) ed.disabled=!stSel; if(del) del.disabled=!stSel;
+}
+function closeStationForm(){ const sh=document.getElementById('st-sheet'); if(sh) sh.classList.remove('on'); }
+function openStationForm(id){
+  surveyEnsureStations();
+  stEditing=id||null;
+  const s=id?survey.stations.find(x=>x.id===id):null;
+  document.getElementById('st-title').textContent=t(s?'ویرایش ایستگاه':'ایستگاه جدید');
+  document.getElementById('st-l-name').textContent=t('نام ایستگاه');
+  document.getElementById('st-l-date').textContent=t('تاریخ');
+  document.getElementById('st-l-note').textContent=t('یادداشت اختیاری');
+  document.getElementById('st-cancel').textContent=t('انصراف');
+  document.getElementById('st-ok').textContent=t('ثبت');
+  document.getElementById('st-err').textContent='';
+  const zset=getCadZoneSettings();
+  let zoneTxt=lastUTM&&lastUTM.zone?String(lastUTM.zone):(zset.zone+' '+(zset.hemi||'N'));
+  if(s){
+    document.getElementById('st-name').value=s.name||'';
+    document.getElementById('st-x').value=s.easting;
+    document.getElementById('st-y').value=s.northing;
+    document.getElementById('st-z').value=s.elevation==null?'':s.elevation;
+    document.getElementById('st-note').value=s.note||'';
+    document.getElementById('st-date').value=toLocalInput(s.timestamp);
+    zoneTxt=s.zone||zoneTxt;
+  } else {
+    document.getElementById('st-name').value='';
+    document.getElementById('st-note').value='';
+    document.getElementById('st-date').value=toLocalInput(new Date().toISOString());
+    if(lastUTM&&Number.isFinite(lastUTM.easting)&&Number.isFinite(lastUTM.northing)){
+      document.getElementById('st-x').value=lastUTM.easting.toFixed(2);
+      document.getElementById('st-y').value=lastUTM.northing.toFixed(2);
+      document.getElementById('st-z').value=(lastAlt!=null&&Math.abs(lastAlt)>=0.5)?Number(lastAlt).toFixed(1):'';
+    } else {
+      document.getElementById('st-x').value='';
+      document.getElementById('st-y').value='';
+      document.getElementById('st-z').value='';
+    }
+  }
+  document.getElementById('st-zone').textContent=t('زون')+' '+zoneTxt;
+  document.getElementById('st-zone').dataset.zone=zoneTxt;
+  document.getElementById('st-sheet').classList.add('on');
+}
+function toLocalInput(iso){
+  const d=new Date(iso); if(isNaN(d.getTime())) return '';
+  const p=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());
+}
+function commitStation(){
+  const name=(document.getElementById('st-name').value||'').trim();
+  const e=parseFloat(String(document.getElementById('st-x').value).replace(',','.'));
+  const n=parseFloat(String(document.getElementById('st-y').value).replace(',','.'));
+  const zRaw=String(document.getElementById('st-z').value||'').trim();
+  const z=zRaw===''?null:parseFloat(zRaw.replace(',','.'));
+  if(!name||!Number.isFinite(e)||!Number.isFinite(n)){ document.getElementById('st-err').textContent=t('نام و مختصات لازم است'); return; }
+  const item={id:stEditing||('st'+Date.now()), name, easting:e, northing:n, elevation:Number.isFinite(z)?z:null, zone:document.getElementById('st-zone').dataset.zone||'', timestamp:new Date(document.getElementById('st-date').value||Date.now()).toISOString(), note:document.getElementById('st-note').value||''};
+  surveyEnsureStations();
+  const i=survey.stations.findIndex(x=>x.id===item.id);
+  if(i>=0) survey.stations[i]=item; else survey.stations.push(item);
+  stSel=item.id;
+  writeSurvey(projectId, survey);
+  closeStationForm(); paintStations();
+}
+function deleteStationAsk(){
+  if(!stSel) return;
+  if(!confirm(t('حذف این ایستگاه؟ داده‌های وصل‌شده بدون ایستگاه می‌مانند.'))) return;
+  const gone=stSel;
+  survey.stations=survey.stations.filter(s=>s.id!==gone);
+  (survey.waypoints||[]).forEach(w=>{ if(w.stationId===gone) w.stationId=''; if(w.localityId===gone) w.localityId=''; });
+  stSel=null; writeSurvey(projectId, survey); paintStations();
+}
 function paintProjectList(){
   if(typeof paintRockUnits==='function') paintRockUnits();
+  if(typeof paintStations==='function') paintStations();
   const cur=document.getElementById('proj-current');
   const list=document.getElementById('proj-list');
   const p=projects.find(x=>x.id===projectId);
@@ -3785,10 +3910,33 @@ function surveyPaintList(){
   }
   html+='<div style="font-size:32px;font-weight:800;letter-spacing:-.03em;margin:8px 2px 16px">'+t('نقاط و مسیرها')+'</div>';
   html+='<div style="background:#2c2c2e;border-radius:14px;overflow:hidden">';
-  html+=head('wp',t('نقاط'),survey.waypoints.length);
+  const surveyIsReading=wp=>(wp.dipAmount!=null && wp.dipAmount!=='') || (Array.isArray(wp.readings) && wp.readings.length);
+  const mapPoints=survey.waypoints.filter(wp=>!surveyIsReading(wp));
+  const readingPoints=survey.waypoints.filter(surveyIsReading);
+  html+=head('wp',t('نقاط'),mapPoints.length);
   if(surveyOpenSec==='wp'){
-    if(!survey.waypoints.length) html+='<div style="font-size:13px;color:#8e8e93;padding:4px 14px 10px">'+t('نقطه‌ای ثبت نشده است.')+'</div>';
-    survey.waypoints.forEach(wp=>{
+    if(!mapPoints.length) html+='<div style="font-size:13px;color:#8e8e93;padding:4px 14px 10px">'+t('نقطه‌ای ثبت نشده است.')+'</div>';
+    mapPoints.forEach(wp=>{
+      const vis=wp.isVisible!==false, open=surveyOpenRow===wp.id, sw=surveySwipeId===wp.id;
+      const nPhoto=(window.__wpPhotoN&&window.__wpPhotoN[wp.id])||0;
+      const actb='width:40px;height:40px;border:none;border-radius:12px;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex:none;touch-action:manipulation';
+      html+='<div class="sv-swipe" data-sid="'+esc(wp.id)+'" data-sw="168" style="position:relative;overflow:hidden;border-top:1px solid rgba(255,255,255,.08);touch-action:pan-y">';
+      html+='<div class="sv-acts" style="position:absolute;top:0;bottom:0;left:0;width:168px;display:flex;align-items:center;padding:0 8px 0 12px;box-sizing:border-box;background:#1c1c1e;z-index:0">';
+      html+='<button type="button" data-sv="del" data-id="'+esc(wp.id)+'" title="'+t('حذف')+'" style="'+actb+';margin-right:16px;background:#dc2626">'+delIco.replace('#dc2626','#fff')+'</button>';
+      html+='<button type="button" data-sv="edit" data-id="'+esc(wp.id)+'" title="'+t('ویرایش')+'" style="'+actb+';border-radius:12px 0 0 12px;background:#2563eb">'+editIco.replace('#1d4ed8','#fff')+'</button>';
+      html+='<button type="button" data-sv="go" data-id="'+esc(wp.id)+'" title="'+t('ناوبری')+'" style="'+actb+';border-radius:0 12px 12px 0;background:#16a34a">'+goIco.replace('#1d4ed8','#fff')+'</button></div>';
+      html+='<div class="sv-front" style="position:relative;z-index:1;background:#2c2c2e;margin-left:'+(sw?168:0)+'px;font-size:14px;color:#f5f5f7">';
+      html+='<div style="display:flex;align-items:center;gap:6px;padding:8px 8px 4px"><button type="button" data-sv="row" data-id="'+esc(wp.id)+'" style="max-width:calc(100% - 40px);border:none;background:none;color:#f5f5f7;text-align:right;font-weight:700;cursor:pointer;padding:4px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(function(){const u=rockUnitById(wp.rockUnitId);return u?'<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+u.color+';margin-left:6px;vertical-align:middle"></span>':'';})()+esc(wp.name)+(nPhoto?' · '+nPhoto:'')+'</button>';
+      html+='<button type="button" data-sv="eye" data-id="'+esc(wp.id)+'" title="'+(vis?t('مخفی کردن'):t('نمایش'))+'" style="'+ib+';background:transparent">'+(vis?eyeOn:eyeOff)+'</button><span style="flex:1"></span></div>';
+      if(open){ let extra=''; if(wp.dipAmount!=null && wp.dipAmount!=='') extra+=' &nbsp; '+(wp.pointKind?esc(wp.pointKind)+' ':'')+Number(wp.dipAmount).toFixed(0)+'°'; if(wp.dipDirection!=null && wp.dipDirection!=='') extra+=' / '+Number(wp.dipDirection).toFixed(0)+'°'; html+='<div style="direction:ltr;text-align:left;color:#a1a1aa;padding:2px 8px 6px">E '+Number(wp.easting).toFixed(1)+' &nbsp; N '+Number(wp.northing).toFixed(1)+' &nbsp; '+esc(wp.zone)+esc(wp.hemisphere)+extra+'</div>'; html+='<div style="color:#8e8e93;font-size:12px;padding:0 8px 6px">'+surveyFmtWhen(Number(wp.timestamp))+'</div>'; }
+      html+='</div></div>';
+    });
+  }
+  html+='<div style="height:1px;background:rgba(255,255,255,.1);margin:0 14px"></div>';
+  html+=head('rd',t('خوانش‌ها'),readingPoints.length);
+  if(surveyOpenSec==='rd'){
+    if(!readingPoints.length) html+='<div style="font-size:13px;color:#8e8e93;padding:4px 14px 10px">'+t('هنوز خوانشی ثبت نشده است.')+'</div>';
+    readingPoints.forEach(wp=>{
       const vis=wp.isVisible!==false, open=surveyOpenRow===wp.id, sw=surveySwipeId===wp.id;
       const nPhoto=(window.__wpPhotoN&&window.__wpPhotoN[wp.id])||0;
       const actb='width:40px;height:40px;border:none;border-radius:12px;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex:none;touch-action:manipulation';
@@ -4120,18 +4268,25 @@ function fieldMoveTables(photos){
   (survey.rockUnits||[]).forEach((u,i)=>{
     strat.push(fmJoin([u.name||u.id||('U'+(i+1)), u.color||'#cc0000', 'Default', '0.', '0.', String(i+1)]));
   });
+  surveyEnsureStations();
+  (survey.stations||[]).forEach(st=>{
+    const L=fmLoc(st);
+    locs.push(fmJoin([L.id,L.name,L.x,L.y,L.lat,L.lon,L.zone,L.alt,L.h,L.v,fmWhen(st.timestamp),st.note||'']));
+  });
   surveyVisible(survey.waypoints).forEach(w=>{
     applyDipDisplay(w);
+    const st=(survey.stations||[]).find(s=>s.id&&(s.id===w.stationId||s.id===w.localityId));
     const L=fmLoc(w);
-    locs.push(fmJoin([L.id,L.name,L.x,L.y,L.lat,L.lon,L.zone,L.alt,L.h,L.v,fmWhen(w.timestamp),w.note||'']));
-    if(w.note) notes.push(fmJoin([L.id,L.name,fmHex(String(w.id)+'-note'),L.x,L.y,L.lat,L.lon,L.zone,L.alt,L.h,L.v,fmWhen(w.timestamp),w.note]));
+    const locId=st?fmHex(st.id):L.id, locName=st?(st.name||''):L.name;
+    if(!st) locs.push(fmJoin([L.id,L.name,L.x,L.y,L.lat,L.lon,L.zone,L.alt,L.h,L.v,fmWhen(w.timestamp),w.note||'']));
+    if(w.note) notes.push(fmJoin([locId,locName,fmHex(String(w.id)+'-note'),L.x,L.y,L.lat,L.lon,L.zone,L.alt,L.h,L.v,fmWhen(w.timestamp),w.note]));
     const rs=(w.readings&&w.readings.length)?w.readings:[{id:String(w.id)+'-dip', pointKind:w.pointKind||'', geom:w.geom, dipDirection:w.dipDirection, dipAmount:w.dipAmount, timestamp:w.timestamp, note:w.note||''}];
     rs.forEach(r=>{
       if(r.dipAmount==null||r.dipAmount==='') return;
       const unit=rockUnitNameCsv(r.rockUnitId||w.rockUnitId);
       const dataId=fmHex(r.id||(String(w.id)+'-'+r.dipDirection+'-'+r.dipAmount));
       const kind=r.pointKind||w.pointKind||'';
-      const common=[L.id,L.name,dataId,L.x,L.y,L.lat,L.lon,L.zone,L.alt,L.h,L.v];
+      const common=[locId,locName,dataId,L.x,L.y,L.lat,L.lon,L.zone,L.alt,L.h,L.v];
       if(fmLineKind(kind, r.geom)){
         lines.push(fmJoin(common.concat([kind, Number(r.dipAmount).toFixed(1), Number(r.dipDirection).toFixed(1), L.dec, unit, fmWhen(r.timestamp||w.timestamp), r.note||''])));
       }else{
@@ -5311,35 +5466,19 @@ function initCadCanvas(){
     }
     const g=typeof surveyGpsUTM==='function'?surveyGpsUTM():null;
     const latEl=document.getElementById('clino-lat'), lonEl=document.getElementById('clino-lon'), utmEl=document.getElementById('clino-utm');
-    const target=window.clinoTargetId && survey.waypoints.find(w=>w.id===window.clinoTargetId);
-    const clearBtn=document.getElementById('clino-loc-clear');
-    if(window.clinoTargetId && !target) window.clinoTargetId=null;
-    if(target){
-      if(window.clinoUnitBound!==target.id){ window.clinoUnitBound=target.id; const um=document.getElementById('clino-unit-menu'); if(!um||um.style.display==='none') clinoSetUnit(target.rockUnitId||''); }
-      if(latEl) latEl.textContent=target.name;
-      if(lonEl){ lonEl.style.fontSize='15px'; lonEl.style.color=''; lonEl.style.fontWeight='650'; lonEl.style.direction='ltr'; lonEl.style.textAlign='left'; lonEl.textContent='E '+Math.round(target.easting)+'   N '+Math.round(target.northing); }
-      if(utmEl) utmEl.textContent=(target.zone||'')+(target.hemisphere||'');
-      if(clearBtn) clearBtn.style.display='inline-block';
-      renderClinoReadings(target);
-    } else if(!window.clinoShowLive){
-      if(lonEl){ lonEl.style.fontSize='15px'; lonEl.style.color=''; lonEl.style.fontWeight='650'; lonEl.style.direction=''; lonEl.style.textAlign=''; lonEl.textContent=''; }
-      window.clinoUnitBound='pick';
-      if(clearBtn) clearBtn.style.display='inline-block';
-      renderClinoReadings(null);
-      if(latEl) latEl.textContent='انتخاب نقطه';
-      if(utmEl) utmEl.textContent='';
+    surveyEnsureStations();
+    const station=window.clinoStationId && survey.stations.find(s=>s.id===window.clinoStationId);
+    if(window.clinoStationId && !station) window.clinoStationId=null;
+    renderClinoReadings(null);
+    if(latEl) latEl.textContent=station?station.name:t('بدون ایستگاه');
+    if(lonEl){ lonEl.style.fontSize='15px'; lonEl.style.color=''; lonEl.style.fontWeight='650'; lonEl.style.direction='ltr'; lonEl.style.textAlign='left'; }
+    if(g){
+      if(lonEl) lonEl.textContent='E '+Math.round(g.easting)+'   N '+Math.round(g.northing);
+      const hm=new Date(); const hh=hm.getHours()%12||12; const mm=String(hm.getMinutes()).padStart(2,'0'); const ap=hm.getHours()>=12?'PM':'AM';
+      if(utmEl) utmEl.textContent=(g.zone||'')+(g.hemisphere||'')+'  '+hh+':'+mm+' '+ap;
     } else {
-      if(lonEl){ lonEl.style.fontSize='15px'; lonEl.style.color=''; lonEl.style.fontWeight='650'; lonEl.style.direction=''; lonEl.style.textAlign=''; }
-      window.clinoUnitBound='live';
-      if(clearBtn) clearBtn.style.display='inline-block';
-      renderClinoReadings(null);
-      if(g && gpsLastPosition && gpsLastPosition.coords){
-        const c=gpsLastPosition.coords;
-        if(latEl) latEl.textContent=dms(c.latitude, true);
-        if(lonEl) lonEl.textContent=dms(c.longitude, false);
-        const hm=new Date(); const hh=hm.getHours()%12||12; const mm=String(hm.getMinutes()).padStart(2,'0'); const ap=hm.getHours()>=12?'PM':'AM';
-        if(utmEl) utmEl.textContent=g.hemisphere+' '+Math.round(g.easting)+' N '+Math.round(g.northing)+'  '+hh+':'+mm+' '+ap;
-      }
+      if(lonEl) lonEl.textContent=t('در حال دریافت موقعیت');
+      if(utmEl) utmEl.textContent='';
     }
     const dd=document.getElementById('clino-dipdir');
     const dv=document.getElementById('clino-dip');
@@ -5352,7 +5491,7 @@ function initCadCanvas(){
     if(dd) dd.textContent=az==null?'---':String(Math.round(az)).padStart(3,'0');
     if(dv) dv.textContent=String(Math.round(amt)).padStart(3,'0');
     const save=document.getElementById('clino-save');
-    if(save && !window.clinoSaveHold){ const ok=!compassLarge && !!lock && az!=null && amt>=2 && (!!target || !!g); save.style.opacity=ok?'1':'.45'; save.disabled=!ok; }
+    if(save && !window.clinoSaveHold){ const ok=!compassLarge && !!lock && az!=null && amt>=2 && !!g; save.style.opacity=ok?'1':'.45'; save.disabled=!ok; }
   }
   function askSensors(){
     const ask=window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission==='function';
@@ -5394,18 +5533,28 @@ function initCadCanvas(){
   });
   setInterval(()=>{ if(document.getElementById('tab-clino').classList.contains('active')) paint(); }, 100);
 
-  function openClinoPointPick(){
-    window.surveyPickClino=true;
-    if(typeof switchTab==='function') switchTab('cad');
-    const panel=document.getElementById('cad-survey-panel');
-    if(panel && panel.style.display==='none' && typeof surveyToggleList==='function') surveyToggleList();
-    else if(typeof surveyPaintList==='function') surveyPaintList();
-    window.surveyReturnTab='clino';
+  function openClinoStationPick(){
+    const old=document.getElementById('clino-st-pick');
+    if(old){ old.remove(); return; }
+    surveyEnsureStations();
+    const box=document.createElement('div');
+    box.id='clino-st-pick';
+    box.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:500;display:flex;align-items:flex-end;justify-content:center';
+    const rows=survey.stations.map(s=>'<button type="button" data-st="'+esc(s.id)+'" style="display:block;width:100%;text-align:right;border:0;border-bottom:1px solid #333;background:transparent;color:#fff;padding:12px;font:inherit">'+esc(s.name)+'</button>').join('');
+    box.innerHTML='<div style="width:100%;max-width:520px;background:#1c1c1e;border-radius:16px 16px 0 0;max-height:70vh;overflow:auto;padding-bottom:12px"><button type="button" data-st="" style="display:block;width:100%;text-align:right;border:0;border-bottom:1px solid #333;background:transparent;color:#fff;padding:12px;font:inherit">'+esc(t('بدون ایستگاه'))+'</button>'+rows+'</div>';
+    box.addEventListener('click', ev=>{
+      const b=ev.target.closest&&ev.target.closest('[data-st]');
+      if(!b){ box.remove(); return; }
+      window.clinoStationId=b.dataset.st||null;
+      box.remove();
+      paint();
+    });
+    document.body.appendChild(box);
   }
   const locBtn=document.getElementById('clino-loc');
-  if(locBtn) locBtn.addEventListener('click', openClinoPointPick);
-  const locClear=document.getElementById('clino-loc-clear');
-  if(locClear) locClear.addEventListener('click', ()=>{ window.clinoTargetId=null; window.clinoShowLive=true; window.clinoUnitBound='live'; clinoSetUnit(''); paint(); });
+  if(locBtn) locBtn.addEventListener('click', ()=>{
+    openClinoStationPick();
+  });
   function clinoFlashSaved(){
     const save=document.getElementById('clino-save');
     if(!save) return;
@@ -5433,34 +5582,16 @@ function initCadCanvas(){
     const typed=nameEl?(nameEl.value||'').trim():'';
     const note=(document.getElementById('clino-note').value||'').trim();
     const dipAmount=Math.round(slope*10)/10, dipDirection=Math.round(az*10)/10;
-    if(window.clinoTargetId){
-      const wp=survey.waypoints.find(w=>w.id===window.clinoTargetId);
-      if(!wp){ window.clinoTargetId=null; alert(t('نقطه پیدا نشد.')); return; }
-      if(typed) wp.name=surveyFreshName(typed, wp.id);
-      wp.pointKind=kindEl.value;
-      wp.rockUnitId=(document.getElementById('clino-unit')||{}).value||'';
-      migrateReadings(wp);
-      wp.readings.push(newReading(kindEl.value, dipDirection, dipAmount, null, note, line?'line':'plane'));
-      applyDipDisplay(wp);
-      if(photoData) wp.photo=photoData;
-      surveySave();
-      if(nameEl) nameEl.value='';
-      document.getElementById('clino-note').value='';
-      photoData='';
-      window.clinoLineLock=null;
-      window.clinoPlaneLock=null;
-      clinoFlashSaved();
-      paint();
-      return;
-    }
     if(!g){ alert(t('ابتدا موقعیت GPS را در تب «موقعیت زنده» دریافت کنید.')); return; }
+    surveyEnsureStations();
+    const linked=window.clinoStationId && survey.stations.some(s=>s.id===window.clinoStationId)?window.clinoStationId:'';
     const n=surveyNextIndex(survey.waypoints, ['CL-','WP-']);
     const name=surveyFreshName(typed||('CL-'+n+' '+g.zone+g.hemisphere));
     const acc=gpsLastPosition&&gpsLastPosition.coords?gpsLastPosition.coords.accuracy:null;
     survey.waypoints.push({
       id:'wp-'+Date.now(), name:name, easting:g.easting, northing:g.northing, elevation:g.elevation||0,
       timestamp:Date.now(), isVisible:true, zone:g.zone, hemisphere:g.hemisphere,
-      pointKind:kindEl.value, note:'', rockUnitId:(document.getElementById('clino-unit')||{}).value||'',
+      pointKind:kindEl.value, note:'', rockUnitId:(document.getElementById('clino-unit')||{}).value||'', localityId:linked, stationId:linked,
       dipAmount:dipAmount, dipDirection:dipDirection,
       readings:[newReading(kindEl.value, dipDirection, dipAmount, null, note, line?'line':'plane')],
       accuracyMeters:acc==null?null:Math.round(acc*10)/10, photo:photoData||''
@@ -5899,8 +6030,6 @@ function initCadCanvas(){
     origSwitch(id);
     if(wasClino && id!=='clino'){
       window.clinoTargetId=null;
-      window.clinoShowLive=false;
-      window.clinoUnitBound='pick';
     }
     if(id==='notes' && typeof notesPaint==='function') notesPaint();
     if(id==='cad'){
