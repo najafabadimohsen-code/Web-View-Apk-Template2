@@ -622,7 +622,7 @@ body:not(.map-full) .lang-seg button.on{background:#2563eb;color:#fff;border-col
   <div id="tab-ramp" class="tab-content">
     <div class="card">
       <div class="card-header"><span>برداشت مسیر رمپ</span></div>
-      <div class="hint">شروع را بزنید و روی رمپ راه بروید تا پایان. هر چند متر یک نقطهٔ GPS با ارتفاع ثبت می‌شود. شیب از برازش پایدار ارتفاع روی طول مسیر حساب می‌شود و نقطه‌های پرت کنار گذاشته می‌شوند. اگر فایل پله بار شده باشد، شمارهٔ پله و سمت معدن هم در جمله می‌آید.</div>
+      <div class="hint">شروع را بزنید و روی رمپ راه بروید تا پایان. هر چند متر یک نقطه GPS با ارتفاع ثبت می‌شود. شیب از برازش پایدار تیل–سن روی طول مسیر به دست می‌آید و نقطه‌های پرت کنار گذاشته می‌شوند.</div>
     </div>
     <div class="card">
       <div class="card-header"><span>نقاط مسیر</span></div>
@@ -644,6 +644,16 @@ body:not(.map-full) .lang-seg button.on{background:#2563eb;color:#fff;border-col
       <div class="row"><span class="label">جهت</span><span class="value" id="ramp-az">--</span></div>
       <div class="row"><span class="label">نقاط پذیرفته / پرت</span><span class="value" id="ramp-kept">--</span></div>
       <div id="ramp-warning" class="hint"></div>
+      <button class="btn" id="ramp-save" onclick="rampSave()">ذخیره این رمپ</button>
+    </div>
+    <div class="card">
+      <button class="btn btn-outline" id="ramp-saved-open" onclick="rampSheet(true)">رمپ‌های ذخیره‌شده</button>
+    </div>
+  </div>
+  <div id="ramp-sheet" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:400;align-items:flex-end;justify-content:center" onclick="if(event.target===this)rampSheet(false)">
+    <div style="background:#2c2c2e;color:#f2f2f7;width:min(520px,100%);border-radius:16px 16px 0 0;padding:14px 16px 22px;max-height:78vh;overflow:auto;direction:rtl">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><span style="font-weight:700">رمپ‌های ذخیره‌شده</span><button class="btn btn-outline" type="button" onclick="rampSheet(false)">بستن</button></div>
+      <div id="ramp-saved-list"></div>
     </div>
   </div>
 
@@ -729,7 +739,7 @@ body:not(.map-full) .lang-seg button.on{background:#2563eb;color:#fff;border-col
   <div id="stereo-filter" hidden style="position:fixed;inset:0;z-index:80;background:#000;color:#fff;overflow:auto;padding:12px 14px 28px;direction:rtl">
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><b style="flex:1">فیلتر استریونت</b><button type="button" onclick="stereoCloseFilter()" style="border:none;background:transparent;color:#fff;font-size:22px">×</button></div>
     <div style="display:flex;gap:6px;margin-bottom:10px">
-      <button type="button" id="stf-0" onclick="stereoFilterTab(0)" style="flex:1;border:none;border-radius:999px;padding:8px;font-weight:700">نقاط</button>
+      <button type="button" id="stf-0" data-fa="ایستگاه‌ها" onclick="stereoFilterTab(0)" style="flex:1;border:none;border-radius:999px;padding:8px;font-weight:700">ایستگاه‌ها</button>
       <button type="button" id="stf-1" onclick="stereoFilterTab(1)" style="flex:1;border:none;border-radius:999px;padding:8px;font-weight:700">واحدها</button>
       <button type="button" id="stf-2" onclick="stereoFilterTab(2)" style="flex:1;border:none;border-radius:999px;padding:8px;font-weight:700">انواع</button>
     </div>
@@ -746,7 +756,7 @@ body:not(.map-full) .lang-seg button.on{background:#2563eb;color:#fff;border-col
 
 <div id="tab-notes" class="tab-content" style="background:#000;color:#fff;margin:-12px;padding:0;min-height:100%;direction:rtl">
     <div style="position:sticky;top:0;z-index:2;background:#000;display:flex;align-items:center;padding:10px 0;border-bottom:1px solid #2c2c2e">
-      <button type="button" id="notes-pin" title="انتخاب نقطه" style="flex:1;background:transparent;color:#fff;border:none;height:36px;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 26s8-8.2 8-14a8 8 0 1 0-16 0c0 5.8 8 14 8 14z"/><circle cx="12" cy="12" r="2.2"/></svg></button>
+      <button type="button" id="notes-pin" title="انتخاب ایستگاه" style="flex:1;background:transparent;color:#fff;border:none;height:36px;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 26s8-8.2 8-14a8 8 0 1 0-16 0c0 5.8 8 14 8 14z"/><circle cx="12" cy="12" r="2.2"/></svg></button>
       <button type="button" id="notes-cam-btn" title="دوربین" style="flex:1;background:transparent;color:#3a3a3c;border:none;height:36px;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.2"/><path d="M9 6l1.2-2h3.6L15 6"/></svg></button>
       <button type="button" id="notes-edit" title="ویرایش" style="flex:1;background:transparent;color:#c7c7cc;border:none;height:36px;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></button>
     </div>
@@ -760,9 +770,14 @@ body:not(.map-full) .lang-seg button.on{background:#2563eb;color:#fff;border-col
       </button>
     </div>
     <div id="notes-list" style="padding:8px 12px 28px"></div>
+    <div id="read-view" style="display:none;position:fixed;inset:0;z-index:50;background:#000;color:#fff;flex-direction:column;overflow:auto">
+      <div style="display:flex;align-items:center;padding:10px 8px"><button type="button" id="read-view-x" style="background:transparent;color:#fff;border:none;font-size:28px;line-height:1;cursor:pointer;padding:4px 10px">×</button><div id="read-view-kind" style="flex:1;font-size:18px;font-weight:600"></div></div>
+      <canvas id="read-view-cv" width="600" height="600" style="width:min(300px,86vw);height:auto;display:block;margin:0 auto"></canvas>
+      <div id="read-view-meta" style="padding:8px 16px 24px;font-size:15px"></div>
+    </div>
     <div id="notes-pick" style="display:none;position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55)">
       <div style="position:absolute;left:12px;right:12px;bottom:12px;max-height:70vh;overflow:auto;background:#1c1c1e;border-radius:16px;padding:12px">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>انتخاب نقطه</b><button type="button" id="notes-pick-x" style="background:transparent;color:#fff;border:none;font-size:20px;cursor:pointer">×</button></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>انتخاب ایستگاه</b><button type="button" id="notes-pick-x" style="background:transparent;color:#fff;border:none;font-size:20px;cursor:pointer">×</button></div>
         <div id="notes-pick-list"></div>
       </div>
     </div>
@@ -1070,7 +1085,7 @@ function setAppLang(code){
   applyAppLang();
 }
 Object.assign(I18N_EN,{
-"بدون ایستگاه":"No station",
+"بدون ایستگاه":"No station","ایستگاه‌ها":"Stations",
 "منبع ارتفاع":"Elevation source","خودکار":"Auto","فقط GPS":"GPS only","فقط فشارسنج":"Barometer only",
 "نقطه مبنای فشارسنج":"Barometer benchmark","زون":"Zone","X (شرقی)":"X (easting)","Y (شمالی)":"Y (northing)","Z (متر)":"Z (m)","پر کردن از GPS":"Fill from GPS","ذخیره":"Save","X و Y و Z و زون از موقعیت فعلی":"X, Y, Z and zone from current position","حذف نقطه مبنا":"Remove benchmark","بستن":"Close","اگر این نقطه را وارد و روی همان‌جا قفل کنید، ارتفاع از Z آن و فشارسنج می‌آید. اگر خالی باشد، موقعیت زنده استفاده می‌شود.":"Enter this point and lock while standing there; elevation then comes from its Z and the barometer. If empty, the live position is used.","این نشست روی نقطه مبنا قفل است":"This session is locked to the benchmark","مختصات ذخیره شده؛ هنوز این نشست قفل نشده":"Coordinates saved; this session is not locked yet","نقطه مبنا وارد نشده":"No benchmark entered",
 "قفل فشارسنج روی این نقطه":"Lock barometer to this point","پاک کردن":"Clear","فشارسنج":"Barometer",
@@ -1582,7 +1597,7 @@ function applyLocation(pos){
   updateBench(utm.easting,utm.northing,alt);
   gpsLastUpdate=Date.now(); gpsLastPosition=pos; setGPSStatus(t('موقعیت GPS به‌روز است'));
   if(typeof surveyOnGps==='function') surveyOnGps(lat,lon,alt);
-  if(typeof rampOnGps==='function') rampOnGps(utm, alt, acc);
+  if(typeof rampOnGps==='function') rampOnGps(utm, (typeof elevReading==='function'?elevReading(pos).m:alt), acc, pos.coords.altitudeAccuracy);
   if(typeof cadNavOnGps==='function') cadNavOnGps();
 }
 function onLocationError(err){setGPSStatus(t('خطای GPS: ')+(err&&err.message?err.message:'نامشخص'));}
@@ -1835,7 +1850,49 @@ function saveManualWaypoint(){
 }
 
 /* ---------- شیب رمپ: ترک GPS، برازش تیل-سن و حذف پرت ---------- */
-const RAMP={pts:[],running:false};
+const RAMP={pts:[],running:false,viewing:null};
+const RAMP_KEY='kavosh_ramps_v1';
+function rampLoad(){ try{ const a=JSON.parse(localStorage.getItem(RAMP_KEY)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+function rampStore(list){ try{ localStorage.setItem(RAMP_KEY, JSON.stringify(list)); }catch(e){} rampListPaint(); }
+function rampSave(){
+  if(RAMP.running) return;
+  const an=rampAnalyze(RAMP.pts);
+  if(!an||an.short||!an.fit) return;
+  const sentence=(document.getElementById('ramp-sentence')||{}).textContent||'';
+  const item={id:Date.now()+'-'+Math.random().toString(36).slice(2,7), t:Date.now(), pts:RAMP.pts.map(p=>({e:p.e,n:p.n,z:p.z})), sentence:sentence, grade:Math.abs(an.grade), az:an.az};
+  const list=rampLoad(); list.unshift(item); RAMP.viewing=item.id; rampStore(list);
+  const st=document.getElementById('ramp-status'); if(st) st.textContent=t('رمپ ذخیره شد.');
+}
+function rampSheet(open){
+  const sh=document.getElementById('ramp-sheet');
+  if(!sh) return;
+  sh.style.display=open?'flex':'none';
+}
+function rampOpen(id){
+  const item=rampLoad().find(x=>x.id===id); if(!item) return;
+  RAMP.running=false; RAMP.viewing=id; RAMP.pts=(item.pts||[]).map(p=>({e:+p.e,n:+p.n,z:+p.z}));
+  const st=document.getElementById('ramp-status'); if(st) st.textContent=t('مشاهدهٔ رمپ ذخیره‌شده.');
+  rampSheet(false);
+  rampPaint();
+}
+function rampDelete(id){
+  const list=rampLoad().filter(x=>x.id!==id);
+  if(RAMP.viewing===id) RAMP.viewing=null;
+  rampStore(list);
+}
+function rampListPaint(){
+  const box=document.getElementById('ramp-saved-list');
+  const openBtn=document.getElementById('ramp-saved-open');
+  if(!box) return;
+  const list=rampLoad();
+  if(openBtn) openBtn.textContent=t('رمپ‌های ذخیره‌شده')+(list.length?(' ('+list.length+')'):'');
+  if(!list.length){ box.innerHTML='<div class="hint">هنوز رمپی ذخیره نشده. پس از محاسبه، «ذخیره این رمپ» را بزنید.</div>'; return; }
+  box.innerHTML=list.map(item=>{
+    const when=new Date(item.t).toLocaleString('fa-IR');
+    const g=(+item.grade).toFixed(1), az=Math.round(+item.az);
+    return '<div style="padding:8px 0;border-top:1px solid var(--border)">'+'<div style="line-height:1.7">'+(item.sentence||'')+'</div>'+'<div class="hint">'+when+' · '+g+'% · '+az+'°</div>'+'<div style="display:flex;gap:8px;margin-top:6px"><button class="btn btn-outline" onclick="rampOpen(\''+item.id+'\')">مشاهده</button><button class="btn btn-outline" onclick="rampDelete(\''+item.id+'\')">حذف</button></div></div>';
+  }).join('');
+}
 function rampFa(n, d){
   const s=(d==null)?String(Math.round(n)):Number(n).toFixed(d);
   return s.replace(/\d/g, ch=>'۰۱۲۳۴۵۶۷۸۹'[ch]);
@@ -1972,11 +2029,13 @@ function rampPaint(){
   card.style.display='block';
   rampDraw(an);
 }
-function rampOnGps(utm, alt, acc){
+function rampOnGps(utm, alt, acc, vac){
   if(!RAMP.running || !utm || alt==null || !isFinite(alt)) return;
-  if(acc!=null && isFinite(acc) && acc>25){
+  const badH=acc!=null && isFinite(acc) && acc>25;
+  const badV=vac!=null && isFinite(vac) && (vac<0 || vac>30);
+  if(badH || badV){
     const st=document.getElementById('ramp-status');
-    if(st) st.textContent=t('دقت GPS کم است؛ این نقطه ثبت نشد.');
+    if(st) st.textContent=t('در انتظار GPS دقیق…');
     return;
   }
   const p={e:utm.easting, n:utm.northing, z:alt};
@@ -2009,6 +2068,7 @@ function rampReset(){
 
 /* ---------- راه‌اندازی ---------- */
 loadParams();
+rampListPaint();
 fillSettingsForm();
 baroInitUI();
 setMode('utm');
@@ -3192,7 +3252,7 @@ function applyProject(id){
     else { try{ localStorage.removeItem(CSV_STORAGE_KEY); }catch(e){} }
   }catch(e){}
   if(typeof setCSVStatus==='function') setCSVStatus(CSV_FILE_NAME?(t('فایل فعال: ')+CSV_FILE_NAME):t('هیچ فایلی بارگذاری نشده است'));
-  if(typeof notesTarget!=='undefined') notesTarget=null;
+  if(typeof notesStation!=='undefined') notesStation=null;
   window.__mapFocusId=null;
   saveProjects();
   try{ if(typeof surveyPaintList==='function') surveyPaintList(); }catch(e){}
@@ -3486,7 +3546,7 @@ async function exportProjectZip(){
     try{ types=JSON.parse(localStorage.getItem('kavosh_data_types_v1')||'null'); }catch(e){}
     const dxfLabel=(document.getElementById('cad-dxf-btn-text')||{}).textContent||'';
     const payload={v:2,id:projectId,name:projectName(),note:cur.note||'',created:cur.created||'',settings:P,
-      survey:{waypoints:survey.waypoints||[],tracks:survey.tracks||[],rockUnits:survey.rockUnits||[]},
+      survey:{waypoints:survey.waypoints||[],tracks:survey.tracks||[],rockUnits:survey.rockUnits||[],stations:survey.stations||[]},
       csv:{fileName:CSV_FILE_NAME,points:POINTS},
       types:Array.isArray(types)?types:null,
       cad:{zoneLocked:!!cadZoneLocked,zone:cadLockedZone,southern:!!cadLockedSouth,hemisphere:cadHemisphere,
@@ -3553,7 +3613,7 @@ function importProjectZip(input){
       while(projectNameTaken(restored)){ restored=(box.name||'پروژه')+t(' (بازیابی ')+rn+')'; rn++; }
       projects.push({id, name:restored, note:String(box.note||''), created:box.created||new Date().toISOString()});
       const sv=box.survey||{};
-      localStorage.setItem(surveyBlobKey(id), JSON.stringify({waypoints:sv.waypoints||[], tracks:sv.tracks||[], rockUnits:sv.rockUnits||[]}));
+      localStorage.setItem(surveyBlobKey(id), JSON.stringify({waypoints:sv.waypoints||[], tracks:sv.tracks||[], rockUnits:sv.rockUnits||[], stations:Array.isArray(sv.stations)?sv.stations:[]}));
       localStorage.setItem('kavosh_settings_v1:'+id, JSON.stringify(Object.assign({}, DEFAULTS, box.settings||{})));
       const csv=box.csv||{};
       if(csv.points&&csv.points.length) localStorage.setItem('mine_csv_points_v1:'+id, JSON.stringify({fileName:csv.fileName||'', points:csv.points}));
@@ -3961,11 +4021,14 @@ function surveyPaintList(){
       const actb='width:40px;height:40px;border:none;border-radius:12px;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex:none;touch-action:manipulation';
       html+='<div class="sv-swipe" data-sid="'+esc(tr.id)+'" data-sw="64" style="position:relative;overflow:hidden;border-top:1px solid rgba(255,255,255,.08);touch-action:pan-y">';
       html+='<div class="sv-acts" style="position:absolute;top:0;bottom:0;left:0;width:64px;display:flex;align-items:center;justify-content:center;background:#1c1c1e;z-index:0"><button type="button" data-sv="tdel" data-id="'+esc(tr.id)+'" title="'+t('حذف')+'" style="'+actb+';background:#dc2626">'+delIco.replace('#dc2626','#fff')+'</button></div>';
-      html+='<div class="sv-front" style="position:relative;z-index:1;background:#2c2c2e;margin-left:'+(sw?64:0)+'px;display:flex;align-items:center;gap:6px;padding:8px;font-size:14px;color:#f5f5f7">';
+      const tf=surveyTrackFacts(tr);
+      const lenTxt=tf.len>=1000?(tf.len/1000).toFixed(2)+' km':tf.len.toFixed(1)+' m';
+      html+='<div class="sv-front" style="position:relative;z-index:1;background:#2c2c2e;margin-left:'+(sw?64:0)+'px;padding:8px;font-size:14px;color:#f5f5f7">';
+      html+='<div style="display:flex;align-items:center;gap:6px">';
       html+='<button type="button" data-sv="tdetail" data-id="'+esc(tr.id)+'" style="max-width:calc(100% - 40px);border:none;background:none;color:#f5f5f7;text-align:right;font-weight:700;cursor:pointer;padding:4px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(tr.name)+'</button>';
       html+='<button type="button" data-sv="teye" data-id="'+esc(tr.id)+'" title="'+(vis?t('مخفی کردن'):t('نمایش'))+'" style="'+ib+';background:transparent">'+(vis?eyeOn:eyeOff)+'</button><span style="flex:1"></span>';
       if(tr.isRecording) html+='<span style="color:#f87171;font-size:12px;font-weight:700">'+t('ضبط')+'</span>';
-      html+='</div></div>';
+      html+='</div><div style="font-size:12px;color:#a1a1aa;padding:0 6px 2px">'+tf.n+' '+t('نقطه')+' • '+lenTxt+' • '+esc(tr.zone)+esc(tr.hemisphere)+'</div></div></div>';
     });
   }
   html+='</div>';
@@ -4048,6 +4111,13 @@ function surveyPaintList(){
     closeAll(null);
   };
 })();
+function surveyMs(v){
+  if(typeof v==='number' && Number.isFinite(v)) return v;
+  const n=Number(v);
+  if(Number.isFinite(n) && Math.abs(n)>1e11) return n;
+  const d=Date.parse(v);
+  return Number.isFinite(d)?d:NaN;
+}
 function surveyTrackFacts(tr){
   const pts=tr.points||[];
   let len=0, maxSp=-1, elMin=Infinity, elMax=-Infinity;
@@ -4057,10 +4127,10 @@ function surveyTrackFacts(tr){
     if(!i) continue;
     const d=Math.hypot(Number(pts[i].easting)-Number(pts[i-1].easting), Number(pts[i].northing)-Number(pts[i-1].northing));
     if(Number.isFinite(d)) len+=d;
-    const dt=(Number(pts[i].timestamp)-Number(pts[i-1].timestamp))/1000;
+    const dt=(surveyMs(pts[i].timestamp)-surveyMs(pts[i-1].timestamp))/1000;
     if(dt>=0.5&&dt<=120&&Number.isFinite(d)){ const sp=d/dt; if(sp>maxSp) maxSp=sp; }
   }
-  const t0=pts.length?Number(pts[0].timestamp):NaN, t1=pts.length?Number(pts[pts.length-1].timestamp):NaN;
+  const t0=pts.length?surveyMs(pts[0].timestamp):NaN, t1=pts.length?surveyMs(pts[pts.length-1].timestamp):NaN;
   const dur=Number.isFinite(t0)&&Number.isFinite(t1)?Math.max(0,(t1-t0)/1000):0;
   return {n:pts.length,len,maxSp,avg:dur>1?len/dur:-1,elMin,elMax,t0,t1,dur};
 }
@@ -4126,7 +4196,7 @@ function surveyTrackDetail(id){
   const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const f=surveyTrackFacts(tr);
   const cell=(k,v)=>'<div style="background:#f8fafc;border-radius:10px;padding:8px"><div style="font-size:11px;color:#64748b">'+k+'</div><div style="font-weight:800;margin-top:2px">'+v+'</div></div>';
-  const lenTxt=f.len>=1000?(f.len/1000).toFixed(2)+' km':Math.round(f.len)+' m';
+  const lenTxt=f.len>=1000?(f.len/1000).toFixed(2)+' km':f.len.toFixed(1)+' m';
   const elTxt=Number.isFinite(f.elMin)?Math.round(f.elMin)+' – '+Math.round(f.elMax)+' m':'—';
   let html='<button type="button" data-sv="tback" style="border:none;background:#e2e8f0;border-radius:8px;padding:4px 10px;cursor:pointer">بازگشت</button>';
   html+='<div style="font-weight:800;font-size:16px;margin-top:8px">'+esc(tr.name)+'</div>';
@@ -4189,11 +4259,16 @@ function surveyExportKml(){
   };
   let body='<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2">\n  <Document>\n    <Folder><name>Waypoints</name>\n';
   surveyVisible(survey.waypoints).forEach(wp=>{
-    const fm=fmBlock(wp);
-    const extra=fm.desc?('<Snippet maxLines="2">'+xml(fm.snip)+'</Snippet><description>'+xml(fm.desc)+'</description>'):'';
-    const when=surveyIso(wp.timestamp);
-    const style=fm.head!==''?'<Style><IconStyle><heading>'+Number(fm.head).toFixed(6)+'</heading></IconStyle></Style>':'';
-    body+='      <Placemark><name>'+xml(wp.name)+'</name>'+extra+'<TimeStamp><when>'+xml(when)+'</when></TimeStamp>'+style+pointData(wp)+'<Point><coordinates>'+coord(wp.easting,wp.northing,wp.elevation,wp.zone,wp.hemisphere)+'</coordinates></Point></Placemark>\n';
+    const shots=(wp.readings&&wp.readings.length)?wp.readings:[null];
+    shots.forEach(r=>{
+      const src=r?Object.assign({}, wp, {dipAmount:r.dipAmount, dipDirection:r.dipDirection, pointKind:r.pointKind||wp.pointKind, note:r.note||'', rockUnitId:r.rockUnitId||wp.rockUnitId, timestamp:r.timestamp||wp.timestamp}):wp;
+      const fm=fmBlock(src);
+      const extra=fm.desc?('<Snippet maxLines="2">'+xml(fm.snip)+'</Snippet><description>'+xml(fm.desc)+'</description>'):'';
+      const when=surveyIso(src.timestamp);
+      const style=fm.head!==''?'<Style><IconStyle><heading>'+Number(fm.head).toFixed(6)+'</heading></IconStyle></Style>':'';
+      const label=(wp.name||'')+(r&&shots.length>1?(' '+(r.pointKind||'')):'');
+      body+='      <Placemark><name>'+xml(label)+'</name>'+extra+'<TimeStamp><when>'+xml(when)+'</when></TimeStamp>'+style+pointData(src)+'<Point><coordinates>'+coord(wp.easting,wp.northing,wp.elevation,wp.zone,wp.hemisphere)+'</coordinates></Point></Placemark>\n';
+    });
   });
   body+='    </Folder>\n    <Folder><name>Tracks</name>\n';
   surveyVisible(survey.tracks).forEach(tr=>{
@@ -4239,18 +4314,29 @@ function fmBand(lat){
   return letters.charAt(i);
 }
 function fmStrike(az){ return ((Number(az)-90)%360+360)%360; }
-function fmLoc(w){
+function fmLoc(w, dataRow){
   const south=(w.hemisphere||'N')==='S';
   const geo=utmInverse(w.easting, w.northing, w.zone||40, south);
   const dec=cadMagneticDeclinationDeg();
+  const acc=Number(w.accuracyMeters);
   return {
     id:fmHex(w.id), name:w.name||'',
-    x:Number(w.easting).toFixed(3), y:Number(w.northing).toFixed(3),
-    lat:Number(geo.latitude).toFixed(6), lon:Number(geo.longitude).toFixed(6),
+    x:Number(w.easting).toFixed(8), y:Number(w.northing).toFixed(8),
+    lat:Number(geo.latitude).toFixed(8), lon:Number(geo.longitude).toFixed(8),
     zone:String(w.zone||40)+fmBand(geo.latitude),
-    alt:Number(w.elevation||0).toFixed(3), h:'5.000', v:'10.000',
+    alt:Number(w.elevation||0).toFixed(8),
+    h:dataRow?(Number.isFinite(acc)?acc.toFixed(8):'-1.00000000'):'0.00000000',
+    v:dataRow?'-1.00000000':'0.00000000',
     dec:(dec==null||!isFinite(dec))?'0.00000000':Number(dec).toFixed(8)
   };
+}
+function fmKindName(kind){
+  try{
+    const types=(typeof dataTypes!=='undefined')?dataTypes:(window.dataTypes||[]);
+    const tp=types.find(x=>x.id===kind||x.name===kind);
+    if(tp&&tp.name) return tp.name;
+  }catch(e){}
+  return kind||'';
 }
 function fmLineKind(kind, geom){
   if(geom==='line') return true;
@@ -4276,7 +4362,7 @@ function fieldMoveTables(photos){
   surveyVisible(survey.waypoints).forEach(w=>{
     applyDipDisplay(w);
     const st=(survey.stations||[]).find(s=>s.id&&(s.id===w.stationId||s.id===w.localityId));
-    const L=fmLoc(w);
+    const L=fmLoc(w, true);
     const locId=st?fmHex(st.id):L.id, locName=st?(st.name||''):L.name;
     if(!st) locs.push(fmJoin([L.id,L.name,L.x,L.y,L.lat,L.lon,L.zone,L.alt,L.h,L.v,fmWhen(w.timestamp),w.note||'']));
     if(w.note) notes.push(fmJoin([locId,locName,fmHex(String(w.id)+'-note'),L.x,L.y,L.lat,L.lon,L.zone,L.alt,L.h,L.v,fmWhen(w.timestamp),w.note]));
@@ -4285,20 +4371,21 @@ function fieldMoveTables(photos){
       if(r.dipAmount==null||r.dipAmount==='') return;
       const unit=rockUnitNameCsv(r.rockUnitId||w.rockUnitId);
       const dataId=fmHex(r.id||(String(w.id)+'-'+r.dipDirection+'-'+r.dipAmount));
-      const kind=r.pointKind||w.pointKind||'';
+      const kind=fmKindName(r.pointKind||w.pointKind||'');
       const common=[locId,locName,dataId,L.x,L.y,L.lat,L.lon,L.zone,L.alt,L.h,L.v];
-      if(fmLineKind(kind, r.geom)){
-        lines.push(fmJoin(common.concat([kind, Number(r.dipAmount).toFixed(1), Number(r.dipDirection).toFixed(1), L.dec, unit, fmWhen(r.timestamp||w.timestamp), r.note||''])));
+      if(fmLineKind(r.pointKind||w.pointKind||'', r.geom)){
+        lines.push(fmJoin(common.concat([kind, Number(r.dipAmount).toFixed(8), Number(r.dipDirection).toFixed(8), L.dec, unit, fmWhen(r.timestamp||w.timestamp), r.note||''])));
       }else{
-        planes.push(fmJoin(common.concat([kind, Number(r.dipAmount).toFixed(1), Number(r.dipDirection).toFixed(1), fmStrike(r.dipDirection).toFixed(1), L.dec, unit, fmWhen(r.timestamp||w.timestamp), r.note||''])));
+        planes.push(fmJoin(common.concat([kind, Number(r.dipAmount).toFixed(8), Number(r.dipDirection).toFixed(8), fmStrike(r.dipDirection).toFixed(8), L.dec, unit, fmWhen(r.timestamp||w.timestamp), r.note||''])));
       }
     });
   });
   (photos||[]).forEach(ph=>{
     const w=(survey.waypoints||[]).find(x=>x.id===(ph.waypointID||ph.waypointId));
     if(!w||w.isVisible===false) return;
-    const L=fmLoc(w);
-    images.push(fmJoin([L.id,L.name,fmHex(ph.id),L.x,L.y,L.lat,L.lon,L.zone,L.alt,L.h,L.v,'',L.dec, ph.fileName||((ph.id||'photo')+'.jpg'), fmWhen(ph.timestamp||ph.created), ph.note||ph.caption||'']));
+    const st=(survey.stations||[]).find(s=>s.id&&(s.id===w.stationId||s.id===w.localityId));
+    const L=fmLoc(w, true);
+    images.push(fmJoin([st?fmHex(st.id):L.id, st?(st.name||''):L.name, fmHex(ph.id), L.x,L.y,L.lat,L.lon,L.zone,L.alt,L.h,L.v,'',L.dec, ph.fileName||((ph.id||'photo')+'.jpg'), fmWhen(ph.timestamp||ph.created), ph.note||ph.caption||'']));
   });
   const csv=rows=>rows.join('\r\n');
   return {'plane.csv':csv(planes),'line.csv':csv(lines),'localities.csv':csv(locs),'image.csv':csv(images),'note.csv':csv(notes),'stratcolumn.csv':strat.join('\r\n')};
@@ -4323,6 +4410,13 @@ function surveyExportDxf(){
     const meta={name:p.name,elevation:p.elevation||0,timestamp:surveyIso(p.timestamp),zone:p.zone,hemisphere:p.hemisphere||'N',visible:p.isVisible!==false,dipDirection:p.dipDirection,dipAmount:p.dipAmount,accuracyMeters:p.accuracyMeters,pointKind:p.pointKind||'',note:p.note||'',rockUnitId:p.rockUnitId||'',rockUnit:rockUnitNameCsv(p.rockUnitId),readings:p.readings||[]};
     s+='0\nPOINT\n8\nWAYPOINTS\n10\n'+n(p.easting)+'\n20\n'+n(p.northing)+'\n30\n'+n(p.elevation)+'\n'+kn(meta);
     s+='0\nTEXT\n8\nWAYPOINTS\n10\n'+n(Number(p.easting)+1)+'\n20\n'+n(Number(p.northing)+1)+'\n30\n'+n(p.elevation)+'\n40\n2.0\n1\n'+String(p.name||'').replace(/[\r\n]/g,' ')+'\n';
+    const shots=(p.readings&&p.readings.length)?p.readings:(Number.isFinite(Number(p.dipDirection))?[{dipDirection:p.dipDirection,dipAmount:p.dipAmount,pointKind:p.pointKind,geom:p.geom}]:[]);
+    shots.forEach(r=>{
+      if(fmLineKind(r.pointKind, r.geom)) return;
+      const az=((Number(r.dipDirection)-90)*Math.PI)/180;
+      const dx=Math.sin(az)*8, dy=Math.cos(az)*8;
+      s+='0\nLINE\n8\nPLANES\n10\n'+n(Number(p.easting)-dx)+'\n20\n'+n(Number(p.northing)-dy)+'\n30\n'+n(p.elevation)+'\n11\n'+n(Number(p.easting)+dx)+'\n21\n'+n(Number(p.northing)+dy)+'\n31\n'+n(p.elevation)+'\n';
+    });
   });
   surveyVisible(survey.tracks).forEach(t=>{
     if(!t.points||!t.points.length) return;
@@ -5534,6 +5628,7 @@ function initCadCanvas(){
   setInterval(()=>{ if(document.getElementById('tab-clino').classList.contains('active')) paint(); }, 100);
 
   function openClinoStationPick(){
+    const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     const old=document.getElementById('clino-st-pick');
     if(old){ old.remove(); return; }
     surveyEnsureStations();
@@ -5613,7 +5708,7 @@ function initCadCanvas(){
 
 (function(){
   const DB='kavosh_photos_v1';
-  let notesTarget=null, notesViewerId=null, notesStream=null, notesFacing='environment', notesUrls=[];
+  let notesStation=null, notesViewerId=null, notesStream=null, notesFacing='environment', notesUrls=[];
   function db(){
     return new Promise((ok,bad)=>{
       const r=indexedDB.open(DB,1);
@@ -5727,6 +5822,12 @@ function initCadCanvas(){
   };
   function setStatus(t){ const el=document.getElementById('notes-status'); if(el) el.textContent=t||''; }
   function wpById(id){ return (survey.waypoints||[]).find(w=>w.id===id)||null; }
+  function stationById(id){ return (survey.stations||[]).find(s=>s.id===id)||null; }
+  function wpsOfStation(id){
+    if(!id) return [];
+    if(id==='__none__') return (survey.waypoints||[]).filter(w=>!(w.stationId||w.localityId));
+    return (survey.waypoints||[]).filter(w=>String(w.stationId||w.localityId||'')===String(id));
+  }
   function gpsOk(){ return typeof lastUTM!=='undefined' && lastUTM && Number.isFinite(lastUTM.easting); }
   function headOk(){ return typeof cadTrueHeading==='number' && isFinite(cadTrueHeading); }
   window.notesPaint=function(){
@@ -5737,33 +5838,35 @@ function initCadCanvas(){
     const camBtn=document.getElementById('notes-cam-btn');
     const editBtn=document.getElementById('notes-edit');
     if(!list) return;
-    const wp=notesTarget?wpById(notesTarget):null;
+    const st=notesStation&&notesStation!=='__none__'?stationById(notesStation):null;
+    if(notesStation&&notesStation!=='__none__'&&!st) notesStation=null;
+    const wps=wpsOfStation(notesStation);
     const dim=on=>on?'#fff':'#636366';
-    if(camBtn) camBtn.style.color=dim(!!wp);
-    if(editBtn) editBtn.style.color=dim(!!wp);
-    if(!wp){
-      notesTarget=null;
+    if(camBtn) camBtn.style.color=dim(!!wps.length);
+    if(editBtn) editBtn.style.color=dim(!!st);
+    if(!notesStation){
       if(loc) loc.style.display='none';
-      list.innerHTML='<div style="color:#a1a1aa;padding:24px 4px">با سنجاق یک نقطه انتخاب کنید. عکس‌ها فقط زیر همان نقطه نمایش داده می‌شوند.</div>';
+      list.innerHTML='<div style="color:#a1a1aa;padding:24px 4px">با سنجاق یک ایستگاه انتخاب کنید. عکس‌ها و خوانش‌های همان ایستگاه با هم نمایش داده می‌شوند.</div>';
       return;
     }
     if(loc) loc.style.display='flex';
-    if(title) title.textContent=wp.name||'نقطه';
-    const note=(wp.note||'').trim();
+    if(title) title.textContent=st?(st.name||'ایستگاه'):'بدون ایستگاه';
+    const note=st?String(st.note||'').trim():'';
     allPhotos().then(rows=>{
       const nmap=photoCounts(rows);
-      const shots=(rows||[]).filter(photoOwned).filter(p=>(p.waypointID||p.waypointId)===wp.id).sort((a,b)=>(a.timestamp||0)-(b.timestamp||0));
+      const ids=new Set(wps.map(w=>w.id));
+      const shots=(rows||[]).filter(photoOwned).filter(p=>ids.has(p.waypointID||p.waypointId)).sort((a,b)=>(a.timestamp||0)-(b.timestamp||0));
       list.innerHTML='';
       const banner=document.createElement('div');
       banner.style.cssText='margin:12px 0;padding:12px 14px;background:#2c2c2e;border-radius:12px;line-height:1.6';
-      banner.innerHTML='<div style="font-size:12px;color:#a1a1aa;margin-bottom:6px">یادداشت نقطه</div>';
+      banner.innerHTML='<div style="font-size:12px;color:#a1a1aa;margin-bottom:6px">'+(st?'یادداشت ایستگاه':'بدون ایستگاه')+'</div>';
       const body=document.createElement('div');
       body.style.whiteSpace='pre-wrap';
       body.style.color=note?'#fff':'#8e8e93';
       body.textContent=note||t('بدون یادداشت');
       banner.appendChild(body);
       list.appendChild(banner);
-      if(!shots.length){ const empty=document.createElement('div'); empty.style.cssText='color:#8e8e93;padding:8px 4px 14px'; empty.textContent=t('برای این نقطه هنوز عکسی نیست.'); list.appendChild(empty); }
+      if(!shots.length){ const empty=document.createElement('div'); empty.style.cssText='color:#8e8e93;padding:8px 4px 14px'; empty.textContent=t('برای این ایستگاه هنوز عکسی نیست.'); list.appendChild(empty); }
       shots.forEach(p=>{
         const url=URL.createObjectURL(p.blob); notesUrls.push(url);
         const wrap=document.createElement('div'); wrap.style.cssText='display:flex;direction:ltr;overflow:hidden;margin:0 0 12px;border-radius:14px;background:#2c2c2e';
@@ -5789,9 +5892,12 @@ function initCadCanvas(){
         bindNoteSwipe(wrap);
         list.appendChild(wrap);
       });
-      migrateReadings(wp);
-      if((wp.readings||[]).length){
+      const anyRead=wps.some(w=>{ migrateReadings(w); return (w.readings||[]).length; });
+      if(anyRead){
         const head=document.createElement('div'); head.style.cssText='font-size:12px;color:#8e8e93;margin:4px 2px 0'; head.textContent=t('خوانش‌ها'); list.appendChild(head);
+      }
+      wps.forEach(wp=>{
+      if(!(wp.readings||[]).length) return;
         let llText='';
         try{
           const ll=utmInverse(Number(wp.easting), Number(wp.northing), Number(wp.zone)||40, (wp.hemisphere||'N')==='S');
@@ -5836,13 +5942,96 @@ function initCadCanvas(){
           const when=r.timestamp?new Date(r.timestamp).toLocaleTimeString(localStorage.getItem('kavosh_lang')==='en'?'en-US':'fa-IR',{hour:'numeric',minute:'2-digit'}):'';
           meta.innerHTML='<span>'+llText+'</span><span>'+when+'</span>';
           face.append(top, meta);
+          face.addEventListener('click', ()=>{ if(face._swiped||face._open) return; openReadingView(wp, r, unit, isLine); });
           wrap.append(actions, face);
           bindNoteSwipe(wrap);
           list.appendChild(wrap);
         });
-      }
+      });
     }).catch(()=>{ if(!list.children.length) list.innerHTML='<div style="color:#f87171">'+t('عکس‌ها خوانده نشد.')+'</div>'; });
   };
+  function drawReadingDial(r, isLine){
+    const cv=document.getElementById('read-view-cv');
+    if(!cv||typeof tip!=='function') return;
+    const ctx=cv.getContext('2d');
+    const x=300,y=300,rad=270;
+    ctx.clearRect(0,0,600,600);
+    ctx.beginPath(); ctx.arc(x,y,rad,0,Math.PI*2); ctx.fillStyle='#1f1f1f'; ctx.fill();
+    ctx.lineWidth=2.4; ctx.strokeStyle='#fff'; ctx.stroke();
+    ctx.save(); ctx.translate(x,y);
+    for(let i=0;i<360;i+=2){
+      const major=i%10===0;
+      const a=(i-90)*Math.PI/180, inner=rad-(major?24:12);
+      ctx.beginPath();
+      ctx.moveTo(inner*Math.cos(a), inner*Math.sin(a));
+      ctx.lineTo(rad*Math.cos(a), rad*Math.sin(a));
+      ctx.lineWidth=major?2.6:1.1; ctx.strokeStyle='#fff'; ctx.stroke();
+    }
+    ctx.fillStyle='#fff'; ctx.font='600 28px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('N', 0, -rad+40);
+    const dir=((Number(r.dipDirection)||0)%360+360)%360;
+    const dip=Math.max(0, Math.min(90, Number(r.dipAmount)||0));
+    const strike=(dir+270)%360;
+    const pt=(deg,radius)=>tip(deg, radius);
+    if(isLine){
+      const a=(dir-90)*Math.PI/180, ux=Math.cos(a), uy=Math.sin(a), px=-uy, py=ux, hw=rad*0.11;
+      ctx.strokeStyle='#fff'; ctx.lineWidth=Math.max(4, rad*0.028); ctx.lineCap='round';
+      ctx.beginPath();
+      if(dip<2){ ctx.moveTo(-rad*0.62*ux,-rad*0.62*uy); ctx.lineTo(rad*0.62*ux,rad*0.62*uy); }
+      else { ctx.moveTo(-rad*0.86*ux,-rad*0.86*uy); ctx.lineTo(rad*0.58*ux,rad*0.58*uy); }
+      ctx.stroke();
+      function head(tipR, baseR, sgn){
+        ctx.beginPath();
+        ctx.moveTo(sgn*tipR*ux, sgn*tipR*uy);
+        ctx.lineTo(sgn*baseR*ux+px*hw, sgn*baseR*uy+py*hw);
+        ctx.lineTo(sgn*baseR*ux-px*hw, sgn*baseR*uy-py*hw);
+        ctx.closePath(); ctx.fillStyle='#fff'; ctx.fill();
+      }
+      if(dip<2){ head(rad*0.88, rad*0.62, 1); head(rad*0.88, rad*0.62, -1); }
+      else head(rad*0.88, rad*0.58, 1);
+    }else{
+      const rr=rad*0.98, b=rr*Math.cos(dip*Math.PI/180);
+      if(b>4){
+        const k=(b*b-rr*rr)/(2*b);
+        const d1=pt(dir,1), o=[d1[0]*k, d1[1]*k];
+        const p1=pt(strike, rr), p2=pt(strike+180, rr), mid=pt(dir, b);
+        const ang=p=>Math.atan2(p[1]-o[1], p[0]-o[0]);
+        const nrm=a=>{ let v=a; while(v<0) v+=Math.PI*2; while(v>=Math.PI*2) v-=Math.PI*2; return v; };
+        const a0=ang(p1), a1=ang(p2), am=ang(mid);
+        const ccw=nrm(am-a0)<=nrm(a1-a0)+0.0001;
+        const sweep=ccw?nrm(a1-a0):-nrm(a0-a1);
+        const rho=Math.hypot(p1[0]-o[0], p1[1]-o[1]);
+        ctx.beginPath(); ctx.moveTo(p1[0], p1[1]);
+        for(let s=1;s<=48;s++){ const t=a0+sweep*s/48; ctx.lineTo(o[0]+rho*Math.cos(t), o[1]+rho*Math.sin(t)); }
+        ctx.strokeStyle='rgba(255,255,255,.72)'; ctx.lineWidth=2.6; ctx.stroke();
+      }
+      const s1=pt(strike, rad*0.86), s2=pt(strike+180, rad*0.86);
+      ctx.beginPath(); ctx.moveTo(s1[0], s1[1]); ctx.lineTo(s2[0], s2[1]);
+      ctx.strokeStyle='#fff'; ctx.lineWidth=14; ctx.lineCap='round'; ctx.stroke();
+      const tick=pt(dir, rad*0.36);
+      ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(tick[0], tick[1]); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function openReadingView(wp, r, unit, isLine){
+    const box=document.getElementById('read-view');
+    if(!box) return;
+    document.getElementById('read-view-kind').textContent=r.pointKind||'—';
+    const lang=localStorage.getItem('kavosh_lang')==='en'?'en-US':'fa-IR';
+    const when=r.timestamp?new Date(r.timestamp).toLocaleString(lang):'—';
+    const acc=wp.accuracyMeters!=null&&wp.accuracyMeters!==''?Number(wp.accuracyMeters).toFixed(1)+' m':'—';
+    const e=Number(wp.easting), n=Number(wp.northing), z=Number(wp.elevation);
+    const zone=(wp.zone!=null?wp.zone:'')+(wp.hemisphere||'');
+    const row=(k,v)=>'<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #2c2c2e"><span style="color:#a1a1aa">'+k+'</span><span style="direction:ltr;text-align:left">'+v+'</span></div>';
+    document.getElementById('read-view-meta').innerHTML=
+      row(t('واحد سنگی'), (unit&&unit.name?String(unit.name):'—').replace(/</g,''))+
+      row(t('مختصات'), 'E '+(isFinite(e)?e.toFixed(1):'—')+'   N '+(isFinite(n)?n.toFixed(1):'—')+'   Z '+(isFinite(z)?z.toFixed(1):'—')+' '+zone)+
+      row(t('زمان ثبت'), when)+
+      row(t('خطای GPS'), acc)+
+      row(isLine?t('روند'):t('شیب'), Math.round(Number(r.dipAmount)||0)+'° / '+String(Math.round(((Number(r.dipDirection)||0)%360+360)%360)).padStart(3,'0')+'°');
+    drawReadingDial(r, isLine);
+    box.style.display='flex';
+  }
   function openViewer(p, url){
     notesViewerId=p.id;
     const v=document.getElementById('notes-viewer');
@@ -5893,8 +6082,9 @@ function initCadCanvas(){
     });
   }
   function saveShot(blob){
-    const wp=wpById(notesTarget);
-    if(!wp){ camMsg(t('اول با سنجاق یک نقطه انتخاب کنید.')); return; }
+    const wps=wpsOfStation(notesStation);
+    const wp=wps[0];
+    if(!wp){ camMsg(t('اول با سنجاق یک ایستگاه که خوانش دارد انتخاب کنید.')); return; }
     if(!gpsOk()){ camMsg(t('اول GPS را در تب موقعیت زنده بگیرید.')); return; }
     if(!headOk()){ camMsg(t('صبر کنید تا جهت قطب‌نما مشخص شود.')); return; }
     const s=getCadZoneSettings();
@@ -5928,7 +6118,7 @@ function initCadCanvas(){
     file.click();
   }
   async function openCam(){
-    if(!notesTarget||!wpById(notesTarget)){ setStatus(t('اول با سنجاق یک نقطه انتخاب کنید.')); return; }
+    if(!wpsOfStation(notesStation).length){ setStatus(t('اول با سنجاق یک ایستگاه که خوانش دارد انتخاب کنید.')); return; }
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ openFileCam(); return; }
     try{
       if(notesStream) notesStream.getTracks().forEach(t=>t.stop());
@@ -5947,26 +6137,29 @@ function initCadCanvas(){
     if(notesStream){ notesStream.getTracks().forEach(t=>t.stop()); notesStream=null; }
   }
   const notesMapBtn=document.getElementById('notes-map');
-  if(notesMapBtn) notesMapBtn.addEventListener('click', ()=>{ const wp=wpById(notesTarget); if(wp) focusWp(wp); });
+  if(notesMapBtn) notesMapBtn.addEventListener('click', ()=>{ const wp=wpsOfStation(notesStation)[0]; if(wp) focusWp(wp); });
   const locName=document.getElementById('notes-loc-name');
   if(locName) locName.addEventListener('click', ()=>document.getElementById('notes-edit').click());
   function fillPointPick(counts){
     const box=document.getElementById('notes-pick-list'); box.innerHTML='';
-    (survey.waypoints||[]).forEach(w=>{
+    const rows=(survey.stations||[]).map(s=>({id:s.id, name:s.name||'ایستگاه'}));
+    if((survey.waypoints||[]).some(w=>!(w.stationId||w.localityId))) rows.push({id:'__none__', name:'بدون ایستگاه'});
+    rows.forEach(w=>{
       const row=document.createElement('button'); row.type='button';
       row.style.cssText='display:flex;align-items:center;gap:10px;width:100%;background:transparent;border:none;border-bottom:1px solid #333;color:#fff;padding:12px 4px;cursor:pointer;font:inherit';
       const name=document.createElement('span');
       name.style.fontWeight='600';
-      name.textContent=w.name||'نقطه';
+      name.textContent=w.name;
       const gap=document.createElement('span'); gap.style.flex='1';
       const num=document.createElement('span');
       num.style.color='#a1a1aa';
-      num.textContent=String((counts&&counts[w.id])||0);
+      const n=wpsOfStation(w.id).reduce((s,wp)=>s+((counts&&counts[wp.id])||0),0);
+      num.textContent=String(n);
       row.appendChild(name); row.appendChild(gap); row.appendChild(num);
-      row.addEventListener('click', ()=>{ notesTarget=w.id; document.getElementById('notes-pick').style.display='none'; setStatus(''); notesPaint(); });
+      row.addEventListener('click', ()=>{ notesStation=w.id; document.getElementById('notes-pick').style.display='none'; setStatus(''); notesPaint(); });
       box.appendChild(row);
     });
-    if(!box.children.length) box.textContent=t('نقطه‌ای نیست.');
+    if(!box.children.length) box.textContent=t('ایستگاهی نیست.');
   }
   document.getElementById('notes-pin').addEventListener('click', ()=>{
     document.getElementById('notes-pick').style.display='block';
@@ -5975,15 +6168,15 @@ function initCadCanvas(){
   });
   document.getElementById('notes-pick-x').addEventListener('click', ()=>document.getElementById('notes-pick').style.display='none');
   document.getElementById('notes-edit').addEventListener('click', ()=>{
-    const wp=wpById(notesTarget);
-    if(!wp){ setStatus(t('اول یک نقطه انتخاب کنید.')); return; }
-    document.getElementById('notes-draft').value=wp.note||'';
+    const st=stationById(notesStation);
+    if(!st){ setStatus(t('اول یک ایستگاه انتخاب کنید.')); return; }
+    document.getElementById('notes-draft').value=st.note||'';
     document.getElementById('notes-note-sheet').style.display='block';
   });
   document.getElementById('notes-note-cancel').addEventListener('click', ()=>document.getElementById('notes-note-sheet').style.display='none');
   document.getElementById('notes-note-save').addEventListener('click', ()=>{
-    const wp=wpById(notesTarget); if(!wp) return;
-    wp.note=document.getElementById('notes-draft').value;
+    const st=stationById(notesStation); if(!st) return;
+    st.note=document.getElementById('notes-draft').value;
     try{ surveySave(); }catch(e){}
     document.getElementById('notes-note-sheet').style.display='none';
     notesPaint();
@@ -6016,6 +6209,7 @@ function initCadCanvas(){
   document.getElementById('notes-photo-note').addEventListener('change', savePhotoNote);
   document.getElementById('notes-view-edit').addEventListener('click', ()=>{ document.getElementById('notes-photo-note').focus(); });
   document.getElementById('notes-view-x').addEventListener('click', ()=>{ savePhotoNote(); document.getElementById('notes-viewer').style.display='none'; notesViewerId=null; notesPaint(); });
+  document.getElementById('read-view-x').addEventListener('click', ()=>{ document.getElementById('read-view').style.display='none'; });
   document.getElementById('notes-view-del').addEventListener('click', ()=>{
     if(!notesViewerId) return;
     tx('readwrite', s=>s.delete(notesViewerId)).then(()=>{ notesViewerId=null; document.getElementById('notes-viewer').style.display='none'; notesPaint(); });
@@ -6099,6 +6293,8 @@ function stereoCollect(all){
   (survey&&survey.waypoints||[]).forEach(w=>{
     const list=(w.readings&&w.readings.length)?w.readings:[];
     const u=typeof rockUnitById==='function'?rockUnitById(w.rockUnitId):null;
+    const sid=String(w.stationId||w.localityId||'');
+    const st=(survey.stations||[]).find(s=>String(s.id)===sid);
     list.forEach((r,i)=>{
       const dd=Number(r.dipDirection), dip=Number(r.dipAmount);
       if(!Number.isFinite(dd)||!Number.isFinite(dip)||dip<0||dip>90) return;
@@ -6106,7 +6302,7 @@ function stereoCollect(all){
       const line=stereoReadingLine(r);
       const on=!stereoOff[id];
       if(!all && !on) return;
-      rows.push({id, on, line, dd:((dd%360)+360)%360, dip, kind:r.pointKind||'', name:w.name||'', wp:String(w.id), unit:w.rockUnitId||'', unitName:(u&&u.name)||'', color:(u&&u.color)||'#8e8e93', note:r.note||''});
+      rows.push({id, on, line, dd:((dd%360)+360)%360, dip, kind:r.pointKind||'', name:w.name||'', wp:String(w.id), station:sid, stationName:(st&&st.name)||'', unit:w.rockUnitId||'', unitName:(u&&u.name)||'', color:(u&&u.color)||'#8e8e93', note:r.note||''});
     });
   });
   return rows;
@@ -6227,13 +6423,13 @@ function stereoPaint(){
   }
 }
 function stereoFilterPaint(){
-  [0,1,2].forEach(i=>{ const b=document.getElementById('stf-'+i); if(!b) return; b.style.background=i===stereoFilterPage?'#fff':'#2c2c2e'; b.style.color=i===stereoFilterPage?'#111':'#fff'; });
+  [0,1,2].forEach(i=>{ const b=document.getElementById('stf-'+i); if(!b) return; b.style.background=i===stereoFilterPage?'#fff':'#2c2c2e'; b.style.color=i===stereoFilterPage?'#111':'#fff'; if(b.getAttribute('data-fa')) b.textContent=t(b.getAttribute('data-fa')); });
   const box=document.getElementById('stereo-filter-list'); if(!box) return;
   const all=stereoCollect(true);
   const groups=[];
   if(stereoFilterPage===0){
     const by={};
-    all.forEach(r=>{ (by[r.wp]=by[r.wp]||{name:r.name||t('نقطه'), ids:[]}).ids.push(r); });
+    all.forEach(r=>{ const k=r.station||''; (by[k]=by[k]||{name:r.stationName||t('بدون ایستگاه'), ids:[]}).ids.push(r); });
     Object.keys(by).forEach(k=>groups.push(by[k]));
   } else if(stereoFilterPage===1){
     const by={};
