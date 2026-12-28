@@ -424,14 +424,14 @@ body:not(.map-full) .lang-seg button.on{background:#2563eb;color:#fff;border-col
   </div>
 </aside>
 <div id="lic-sheet" style="display:none;position:fixed;inset:0;z-index:500;background:rgba(15,23,42,.45);align-items:flex-end;justify-content:center">
-  <div style="background:#fff;width:min(480px,100%);border-radius:16px 16px 0 0;padding:18px 16px 22px;direction:rtl">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>فعال‌سازی</b><button type="button" id="lic-close" style="border:none;background:#f1f5f9;border-radius:8px;padding:4px 10px;cursor:pointer">بستن</button></div>
+  <div style="background:#fff;color:#0f172a;width:min(480px,100%);border-radius:16px 16px 0 0;padding:18px 16px 22px;direction:rtl">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>فعال‌سازی</b><button type="button" id="lic-close" style="border:none;background:#f1f5f9;color:#0f172a;border-radius:8px;padding:4px 10px;cursor:pointer">بستن</button></div>
     <div style="text-align:center;font-size:2rem;color:#2563eb">🛡️</div>
-    <div style="font-weight:800;font-size:1.15rem;text-align:center;margin:6px 0">فعال‌سازی کاوش‌نگار</div>
-    <div id="lic-device" style="font-family:ui-monospace,monospace;text-align:center;margin:8px 0"></div>
-    <button type="button" id="lic-copy-id" class="btn btn-ghost">کپی شناسه دستگاه</button>
+    <div style="font-weight:800;font-size:1.15rem;text-align:center;margin:6px 0;color:#0f172a">فعال‌سازی کاوش‌نگار</div>
+    <div id="lic-device" style="font-family:ui-monospace,monospace;text-align:center;margin:8px 0;color:#0f172a;font-weight:800;-webkit-text-fill-color:#0f172a"></div>
+    <button type="button" id="lic-copy-id" class="btn btn-ghost" style="color:#0f172a;-webkit-text-fill-color:#0f172a">کپی شناسه دستگاه</button>
     <div style="color:#2563eb;font-weight:700;margin:8px 0;line-height:1.7">با شماره تلفن ۰۹۰۳۷۲۰۵۵۰۰ جهت گرفتن لایسنس تماس بگیرید.</div>
-    <input id="lic-key" type="text" placeholder="کد لایسنس" autocomplete="off" autocapitalize="characters" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;font-family:ui-monospace,monospace">
+    <input id="lic-key" type="text" placeholder="کد لایسنس" autocomplete="off" autocapitalize="characters" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-family:ui-monospace,monospace;color:#0f172a;background:#fff;-webkit-text-fill-color:#0f172a">
     <button type="button" id="lic-submit" class="btn" style="margin-top:10px">فعال‌سازی</button>
     <div id="lic-msg" style="min-height:1.2em;margin-top:6px;font-size:.85rem"></div>
   </div>
@@ -937,7 +937,7 @@ body:not(.map-full) .lang-seg button.on{background:#2563eb;color:#fff;border-col
     </div>
     <div class="card" id="lic-settings-card">
       <div class="card-header">لایسنس</div>
-      <div class="row"><span class="label">شناسه دستگاه</span><span class="value" id="lic-set-id" style="font-family:ui-monospace,monospace;font-size:.85rem">--</span></div>
+      <div class="row"><span class="label">شناسه دستگاه</span><span class="value" id="lic-set-id" style="font-family:ui-monospace,monospace;font-size:.85rem;color:#f5f5f7;-webkit-text-fill-color:#f5f5f7">--</span></div>
       <div class="row"><span class="label">وضعیت</span><span class="value" id="lic-set-state">نسخه رایگان</span></div>
       <button type="button" class="btn" id="lic-set-open">ورود کد فعال‌سازی</button>
       <div id="lic-admin" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
@@ -4195,11 +4195,11 @@ function surveyTrackDetail(id){
   const tr=survey.tracks.find(t=>t.id===id); if(!tr){ surveyPaintList(); return; }
   const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const f=surveyTrackFacts(tr);
-  const cell=(k,v)=>'<div style="background:#f8fafc;border-radius:10px;padding:8px"><div style="font-size:11px;color:#64748b">'+k+'</div><div style="font-weight:800;margin-top:2px">'+v+'</div></div>';
+  const cell=(k,v)=>'<div style="background:#f8fafc;border-radius:10px;padding:8px"><div style="font-size:11px;color:#64748b">'+k+'</div><div style="font-weight:800;margin-top:2px;color:#0f172a">'+v+'</div></div>';
   const lenTxt=f.len>=1000?(f.len/1000).toFixed(2)+' km':f.len.toFixed(1)+' m';
   const elTxt=Number.isFinite(f.elMin)?Math.round(f.elMin)+' – '+Math.round(f.elMax)+' m':'—';
-  let html='<button type="button" data-sv="tback" style="border:none;background:#e2e8f0;border-radius:8px;padding:4px 10px;cursor:pointer">بازگشت</button>';
-  html+='<div style="font-weight:800;font-size:16px;margin-top:8px">'+esc(tr.name)+'</div>';
+  let html='<button type="button" data-sv="tback" style="border:none;background:#e2e8f0;color:#0f172a;border-radius:8px;padding:4px 10px;cursor:pointer">بازگشت</button>';
+  html+='<div style="font-weight:800;font-size:16px;margin-top:8px;color:#f5f5f7">'+esc(tr.name)+'</div>';
   html+='<div style="font-size:12px;color:#64748b;margin:2px 0 8px">'+esc(tr.zone)+esc(tr.hemisphere)+(tr.isRecording?t(' · در حال ضبط'):'')+'</div>';
   html+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px">';
   html+=cell('نقاط', String(f.n))+cell('طول', lenTxt)+cell('شروع', surveyFmtWhen(f.t0))+cell('پایان', surveyFmtWhen(f.t1));
