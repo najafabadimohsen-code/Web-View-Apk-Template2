@@ -429,7 +429,7 @@ body:not(.map-full) .lang-seg button.on{background:#2563eb;color:#fff;border-col
     <div style="text-align:center;font-size:2rem;color:#2563eb">🛡️</div>
     <div style="font-weight:800;font-size:1.15rem;text-align:center;margin:6px 0;color:#0f172a">فعال‌سازی کاوش‌نگار</div>
     <div id="lic-device" style="font-family:ui-monospace,monospace;text-align:center;margin:8px 0;color:#0f172a;font-weight:800;-webkit-text-fill-color:#0f172a"></div>
-    <button type="button" id="lic-copy-id" class="btn btn-ghost" style="color:#0f172a;-webkit-text-fill-color:#0f172a">کپی شناسه دستگاه</button>
+    <button type="button" id="lic-copy-id" class="btn btn-ghost" style="background:#e2e8f0;color:#0f172a;-webkit-text-fill-color:#0f172a">کپی شناسه دستگاه</button>
     <div style="color:#2563eb;font-weight:700;margin:8px 0;line-height:1.7">با شماره تلفن ۰۹۰۳۷۲۰۵۵۰۰ جهت گرفتن لایسنس تماس بگیرید.</div>
     <input id="lic-key" type="text" placeholder="کد لایسنس" autocomplete="off" autocapitalize="characters" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-family:ui-monospace,monospace;color:#0f172a;background:#fff;-webkit-text-fill-color:#0f172a">
     <button type="button" id="lic-submit" class="btn" style="margin-top:10px">فعال‌سازی</button>
@@ -1665,31 +1665,57 @@ function parseNum(s){
   const v=parseFloat(s);
   return isNaN(v)?null:v;
 }
+function csvLoadOverlay(show,pct){
+  let el=document.getElementById('csv-load-overlay');
+  if(!el){
+    el=document.createElement('div');
+    el.id='csv-load-overlay';
+    el.setAttribute('role','status');
+    el.style.cssText='position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.55)';
+    el.innerHTML='<div style="background:#fff;color:#0f172a;border-radius:16px;padding:22px 28px;min-width:200px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.28)"><div id="csv-load-pct" style="font-size:2.1rem;font-weight:800;color:#0f172a;-webkit-text-fill-color:#0f172a">0%</div><div style="margin-top:6px;font-size:.95rem;color:#334155;-webkit-text-fill-color:#334155">'+t('در حال بارگذاری CSV…')+'</div></div>';
+    document.body.appendChild(el);
+  }
+  el.style.display=show?'flex':'none';
+  const p=document.getElementById('csv-load-pct');
+  if(p) p.textContent=Math.max(0,Math.min(100,Math.round(pct)))+'%';
+}
 function loadCSV(input){
   const file=input.files&&input.files[0];
   if(!file) return;
+  csvLoadOverlay(true,0);
   const reader=new FileReader();
+  reader.onerror=()=>{ csvLoadOverlay(false,0); setCSVStatus(t('خطا در خواندن فایل CSV')); };
   reader.onload=e=>{
-    let txt=String(e.target.result).replace(/^\uFEFF/,'');
+    const txt=String(e.target.result).replace(/^\uFEFF/,'');
     const lines=txt.split(/\r?\n/);
     const pts=[];
-    for(const line of lines){
-      const t=line.trim(); if(!t) continue;
-      const parts=t.split(/[,;\t]/).map(x=>x.trim());
-      if(parts.length<4) continue;
-      const x=parseNum(parts[1]),y=parseNum(parts[2]),z=parseNum(parts[3]);
-      if(x===null||y===null||z===null) continue;
-      pts.push({id:parts[0],e:x,n:y,z:z});
-    }
-    if(!pts.length){
-      setCSVStatus(t("هیچ نقطه معتبری یافت نشد. فایل باید حداقل ۴ ستون (ID, X, Y, Z) داشته باشد."));
-      return;
-    }
-    setPoints(pts);
-    CSV_FILE_NAME=file.name;
-    const saved=persistCSV(file.name,pts);
-    setCSVStatus("فایل «"+file.name+t("» بارگذاری شد — ")+pts.length+" نقطه"+(saved?t(" (ذخیره‌شده برای دفعات بعد)"):" (ذخیره در دستگاه ناموفق بود؛ فضای حافظه را بررسی کنید)"));
-    if(lastUTM) updateBench(lastUTM.easting,lastUTM.northing,lastAlt);
+    const total=lines.length||1;
+    let i=0;
+    const chunk=Math.max(400,Math.ceil(total/40));
+    const step=()=>{
+      const end=Math.min(i+chunk,lines.length);
+      for(;i<end;i++){
+        const row=lines[i].trim(); if(!row) continue;
+        const parts=row.split(/[,;\t]/).map(x=>x.trim());
+        if(parts.length<4) continue;
+        const x=parseNum(parts[1]),y=parseNum(parts[2]),z=parseNum(parts[3]);
+        if(x===null||y===null||z===null) continue;
+        pts.push({id:parts[0],e:x,n:y,z:z});
+      }
+      csvLoadOverlay(true,100*i/total);
+      if(i<lines.length){ setTimeout(step,0); return; }
+      csvLoadOverlay(false,100);
+      if(!pts.length){
+        setCSVStatus(t("هیچ نقطه معتبری یافت نشد. فایل باید حداقل ۴ ستون (ID, X, Y, Z) داشته باشد."));
+        return;
+      }
+      setPoints(pts);
+      CSV_FILE_NAME=file.name;
+      const saved=persistCSV(file.name,pts);
+      setCSVStatus("فایل «"+file.name+t("» بارگذاری شد — ")+pts.length+" نقطه"+(saved?t(" (ذخیره‌شده برای دفعات بعد)"):" (ذخیره در دستگاه ناموفق بود؛ فضای حافظه را بررسی کنید)"));
+      if(lastUTM) updateBench(lastUTM.easting,lastUTM.northing,lastAlt);
+    };
+    setTimeout(step,30);
   };
   reader.readAsText(file,'UTF-8');
 }
