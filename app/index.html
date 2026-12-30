@@ -940,16 +940,6 @@ body:not(.map-full) .lang-seg button.on{background:#2563eb;color:#fff;border-col
       <div class="row"><span class="label">شناسه دستگاه</span><span class="value" id="lic-set-id" style="font-family:ui-monospace,monospace;font-size:.85rem;color:#f5f5f7;-webkit-text-fill-color:#f5f5f7">--</span></div>
       <div class="row"><span class="label">وضعیت</span><span class="value" id="lic-set-state">نسخه رایگان</span></div>
       <button type="button" class="btn" id="lic-set-open">ورود کد فعال‌سازی</button>
-      <div id="lic-admin" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
-        <div class="card-header">پنل مدیریت و صدور لایسنس</div>
-        <div class="hint">تولید کلید فعال‌سازی آفلاین</div>
-        <div class="field"><label>شناسه دستگاه کاربر</label><input id="lic-target" type="text" autocomplete="off" autocapitalize="characters" style="font-family:ui-monospace,monospace"></div>
-        <button type="button" class="btn" id="lic-gen">محاسبه و تولید کد لایسنس</button>
-        <div id="lic-gen-out" style="font-family:ui-monospace,monospace;font-weight:800;text-align:center;margin:8px 0"></div>
-        <button type="button" class="btn btn-ghost" id="lic-gen-copy">کپی کد لایسنس برای ارسال</button>
-        <button type="button" class="btn btn-outline" id="lic-self">فعال‌سازی آنی همین دستگاه (بدون نیاز به کد)</button>
-        <div id="lic-admin-msg" class="hint"></div>
-      </div>
     </div>
     <button class="btn" onclick="saveSettings()">ذخیره تغییرات پارامترها</button>
     <button class="btn btn-ghost" onclick="resetAll()">بازنشانی همه به مقادیر پیش‌فرض</button>
@@ -1176,7 +1166,6 @@ drawerItems.forEach(item => {
 
 /* ---------- لایسنس آفلاین (هم‌منطق با LicenseManager سوئیفت) ---------- */
 const LIC_SALT="secret-c8dbb660";
-const LIC_ADMIN="NEGAR4@MOHSEN";
 function licNorm(v){ return String(v||"").toUpperCase().replace(/[\s-]/g,""); }
 function sha256Hex(str){
   const K=new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
@@ -1241,7 +1230,7 @@ function licUnlocked(){
   return licNorm(key)===licNorm(licCodeFor(licDeviceId()));
 }
 function licPaint(){
-  const on=licUnlocked(), admin=licIsAdmin();
+  const on=licUnlocked();
   const lock=document.getElementById("lic-cad-lock");
   if(lock) lock.style.display=on?"none":"";
   const seal=document.getElementById("lic-seal"), st=document.getElementById("lic-seal-text"), act=document.getElementById("lic-drawer-act");
@@ -1249,11 +1238,10 @@ function licPaint(){
   if(st) st.textContent=on?t("نسخه فعال‌شده"):t("نسخه رایگان");
   if(act) act.style.display=on?"none":"";
   const id=licDeviceId();
-  const a=document.getElementById("lic-device"), b=document.getElementById("lic-set-id"), c=document.getElementById("lic-set-state"), adm=document.getElementById("lic-admin");
+  const a=document.getElementById("lic-device"), b=document.getElementById("lic-set-id"), c=document.getElementById("lic-set-state");
   if(a) a.textContent=t("شناسه دستگاه: ")+id;
   if(b) b.textContent=id;
-  if(c) c.textContent=on?(admin?t("ادمین — فعال"):t("نسخه فعال‌شده")):t("نسخه رایگان");
-  if(adm) adm.style.display=admin?"block":"none";
+  if(c) c.textContent=on?t("نسخه فعال‌شده"):t("نسخه رایگان");
 }
 function licOpenSheet(){
   licPaint();
@@ -1264,11 +1252,6 @@ function licOpenSheet(){
 function licCloseSheet(){ const s=document.getElementById("lic-sheet"); if(s) s.style.display="none"; }
 function licActivate(raw){
   const cand=String(raw||"").trim();
-  if(licNorm(cand)===licNorm(LIC_ADMIN)){
-    localStorage.setItem("kavosh_license_key","ADMIN");
-    localStorage.setItem("kavosh_is_admin","1");
-    return {ok:true, admin:true};
-  }
   if(licNorm(cand)!==licNorm(licCodeFor(licDeviceId()))) return {ok:false, admin:false};
   localStorage.setItem("kavosh_license_key", cand.toUpperCase());
   localStorage.setItem("kavosh_is_admin","0");
@@ -1285,26 +1268,6 @@ function licActivate(raw){
   if(m){ m.style.color=r.ok?"#16a34a":"#dc2626"; m.textContent=r.ok?t("فعال‌سازی با موفقیت انجام شد."):t("کد واردشده معتبر نیست."); }
   licPaint();
   if(r.ok) setTimeout(licCloseSheet, 500);
-}); })();
-(function(){ var el=document.getElementById("lic-gen"); if(el) el.addEventListener("click", ()=>{
-  const v=(document.getElementById("lic-target").value||"").trim();
-  const out=document.getElementById("lic-gen-out"), msg=document.getElementById("lic-admin-msg");
-  if(!v){ if(out) out.textContent=""; if(msg) msg.textContent=t("شناسه دستگاه را وارد کنید."); return; }
-  if(out) out.textContent=licCodeFor(v);
-  if(msg) msg.textContent="";
-}); })();
-(function(){ var el=document.getElementById("lic-gen-copy"); if(el) el.addEventListener("click", ()=>{
-  var outEl=document.getElementById("lic-gen-out");
-  const code=(outEl&&outEl.textContent)||"";
-  if(!code) return;
-  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(code);
-  const msg=document.getElementById("lic-admin-msg"); if(msg) msg.textContent=t("کد لایسنس کپی شد.");
-}); })();
-(function(){ var el=document.getElementById("lic-self"); if(el) el.addEventListener("click", ()=>{
-  localStorage.setItem("kavosh_license_key","ADMIN");
-  localStorage.setItem("kavosh_is_admin","1");
-  licPaint();
-  const msg=document.getElementById("lic-admin-msg"); if(msg) msg.textContent=t("این دستگاه با موفقیت فعال شد.");
 }); })();
 licPaint();
 
