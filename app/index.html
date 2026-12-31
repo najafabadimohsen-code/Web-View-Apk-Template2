@@ -4243,7 +4243,7 @@ function surveyCdata(s){ return '<![CDATA['+String(s).replace(/]]>/g,']]]]><![CD
 async function surveyExportKml(){
   const xml=surveyXml, stamp=surveyIso;
   const data=(n,v)=>'<Data name="'+xml(n)+'"><value>'+xml(v)+'</value></Data>';
-  const coord=(e,n,z,zone,hemi,includeZ)=>{ const g=utmInverse(Number(e),Number(n),Number(zone)||40,hemi==='S'); const ll=g.lon.toFixed(8)+','+g.lat.toFixed(8); return includeZ===false?ll:(ll+','+Number(z||0).toFixed(3)); };
+  const coord=(e,n,z,zone,hemi,includeZ)=>{ const g=utmInverse(Number(e),Number(n),Number(zone)||40,hemi==='S'); const ll=Number(g.longitude).toFixed(8)+','+Number(g.latitude).toFixed(8); return includeZ===false?ll:(ll+','+Number(z||0).toFixed(3)); };
   const pointData=p=>{
     const rows=[data('easting',p.easting),data('northing',p.northing)];
     if(surveyWpLive(p)) rows.push(data('elevation',p.elevation));
@@ -4301,26 +4301,58 @@ async function surveyExportKml(){
     const ee=has?e:w.easting, nn=has?n:w.northing;
     const alt=Number(p.elevation);
     const live=has&&Number.isFinite(alt);
-    photoPins.push({path, locName, ee, nn, alt, zone, hemi, live, when:p.timestamp||p.created, note:p.note||p.caption||''});
+    const az=Number(p.azimuth);
+    photoPins.push({path, locName, ee, nn, alt, zone, hemi, live, when:p.timestamp||p.created, note:p.note||p.caption||'', azimuth:Number.isFinite(az)?az:''});
   });
-  let body='<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2">\n  <Document>\n    <Folder><name>Waypoints</name>\n';
+  const numZone=z=>{ const m=String(z||'').match(/(\d+)/); return m?Number(m[1]):40; };
+  const hemiOf=z=>/S/i.test(String(z||''))?'S':'N';
+  const balloon=rows=>surveyCdata(rows.filter(x=>x&&x[1]!=null&&String(x[1])!=='').map(x=>'<div><b>'+xml(x[0])+':</b> '+xml(x[1])+'</div>').join(''));
+  const ICON={station:'http://maps.google.com/mapfiles/kml/shapes/star.png', waypoint:'http://maps.google.com/mapfiles/kml/shapes/placemark_circle.png', plane:'http://maps.google.com/mapfiles/kml/shapes/square.png', line:'http://maps.google.com/mapfiles/kml/shapes/arrow.png', photo:'http://maps.google.com/mapfiles/kml/shapes/camera.png'};
+  const kmlColor=hex=>{ const h=String(hex||'').replace('#',''); return /^[0-9a-fA-F]{6}$/.test(h)?('ff'+h.slice(4,6)+h.slice(2,4)+h.slice(0,2)):'ff2f6fed'; };
+  const unitOf=id=>{ const u=(survey.rockUnits||[]).find(x=>x.id===id); return u||null; };
+  const iconStyle=(href, heading, color)=>'<Style><IconStyle>'+(color?'<color>'+color+'</color>':'')+'<scale>1.1</scale>'+(heading!=null&&heading!==''?'<heading>'+Number(heading).toFixed(1)+'</heading>':'')+'<Icon><href>'+href+'</href></Icon></IconStyle></Style>';
+  const isReading=wp=>(wp.dipAmount!=null&&wp.dipAmount!=='')||(wp.readings&&wp.readings.length);
+  const stName=id=>{ const s=(survey.stations||[]).find(x=>x.id&&String(x.id)===String(id||'')); return s?(s.name||''):''; };
+  let body='<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2">\n  <Document>\n    <Folder><name>Stations</name>\n';
+  (survey.stations||[]).forEach(st=>{
+    const z=Number(st.elevation), live=st.elevation!=null&&st.elevation!==''&&Number.isFinite(z);
+    const zone=numZone(st.zone), hemi=hemiOf(st.zone);
+    const rows=[['Name',st.name],['Note',st.note||''],['Easting',st.easting],['Northing',st.northing],['Elevation',live?z:''],['Zone',st.zone||''],['Time',surveyIso(st.timestamp)]];
+    const extra='<ExtendedData>'+data('name',st.name||'')+data('note',st.note||'')+data('easting',st.easting)+data('northing',st.northing)+(live?data('elevation',z):'')+data('zone',st.zone||'')+data('timestamp',surveyIso(st.timestamp))+'</ExtendedData>';
+    body+='      <Placemark><name>'+xml(st.name||'Station')+'</name><description>'+balloon(rows)+'</description><TimeStamp><when>'+xml(surveyIso(st.timestamp))+'</when></TimeStamp>'+iconStyle(ICON.station)+extra+'<Point><coordinates>'+coord(st.easting,st.northing,live?z:0,zone,hemi,live)+'</coordinates></Point></Placemark>\n';
+  });
+  body+='    </Folder>\n    <Folder><name>Waypoints</name>\n';
   surveyVisible(survey.waypoints).forEach(wp=>{
-    const shots=(wp.readings&&wp.readings.length)?wp.readings:[null];
-    shots.forEach(r=>{
-      const src=r?Object.assign({}, wp, {dipAmount:r.dipAmount, dipDirection:r.dipDirection, pointKind:r.pointKind||wp.pointKind, note:r.note||'', rockUnitId:r.rockUnitId||wp.rockUnitId, timestamp:r.timestamp||wp.timestamp}):wp;
+    if(isReading(wp)) return;
+    const rows=[['Name',wp.name],['Station',stName(wp.stationId||wp.localityId)],['Note',wp.note||''],['Easting',wp.easting],['Northing',wp.northing],['Elevation',surveyWpLive(wp)?wp.elevation:''],['Zone',(wp.zone||'')+(wp.hemisphere||'N')],['Horiz. accuracy',wp.accuracyMeters!=null?wp.accuracyMeters:''],['Time',surveyIso(wp.timestamp)]];
+    body+='      <Placemark><name>'+xml(wp.name||'')+'</name><description>'+balloon(rows)+'</description><TimeStamp><when>'+xml(surveyIso(wp.timestamp))+'</when></TimeStamp>'+iconStyle(ICON.waypoint)+pointData(wp)+'<Point><coordinates>'+coord(wp.easting,wp.northing,wp.elevation,wp.zone,wp.hemisphere,surveyWpLive(wp))+'</coordinates></Point></Placemark>\n';
+  });
+  body+='    </Folder>\n    <Folder><name>Readings</name>\n';
+  surveyVisible(survey.waypoints).forEach(wp=>{
+    const shots=(wp.readings&&wp.readings.length)?wp.readings:(isReading(wp)?[null]:[]);
+    shots.forEach((r,i)=>{
+      const src=r?Object.assign({}, wp, {dipAmount:r.dipAmount, dipDirection:r.dipDirection, pointKind:r.pointKind||wp.pointKind, note:r.note||'', rockUnitId:r.rockUnitId||wp.rockUnitId, timestamp:r.timestamp||wp.timestamp, geom:r.geom}):wp;
       const fm=fmBlock(src);
-      const extra=fm.desc?('<Snippet maxLines="2">'+xml(fm.snip)+'</Snippet><description>'+xml(fm.desc)+'</description>'):'';
-      const when=surveyIso(src.timestamp);
-      const style=fm.head!==''?'<Style><IconStyle><heading>'+Number(fm.head).toFixed(6)+'</heading></IconStyle></Style>':'';
-      const label=(wp.name||'')+(r&&shots.length>1?(' '+(r.pointKind||'')):'');
-      body+='      <Placemark><name>'+xml(label)+'</name>'+extra+'<TimeStamp><when>'+xml(when)+'</when></TimeStamp>'+style+pointData(src)+'<Point><coordinates>'+coord(wp.easting,wp.northing,wp.elevation,wp.zone,wp.hemisphere,surveyWpLive(wp))+'</coordinates></Point></Placemark>\n';
+      const line=fmLineKind(src.pointKind, src.geom);
+      const kind=fmKindName(src.pointKind)||src.pointKind||'';
+      const unit=unitOf(src.rockUnitId);
+      const dip=Number(src.dipAmount), dir=Number(src.dipDirection);
+      const strike=Number.isFinite(dir)?((Math.round(dir)-90)%360+360)%360:'';
+      const dipText=Number.isFinite(dip)?Number(dip).toFixed(1):'';
+      const azText=Number.isFinite(dir)?Number(dir).toFixed(1):'';
+      const rows=[['Point',wp.name],['Station',stName(wp.stationId||wp.localityId)],['Type',kind],['Geometry',line?'Line':'Plane'],['Dip',dipText],['Dip azimuth',azText],['Strike',line?'':strike],['Rock unit',unit?unit.name:''],['Reading note',(r&&r.note)||''],['Point note',wp.note||''],['Easting',wp.easting],['Northing',wp.northing],['Elevation',surveyWpLive(wp)?wp.elevation:''],['Zone',(wp.zone||'')+(wp.hemisphere||'N')],['Horiz. accuracy',wp.accuracyMeters!=null?wp.accuracyMeters:''],['Time',surveyIso(src.timestamp)]];
+      const heading=line?(Number.isFinite(dir)?dir:(strike!==''?strike:'')):(strike!==''?strike:'');
+      const label=(wp.name||'Reading')+' '+(dipText||'-')+'/'+(azText||'-');
+      const snip=fm.snip?'<Snippet maxLines="2">'+xml(fm.snip)+'</Snippet>':'';
+      body+='      <Placemark><name>'+xml(label)+'</name>'+snip+'<description>'+balloon(rows)+'</description><TimeStamp><when>'+xml(surveyIso(src.timestamp))+'</when></TimeStamp>'+iconStyle(line?ICON.line:ICON.plane, heading, kmlColor(unit&&unit.color))+pointData(src)+'<Point><coordinates>'+coord(wp.easting,wp.northing,wp.elevation,wp.zone,wp.hemisphere,surveyWpLive(wp))+'</coordinates></Point></Placemark>\n';
     });
   });
   body+='    </Folder>\n    <Folder><name>Photos</name>\n';
   photoPins.forEach(ph=>{
-    const title=(ph.locName||'')+(ph.locName?' \u2014 ':'')+'\u0639\u06a9\u0633';
-    const desc=surveyCdata((ph.locName?('<b>'+xml(ph.locName)+'</b><br/>'):'')+(ph.note?('<p>'+xml(ph.note)+'</p>'):'')+'<img src="'+ph.path+'" width="360"/>');
-    body+='      <Placemark><name>'+xml(title)+'</name><description>'+desc+'</description><TimeStamp><when>'+xml(surveyIso(ph.when))+'</when></TimeStamp><Point><coordinates>'+coord(ph.ee,ph.nn,ph.alt,ph.zone,ph.hemi,ph.live)+'</coordinates></Point></Placemark>\n';
+    const title=(ph.locName?ph.locName+' - ':'')+'Photo'+(ph.azimuth!==''?' '+Number(ph.azimuth).toFixed(0):'');
+    const rows=[['Station',ph.locName||''],['Note',ph.note||''],['Azimuth',ph.azimuth!==''?Number(ph.azimuth).toFixed(1):''],['Easting',ph.ee],['Northing',ph.nn],['Elevation',ph.live?ph.alt:''],['Time',surveyIso(ph.when)]];
+    const desc=surveyCdata(rows.filter(x=>x[1]!=null&&String(x[1])!=='').map(x=>'<div><b>'+xml(x[0])+':</b> '+xml(x[1])+'</div>').join('')+'<img src="'+ph.path+'" width="360"/>');
+    body+='      <Placemark><name>'+xml(title)+'</name><description>'+desc+'</description><TimeStamp><when>'+xml(surveyIso(ph.when))+'</when></TimeStamp>'+iconStyle(ICON.photo, ph.azimuth)+'<Point><coordinates>'+coord(ph.ee,ph.nn,ph.alt,ph.zone,ph.hemi,ph.live)+'</coordinates></Point></Placemark>\n';
   });
   body+='    </Folder>\n    <Folder><name>Tracks</name>\n';
   surveyVisible(survey.tracks).forEach(tr=>{
