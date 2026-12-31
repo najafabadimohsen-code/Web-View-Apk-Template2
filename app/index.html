@@ -4281,7 +4281,9 @@ async function surveyExportKml(){
   const photoPins=[];
   owned.forEach(p=>{
     const w=(survey.waypoints||[]).find(x=>x.id===(p.waypointID||p.waypointId));
-    if(!w||w.isVisible===false) return;
+    const stByPhoto=(survey.stations||[]).find(s=>s.id&&String(s.id)===String(p.stationId||''));
+    if(w&&w.isVisible===false) return;
+    if(!w&&!stByPhoto) return;
     let name=String(p.id||'photo').replace(/[^A-Za-z0-9._-]/g,'_');
     if(used[name]) name=name+'-'+Object.keys(used).length;
     used[name]=1;
@@ -4289,12 +4291,12 @@ async function surveyExportKml(){
     const bytes=surveyJpegBytes(p.jpeg);
     if(!bytes.length) return;
     files.push({name:path, data:bytes});
-    const st=(survey.stations||[]).find(s=>s.id&&(s.id===w.stationId||s.id===w.localityId));
-    const locName=st?(st.name||''):(w.name||'');
+    const st=stByPhoto||(w&&(survey.stations||[]).find(s=>s.id&&(s.id===w.stationId||s.id===w.localityId)));
+    const locName=st?(st.name||''):(w&&w.name)||'';
     const e=Number(p.easting), n=Number(p.northing);
     const has=Number.isFinite(e)&&Number.isFinite(n);
-    const zone=has?(Number(p.zone)||w.zone):w.zone;
-    const hemi=has?(p.hemisphere||w.hemisphere||'N'):(w.hemisphere||'N');
+    const zone=has?(Number(p.zone)||(w&&w.zone)):w.zone;
+    const hemi=has?(p.hemisphere||(w&&w.hemisphere)||'N'):(w.hemisphere||'N');
     const ee=has?e:w.easting, nn=has?n:w.northing;
     const alt=Number(p.elevation);
     const live=has&&Number.isFinite(alt);
@@ -4457,11 +4459,12 @@ function fieldMoveTables(photos){
   });
   (photos||[]).forEach(ph=>{
     const w=(survey.waypoints||[]).find(x=>x.id===(ph.waypointID||ph.waypointId));
-    if(!w||w.isVisible===false) return;
-    const st=(survey.stations||[]).find(s=>s.id&&(s.id===w.stationId||s.id===w.localityId));
-    const L=fmLoc(w, true);
-    const P=fmPhotoPlace(ph, w);
-    images.push(fmJoin([st?fmHex(st.id):L.id, st?(st.name||''):L.name, fmHex(ph.id), P.x,P.y,P.lat,P.lon,P.zone,P.alt,P.h,P.v,P.heading,'', ph.fileName||((ph.id||'photo')+'.jpg'), fmWhen(ph.timestamp||ph.created), ph.note||ph.caption||'']));
+    const st=(survey.stations||[]).find(s=>s.id&&(String(s.id)===String(ph.stationId||'')||(w&&(s.id===w.stationId||s.id===w.localityId))));
+    if(w&&w.isVisible===false) return;
+    if(!w&&!st) return;
+    const L=w?fmLoc(w, true):fmLoc(st);
+    const P=fmPhotoPlace(ph, w||st);
+    images.push(fmJoin([st?fmHex(st.id):L.id, st?(st.name||''):(w&&w.name)||'', fmHex(ph.id), P.x,P.y,P.lat,P.lon,P.zone,P.alt,P.h,P.v,P.heading,'', ph.fileName||((ph.id||'photo')+'.jpg'), fmWhen(ph.timestamp||ph.created), ph.note||ph.caption||'']));
   });
   const csv=rows=>rows.join('\r\n');
   return {'plane.csv':csv(planes),'line.csv':csv(lines),'localities.csv':csv(locs),'image.csv':csv(images),'note.csv':csv(notes),'stratcolumn.csv':strat.join('\r\n')};
@@ -5856,7 +5859,10 @@ function initCadCanvas(){
   function photoOwned(p){ return (p.projectId||'p1')===(typeof projectId==='string'?projectId:'p1'); }
   function photoCounts(rows){
     const n={};
-    (rows||[]).filter(photoOwned).forEach(p=>{ const id=p.waypointID||p.waypointId; if(id) n[id]=(n[id]||0)+1; });
+    (rows||[]).filter(photoOwned).forEach(p=>{
+      const id=p.waypointID||p.waypointId; if(id) n[id]=(n[id]||0)+1;
+      if(p.stationId){ const k='st:'+p.stationId; n[k]=(n[k]||0)+1; }
+    });
     window.__wpPhotoN=n;
     return n;
   }
@@ -5926,7 +5932,7 @@ function initCadCanvas(){
     if(notesStation&&notesStation!=='__none__'&&!st) notesStation=null;
     const wps=wpsOfStation(notesStation);
     const dim=on=>on?'#fff':'#636366';
-    if(camBtn) camBtn.style.color=dim(!!wps.length);
+    if(camBtn) camBtn.style.color=dim(!!st);
     if(editBtn) editBtn.style.color=dim(!!st);
     if(!notesStation){
       if(loc) loc.style.display='none';
@@ -5939,7 +5945,7 @@ function initCadCanvas(){
     allPhotos().then(rows=>{
       const nmap=photoCounts(rows);
       const ids=new Set(wps.map(w=>w.id));
-      const shots=(rows||[]).filter(photoOwned).filter(p=>ids.has(p.waypointID||p.waypointId)).sort((a,b)=>(a.timestamp||0)-(b.timestamp||0));
+      const shots=(rows||[]).filter(photoOwned).filter(p=>String(p.stationId||'')===String(notesStation)||ids.has(p.waypointID||p.waypointId)).sort((a,b)=>(a.timestamp||0)-(b.timestamp||0));
       list.innerHTML='';
       const banner=document.createElement('div');
       banner.style.cssText='margin:12px 0;padding:12px 14px;background:#2c2c2e;border-radius:12px;line-height:1.6';
@@ -6166,13 +6172,13 @@ function initCadCanvas(){
     });
   }
   function saveShot(blob){
-    const wps=wpsOfStation(notesStation);
-    const wp=wps[0];
-    if(!wp){ camMsg(t('اول با سنجاق یک ایستگاه که خوانش دارد انتخاب کنید.')); return; }
+    const st=notesStation&&notesStation!=='__none__'?stationById(notesStation):null;
+    if(!st){ camMsg(t('اول با سنجاق یک ایستگاه انتخاب کنید.')); return; }
     if(!gpsOk()){ camMsg(t('اول GPS را در تب موقعیت زنده بگیرید.')); return; }
     if(!headOk()){ camMsg(t('صبر کنید تا جهت قطب‌نما مشخص شود.')); return; }
     const s=getCadZoneSettings();
-    const rec={id:'pt-'+Date.now(), projectId:projectId, waypointID:wp.id, note:'', timestamp:Date.now(), azimuth:cadTrueHeading, easting:lastUTM.easting, northing:lastUTM.northing, elevation:typeof lastAlt==='number'?lastAlt:0, zone:s.zone, hemisphere:s.hemi||'N', blob};
+    const wp=wpsOfStation(notesStation)[0];
+    const rec={id:'pt-'+Date.now(), projectId:projectId, stationId:st.id, waypointID:wp?wp.id:'', note:'', timestamp:Date.now(), azimuth:cadTrueHeading, easting:lastUTM.easting, northing:lastUTM.northing, elevation:typeof lastAlt==='number'?lastAlt:0, zone:s.zone, hemisphere:s.hemi||'N', blob};
     tx('readwrite', st=>st.put(rec)).then(()=>{ closeCam(); setStatus(t('عکس ذخیره شد.')); notesPaint(); }).catch(()=>camMsg(t('عکس ذخیره نشد')));
   }
   function drawDial(){
@@ -6202,7 +6208,7 @@ function initCadCanvas(){
     file.click();
   }
   async function openCam(){
-    if(!wpsOfStation(notesStation).length){ setStatus(t('اول با سنجاق یک ایستگاه که خوانش دارد انتخاب کنید.')); return; }
+    if(!stationById(notesStation)){ setStatus(t('اول با سنجاق یک ایستگاه انتخاب کنید.')); return; }
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ openFileCam(); return; }
     try{
       if(notesStream) notesStream.getTracks().forEach(t=>t.stop());
@@ -6237,7 +6243,7 @@ function initCadCanvas(){
       const gap=document.createElement('span'); gap.style.flex='1';
       const num=document.createElement('span');
       num.style.color='#a1a1aa';
-      const n=wpsOfStation(w.id).reduce((s,wp)=>s+((counts&&counts[wp.id])||0),0);
+      const n=(counts&&counts['st:'+w.id])||wpsOfStation(w.id).reduce((s,wp)=>s+((counts&&counts[wp.id])||0),0);
       num.textContent=String(n);
       row.appendChild(name); row.appendChild(gap); row.appendChild(num);
       row.addEventListener('click', ()=>{ notesStation=w.id; document.getElementById('notes-pick').style.display='none'; setStatus(''); notesPaint(); });
