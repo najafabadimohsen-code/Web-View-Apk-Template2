@@ -4278,35 +4278,46 @@ async function surveyExportKml(){
   const owned=(photos||[]).filter(p=>(p.projectId||'p1')===pid && p.jpeg);
   const files=[];
   const used={};
-  function photoHtml(wp){
-    const shots=owned.filter(p=>(p.waypointID||p.waypointId)===wp.id);
-    return shots.map(p=>{
-      let name=String(p.id||'photo').replace(/[^A-Za-z0-9._-]/g,'_');
-      if(used[name]) name=name+'-'+Object.keys(used).length;
-      used[name]=1;
-      const path='files/'+name+'.jpg';
-      const bytes=surveyJpegBytes(p.jpeg);
-      if(bytes.length) files.push({name:path, data:bytes});
-      return '<img src="'+path+'" width="360"/><br/>';
-    }).join('');
-  }
+  const photoPins=[];
+  owned.forEach(p=>{
+    const w=(survey.waypoints||[]).find(x=>x.id===(p.waypointID||p.waypointId));
+    if(!w||w.isVisible===false) return;
+    let name=String(p.id||'photo').replace(/[^A-Za-z0-9._-]/g,'_');
+    if(used[name]) name=name+'-'+Object.keys(used).length;
+    used[name]=1;
+    const path='files/'+name+'.jpg';
+    const bytes=surveyJpegBytes(p.jpeg);
+    if(!bytes.length) return;
+    files.push({name:path, data:bytes});
+    const st=(survey.stations||[]).find(s=>s.id&&(s.id===w.stationId||s.id===w.localityId));
+    const locName=st?(st.name||''):(w.name||'');
+    const e=Number(p.easting), n=Number(p.northing);
+    const has=Number.isFinite(e)&&Number.isFinite(n);
+    const zone=has?(Number(p.zone)||w.zone):w.zone;
+    const hemi=has?(p.hemisphere||w.hemisphere||'N'):(w.hemisphere||'N');
+    const ee=has?e:w.easting, nn=has?n:w.northing;
+    const alt=Number(p.elevation);
+    const live=has&&Number.isFinite(alt);
+    photoPins.push({path, locName, ee, nn, alt, zone, hemi, live, when:p.timestamp||p.created, note:p.note||p.caption||''});
+  });
   let body='<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2">\n  <Document>\n    <Folder><name>Waypoints</name>\n';
   surveyVisible(survey.waypoints).forEach(wp=>{
-    const imgs=photoHtml(wp);
     const shots=(wp.readings&&wp.readings.length)?wp.readings:[null];
     shots.forEach(r=>{
       const src=r?Object.assign({}, wp, {dipAmount:r.dipAmount, dipDirection:r.dipDirection, pointKind:r.pointKind||wp.pointKind, note:r.note||'', rockUnitId:r.rockUnitId||wp.rockUnitId, timestamp:r.timestamp||wp.timestamp}):wp;
       const fm=fmBlock(src);
-      let extra='';
-      if(imgs){
-        const pre=fm.desc?('<pre>'+xml(fm.desc)+'</pre><br/>'):'';
-        extra=(fm.snip?('<Snippet maxLines="2">'+xml(fm.snip)+'</Snippet>'):'')+'<description>'+surveyCdata(pre+imgs)+'</description>';
-      }else if(fm.desc) extra='<Snippet maxLines="2">'+xml(fm.snip)+'</Snippet><description>'+xml(fm.desc)+'</description>';
+      const extra=fm.desc?('<Snippet maxLines="2">'+xml(fm.snip)+'</Snippet><description>'+xml(fm.desc)+'</description>'):'';
       const when=surveyIso(src.timestamp);
       const style=fm.head!==''?'<Style><IconStyle><heading>'+Number(fm.head).toFixed(6)+'</heading></IconStyle></Style>':'';
       const label=(wp.name||'')+(r&&shots.length>1?(' '+(r.pointKind||'')):'');
       body+='      <Placemark><name>'+xml(label)+'</name>'+extra+'<TimeStamp><when>'+xml(when)+'</when></TimeStamp>'+style+pointData(src)+'<Point><coordinates>'+coord(wp.easting,wp.northing,wp.elevation,wp.zone,wp.hemisphere,surveyWpLive(wp))+'</coordinates></Point></Placemark>\n';
     });
+  });
+  body+='    </Folder>\n    <Folder><name>Photos</name>\n';
+  photoPins.forEach(ph=>{
+    const title=(ph.locName||'')+(ph.locName?' \u2014 ':'')+'\u0639\u06a9\u0633';
+    const desc=surveyCdata((ph.locName?('<b>'+xml(ph.locName)+'</b><br/>'):'')+(ph.note?('<p>'+xml(ph.note)+'</p>'):'')+'<img src="'+ph.path+'" width="360"/>');
+    body+='      <Placemark><name>'+xml(title)+'</name><description>'+desc+'</description><TimeStamp><when>'+xml(surveyIso(ph.when))+'</when></TimeStamp><Point><coordinates>'+coord(ph.ee,ph.nn,ph.alt,ph.zone,ph.hemi,ph.live)+'</coordinates></Point></Placemark>\n';
   });
   body+='    </Folder>\n    <Folder><name>Tracks</name>\n';
   surveyVisible(survey.tracks).forEach(tr=>{
@@ -4385,6 +4396,28 @@ function fmLineKind(kind, geom){
   const id=String(kind||'');
   return /^l\d+$/.test(id)||/^l-/.test(id);
 }
+function fmPhotoPlace(ph, fallback){
+  const e=Number(ph&&ph.easting), n=Number(ph&&ph.northing);
+  if(!ph||!Number.isFinite(e)||!Number.isFinite(n)){
+    const L=fmLoc(fallback, true);
+    return {x:L.x,y:L.y,lat:L.lat,lon:L.lon,zone:L.zone,alt:L.alt,h:L.h,v:L.v,heading:''};
+  }
+  const zone=Number(ph.zone)||(fallback&&fallback.zone)||40;
+  const south=(ph.hemisphere||(fallback&&fallback.hemisphere)||'N')==='S';
+  const geo=utmInverse(e, n, zone, south);
+  let lat=Number(ph.latitude), lon=Number(ph.longitude);
+  if(!Number.isFinite(lat)) lat=geo.latitude;
+  if(!Number.isFinite(lon)) lon=geo.longitude;
+  const alt=Number(ph.elevation), acc=Number(ph.accuracyMeters), head=Number(ph.azimuth);
+  return {
+    x:e.toFixed(8), y:n.toFixed(8), lat:Number(lat).toFixed(8), lon:Number(lon).toFixed(8),
+    zone:String(zone)+fmBand(lat),
+    alt:Number.isFinite(alt)?alt.toFixed(8):'',
+    h:Number.isFinite(acc)?acc.toFixed(8):'-1.00000000',
+    v:'-1.00000000',
+    heading:Number.isFinite(head)?head.toFixed(8):''
+  };
+}
 function fmJoin(cells){ return cells.map(c=>surveyCsvQuote(c)).join(', '); }
 function fieldMoveTables(photos){
   const planes=[fmJoin(['localityId','localityName','dataId','x','y','latitude','longitude','zone','altitude','horiz_precision','vert_precision','planeType','dip','dipAzimuth','strike','declination','unitId','timedate','notes'])];
@@ -4427,7 +4460,8 @@ function fieldMoveTables(photos){
     if(!w||w.isVisible===false) return;
     const st=(survey.stations||[]).find(s=>s.id&&(s.id===w.stationId||s.id===w.localityId));
     const L=fmLoc(w, true);
-    images.push(fmJoin([st?fmHex(st.id):L.id, st?(st.name||''):L.name, fmHex(ph.id), L.x,L.y,L.lat,L.lon,L.zone,L.alt,L.h,L.v,'',L.dec, ph.fileName||((ph.id||'photo')+'.jpg'), fmWhen(ph.timestamp||ph.created), ph.note||ph.caption||'']));
+    const P=fmPhotoPlace(ph, w);
+    images.push(fmJoin([st?fmHex(st.id):L.id, st?(st.name||''):L.name, fmHex(ph.id), P.x,P.y,P.lat,P.lon,P.zone,P.alt,P.h,P.v,P.heading,'', ph.fileName||((ph.id||'photo')+'.jpg'), fmWhen(ph.timestamp||ph.created), ph.note||ph.caption||'']));
   });
   const csv=rows=>rows.join('\r\n');
   return {'plane.csv':csv(planes),'line.csv':csv(lines),'localities.csv':csv(locs),'image.csv':csv(images),'note.csv':csv(notes),'stratcolumn.csv':strat.join('\r\n')};
