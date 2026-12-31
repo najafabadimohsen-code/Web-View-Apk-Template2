@@ -931,10 +931,10 @@ body:not(.map-full) .lang-seg button.on{background:#2563eb;color:#fff;border-col
       <div class="sheet">
         <h3>برازش شبکه محلی</h3>
         <div class="cap">هر بار یک نقطه: مختصات محلی و همان نقطه در UTM. حداقل دو نقطه، بهتر سه یا بیشتر. زون را خودتان یکی بگیرید.</div>
-        <div class="field"><label>محلی X</label><input type="number" step="any" id="fit-lx" style="direction:ltr"></div>
-        <div class="field"><label>محلی Y</label><input type="number" step="any" id="fit-ly" style="direction:ltr"></div>
-        <div class="field"><label>UTM Easting</label><input type="number" step="any" id="fit-e" style="direction:ltr"></div>
-        <div class="field"><label>UTM Northing</label><input type="number" step="any" id="fit-n" style="direction:ltr"></div>
+        <div class="field"><label>محلی X</label><input type="text" inputmode="decimal" autocomplete="off" id="fit-lx" style="direction:ltr"></div>
+        <div class="field"><label>محلی Y</label><input type="text" inputmode="decimal" autocomplete="off" id="fit-ly" style="direction:ltr"></div>
+        <div class="field"><label>UTM Easting</label><input type="text" inputmode="decimal" autocomplete="off" id="fit-e" style="direction:ltr"></div>
+        <div class="field"><label>UTM Northing</label><input type="text" inputmode="decimal" autocomplete="off" id="fit-n" style="direction:ltr"></div>
         <button type="button" class="fit-link" id="fit-add" onclick="fitAdd()">افزودن این نقطه</button>
         <button type="button" class="fit-link" id="fit-cancel" style="display:none;color:#aeaeb2;font-weight:400" onclick="fitCancel()">انصراف از ویرایش</button>
         <div id="fit-list"></div>
