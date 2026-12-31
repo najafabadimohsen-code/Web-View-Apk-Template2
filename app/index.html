@@ -1075,6 +1075,7 @@ function setAppLang(code){
   applyAppLang();
 }
 Object.assign(I18N_EN,{
+"شیب":"Dip",
 "بدون ایستگاه":"No station","ایستگاه‌ها":"Stations",
 "منبع ارتفاع":"Elevation source","خودکار":"Auto","فقط GPS":"GPS only","فقط فشارسنج":"Barometer only",
 "نقطه مبنای فشارسنج":"Barometer benchmark","زون":"Zone","X (شرقی)":"X (easting)","Y (شمالی)":"Y (northing)","Z (متر)":"Z (m)","پر کردن از GPS":"Fill from GPS","ذخیره":"Save","X و Y و Z و زون از موقعیت فعلی":"X, Y, Z and zone from current position","حذف نقطه مبنا":"Remove benchmark","بستن":"Close","اگر این نقطه را وارد و روی همان‌جا قفل کنید، ارتفاع از Z آن و فشارسنج می‌آید. اگر خالی باشد، موقعیت زنده استفاده می‌شود.":"Enter this point and lock while standing there; elevation then comes from its Z and the barometer. If empty, the live position is used.","این نشست روی نقطه مبنا قفل است":"This session is locked to the benchmark","مختصات ذخیره شده؛ هنوز این نشست قفل نشده":"Coordinates saved; this session is not locked yet","نقطه مبنا وارد نشده":"No benchmark entered",
@@ -3075,11 +3076,19 @@ function applyDipDisplay(p){
   if(!p) return p;
   migrateReadings(p);
   const kind=p.pointKind||'';
-  const same=p.readings.filter(r=>(r.pointKind||'')===kind);
+  let same=p.readings.filter(r=>(r.pointKind||'')===kind);
+  if(!same.length) same=p.readings.slice();
   const m=meanReadings(same);
   if(m){ p.dipDirection=m.dipDirection; p.dipAmount=m.dipAmount; }
-  else { p.dipDirection=null; p.dipAmount=null; }
   return p;
+}
+function surveyDipLine(wp){
+  if(!wp) return '';
+  applyDipDisplay(wp);
+  let d=wp.dipAmount, a=wp.dipDirection;
+  if((d==null||d==='') && wp.readings && wp.readings.length){ const r=wp.readings[wp.readings.length-1]; d=r.dipAmount; a=r.dipDirection; }
+  if(d==null||d===''||a==null||a==='') return '';
+  return t('شیب')+' '+Number(d).toFixed(0)+'°  ·  '+t('آزیموت')+' '+Number(a).toFixed(0)+'°';
 }
 function clinoSetUnit(id, persist){
   const hid=document.getElementById('clino-unit'), lab=document.getElementById('clino-unit-label');
@@ -4002,6 +4011,7 @@ function surveyPaintList(){
     if(!readingPoints.length) html+='<div style="font-size:13px;color:#8e8e93;padding:4px 14px 10px">'+t('هنوز خوانشی ثبت نشده است.')+'</div>';
     readingPoints.forEach(wp=>{
       const vis=wp.isVisible!==false, open=surveyOpenRow===wp.id, sw=surveySwipeId===wp.id;
+      const dipLine=surveyDipLine(wp);
       const nPhoto=(window.__wpPhotoN&&window.__wpPhotoN[wp.id])||0;
       const actb='width:40px;height:40px;border:none;border-radius:12px;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex:none;touch-action:manipulation';
       html+='<div class="sv-swipe" data-sid="'+esc(wp.id)+'" data-sw="168" style="position:relative;overflow:hidden;border-top:1px solid rgba(255,255,255,.08);touch-action:pan-y">';
@@ -4012,7 +4022,8 @@ function surveyPaintList(){
       html+='<div class="sv-front" style="position:relative;z-index:1;background:#2c2c2e;margin-left:'+(sw?168:0)+'px;font-size:14px;color:#f5f5f7">';
       html+='<div style="display:flex;align-items:center;gap:6px;padding:8px 8px 4px"><button type="button" data-sv="row" data-id="'+esc(wp.id)+'" style="max-width:calc(100% - 40px);border:none;background:none;color:#f5f5f7;text-align:right;font-weight:700;cursor:pointer;padding:4px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(function(){const u=rockUnitById(wp.rockUnitId);return u?'<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+u.color+';margin-left:6px;vertical-align:middle"></span>':'';})()+esc(wp.name)+(nPhoto?' · '+nPhoto:'')+'</button>';
       html+='<button type="button" data-sv="eye" data-id="'+esc(wp.id)+'" title="'+(vis?t('مخفی کردن'):t('نمایش'))+'" style="'+ib+';background:transparent">'+(vis?eyeOn:eyeOff)+'</button><span style="flex:1"></span></div>';
-      if(open){ let extra=''; if(wp.dipAmount!=null && wp.dipAmount!=='') extra+=' &nbsp; '+(wp.pointKind?esc(wp.pointKind)+' ':'')+Number(wp.dipAmount).toFixed(0)+'°'; if(wp.dipDirection!=null && wp.dipDirection!=='') extra+=' / '+Number(wp.dipDirection).toFixed(0)+'°'; html+='<div style="direction:ltr;text-align:left;color:#a1a1aa;padding:2px 8px 6px">E '+Number(wp.easting).toFixed(1)+' &nbsp; N '+Number(wp.northing).toFixed(1)+' &nbsp; '+esc(wp.zone)+esc(wp.hemisphere)+extra+'</div>'; html+='<div style="color:#8e8e93;font-size:12px;padding:0 8px 6px">'+surveyFmtWhen(Number(wp.timestamp))+'</div>'; }
+      if(dipLine) html+='<div style="color:#f5f5f7;font-size:13px;font-weight:650;padding:0 14px 6px">'+dipLine+'</div>';
+      if(open){ html+='<div style="direction:ltr;text-align:left;color:#a1a1aa;padding:2px 8px 6px">E '+Number(wp.easting).toFixed(1)+' &nbsp; N '+Number(wp.northing).toFixed(1)+' &nbsp; '+esc(wp.zone)+esc(wp.hemisphere)+'</div>'; html+='<div style="color:#8e8e93;font-size:12px;padding:0 8px 6px">'+surveyFmtWhen(Number(wp.timestamp))+'</div>'; }
       html+='</div></div>';
     });
   }
@@ -4268,7 +4279,8 @@ async function surveyExportKml(){
     const note=p.note||'';
     const dec=typeof cadMagneticDeclinationDeg==='function'?cadMagneticDeclinationDeg():null;
     const decLine=(dec!=null&&Number.isFinite(dec))?'Declination: '+Number(dec).toFixed(2)+'\u00b0':'';
-    const snip=d+'\u00b0 / '+String(strike).padStart(3,'0')+'\u00b0';
+    const azShown=String(Math.round(((dir%360)+360)%360)).padStart(3,'0');
+    const snip='Dip '+d+'\u00b0 / azimuth '+azShown+'\u00b0';
     const desc=[snip, unit, kind, '', note, decLine].filter((line,i,arr)=>!(line===''&&arr[i-1]==='')).join('\n');
     return {desc, snip, head:((dir%360)+360)%360};
   };
@@ -4342,7 +4354,7 @@ async function surveyExportKml(){
       const azText=Number.isFinite(dir)?Number(dir).toFixed(1):'';
       const rows=[['Point',wp.name],['Station',stName(wp.stationId||wp.localityId)],['Type',kind],['Geometry',line?'Line':'Plane'],['Dip',dipText],['Dip azimuth',azText],['Strike',line?'':strike],['Rock unit',unit?unit.name:''],['Reading note',(r&&r.note)||''],['Point note',wp.note||''],['Easting',wp.easting],['Northing',wp.northing],['Elevation',surveyWpLive(wp)?wp.elevation:''],['Zone',(wp.zone||'')+(wp.hemisphere||'N')],['Horiz. accuracy',wp.accuracyMeters!=null?wp.accuracyMeters:''],['Time',surveyIso(src.timestamp)]];
       const heading=line?(Number.isFinite(dir)?dir:(strike!==''?strike:'')):(strike!==''?strike:'');
-      const label=(wp.name||'Reading')+' '+(dipText||'-')+'/'+(azText||'-');
+      const label=(wp.name||'Reading')+' dip '+(dipText||'-')+'\u00b0 az '+(azText||'-')+'\u00b0';
       const snip=fm.snip?'<Snippet maxLines="2">'+xml(fm.snip)+'</Snippet>':'';
       body+='      <Placemark><name>'+xml(label)+'</name>'+snip+'<description>'+balloon(rows)+'</description><TimeStamp><when>'+xml(surveyIso(src.timestamp))+'</when></TimeStamp>'+iconStyle(line?ICON.line:ICON.plane, heading, kmlColor(unit&&unit.color))+pointData(src)+'<Point><coordinates>'+coord(wp.easting,wp.northing,wp.elevation,wp.zone,wp.hemisphere,surveyWpLive(wp))+'</coordinates></Point></Placemark>\n';
     });
