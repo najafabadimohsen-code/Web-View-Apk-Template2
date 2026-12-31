@@ -1076,6 +1076,7 @@ function setAppLang(code){
 }
 Object.assign(I18N_EN,{
 "شیب":"Dip",
+"کمی صبر کنید…":"Please wait…",
 "بدون ایستگاه":"No station","ایستگاه‌ها":"Stations",
 "منبع ارتفاع":"Elevation source","خودکار":"Auto","فقط GPS":"GPS only","فقط فشارسنج":"Barometer only",
 "نقطه مبنای فشارسنج":"Barometer benchmark","زون":"Zone","X (شرقی)":"X (easting)","Y (شمالی)":"Y (northing)","Z (متر)":"Z (m)","پر کردن از GPS":"Fill from GPS","ذخیره":"Save","X و Y و Z و زون از موقعیت فعلی":"X, Y, Z and zone from current position","حذف نقطه مبنا":"Remove benchmark","بستن":"Close","اگر این نقطه را وارد و روی همان‌جا قفل کنید، ارتفاع از Z آن و فشارسنج می‌آید. اگر خالی باشد، موقعیت زنده استفاده می‌شود.":"Enter this point and lock while standing there; elevation then comes from its Z and the barometer. If empty, the live position is used.","این نشست روی نقطه مبنا قفل است":"This session is locked to the benchmark","مختصات ذخیره شده؛ هنوز این نشست قفل نشده":"Coordinates saved; this session is not locked yet","نقطه مبنا وارد نشده":"No benchmark entered",
@@ -4381,9 +4382,23 @@ async function surveyExportKml(){
   a.href=URL.createObjectURL(blob); a.download='kavosh-survey.kmz'; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),1500);
 }
+function surveyWait(on){
+  let el=document.getElementById('survey-wait');
+  if(!on){ if(el) el.remove(); return; }
+  if(el) return;
+  el=document.createElement('div');
+  el.id='survey-wait';
+  el.setAttribute('role','status');
+  el.style.cssText='position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,.45)';
+  const box=document.createElement('div');
+  box.textContent=t('کمی صبر کنید…');
+  box.style.cssText='background:#f8fafc;color:#0f172a;font:700 18px Tahoma,sans-serif;padding:16px 22px;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.25)';
+  el.appendChild(box);
+  document.body.appendChild(el);
+}
 function surveyExportBackup(){
   const dump=window.notesDumpPhotos?window.notesDumpPhotos():Promise.resolve([]);
-  dump.then(photos=>{
+  return dump.then(photos=>{
     const pack={kavoshBackup:1, survey:{waypoints:survey.waypoints||[], tracks:survey.tracks||[], rockUnits:survey.rockUnits||[]}, photos:photos||[]};
     surveyDownload('kavosh-backup.json', JSON.stringify(pack), 'application/json');
   }).catch(()=>{ const msg=document.getElementById('kml-msg'); if(msg) msg.textContent='بکاپ عکس‌ها ساخته نشد.'; });
@@ -4853,10 +4868,12 @@ document.addEventListener('click',ev=>{
   if(act==='tback'){ surveyPaintList(); return; }
   if(act==='cancel-edit'||act==='kml-cancel'){ pendingKmlFeatures=[]; surveyPaintList(); return; }
   if(act==='kml-in'||act==='csv-in'||act==='dxf-in'){ const f=document.getElementById('cad-kml-file'); if(f){ surveyImportKind=act.slice(0,3); f.accept=act==='csv-in'?'.csv,text/csv':act==='dxf-in'?'.dxf,application/dxf':'.kml,.kmz,.xml,text/xml'; f.value=''; f.click(); } return; }
-  if(act==='kml-out'){ surveyExportKml(); return; }
-  if(act==='csv-out'){ surveyExportCsv(); return; }
-  if(act==='dxf-out'){ surveyExportDxf(); return; }
-  if(act==='bak-out'){ surveyExportBackup(); return; }
+  if(act==='kml-out'||act==='csv-out'||act==='dxf-out'||act==='bak-out'){
+    surveyWait(true);
+    const run=act==='kml-out'?surveyExportKml:act==='csv-out'?surveyExportCsv:act==='dxf-out'?surveyExportDxf:surveyExportBackup;
+    setTimeout(()=>{ Promise.resolve(run()).finally(()=>surveyWait(false)); }, 50);
+    return;
+  }
   if(act==='bak-in'){ const f=document.getElementById('cad-kml-file'); if(f){ surveyImportKind='bak'; f.accept='.json,application/json'; f.value=''; f.click(); } return; }
   if(act==='kml-override'){ surveyApplyKml(pendingKmlFeatures,true); return; }
   if(act==='kml-append'){ surveyApplyKml(pendingKmlFeatures,false); return; }
@@ -4989,6 +5006,7 @@ function initRasterControls(){
   if(file){
     file.addEventListener('change',e=>{
       const f=e.target.files&&e.target.files[0];if(!f)return;
+      surveyWait(true);
       const reader=new FileReader();
       reader.onload=evt=>{
         try{
@@ -5026,8 +5044,9 @@ function initRasterControls(){
           if(val)val.textContent=Math.round(rasterOpacity*100)+'%';
           fitViewToCombinedData();
         }catch(err){alert('خطا در بارگذاری فایل TIFF: '+err.message);}
+        finally{ surveyWait(false); }
       };
-      reader.onerror=()=>alert(t('خطا در خواندن فایل TIFF.'));
+      reader.onerror=()=>{ surveyWait(false); alert(t('خطا در خواندن فایل TIFF.')); };
       reader.readAsArrayBuffer(f);
       e.target.value='';
     });
@@ -5191,6 +5210,7 @@ function initCadCanvas(){
     btnIcon.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h8l6 6v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V9h5.5L13 3.5z"/></svg>';
     if(closeBtn) closeBtn.style.display='flex';
     if(!cadZoneLocked) lockCadZone(pageNow.zone,pageNow.southern);
+    surveyWait(true);
     const reader=new FileReader();
     reader.onload=evt=>{
       try{
@@ -5201,9 +5221,9 @@ function initCadCanvas(){
         }
       }catch(err){
         alert('خطا در خواندن فایل DXF: '+err.message);
-      }
+      }finally{ surveyWait(false); }
     };
-    reader.onerror=()=>alert(t('خطا در خواندن فایل.'));
+    reader.onerror=()=>{ surveyWait(false); alert(t('خطا در خواندن فایل.')); };
     reader.readAsText(file,'utf-8');
     e.target.value='';
   });
