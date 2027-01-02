@@ -13,6 +13,7 @@ import android.content.ClipboardManager;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.DialogInterface;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
@@ -171,6 +172,36 @@ public class MainActivity extends Activity {
     private String pendingNotifyBody;
     private String pendingDownloadUrl;
 
+    /** Telegram links stay inside the WebView and never reach the app. Hand them out. */
+    private boolean openOutside(String url) {
+        if (url == null) return false;
+        Uri uri;
+        try { uri = Uri.parse(url); } catch (Exception e) { return false; }
+        String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase();
+        String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase();
+        boolean telegram = "tg".equals(scheme) || "telegram".equals(scheme)
+                || "t.me".equals(host) || "telegram.me".equals(host) || host.endsWith(".t.me");
+        if (!telegram) return false;
+        String user = null;
+        if ("t.me".equals(host) || "telegram.me".equals(host) || host.endsWith(".t.me")) {
+            String path = uri.getPath();
+            if (path != null && path.length() > 1) user = path.substring(1).split("/")[0];
+        }
+        if (user == null || user.isEmpty()) user = uri.getQueryParameter("domain");
+        if (user != null && !user.isEmpty()) {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("tg://resolve?domain=" + user)));
+                return true;
+            } catch (ActivityNotFoundException ignored) {}
+        }
+        try {
+            Intent browser = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            browser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(browser);
+        } catch (ActivityNotFoundException ignored) {}
+        return true;
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -194,9 +225,13 @@ public class MainActivity extends Activity {
         webView.setWebChromeClient(new ChromeClient());
         webView.setWebViewClient(new WebViewClient() {
             @Override
-            public boolean shouldOverrideUrlLoading(WebView view, String url) { return false; }
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return openOutside(url);
+            }
             @Override
-            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) { return false; }
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return openOutside(request.getUrl().toString());
+            }
 
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
