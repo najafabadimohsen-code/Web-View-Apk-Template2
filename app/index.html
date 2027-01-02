@@ -4813,7 +4813,7 @@ function surveyParseKml(text){
       if(east==null||north==null){
         const lon=Number(raw[0]), lat=Number(raw[1]);
         if(!Number.isFinite(lon)||!Number.isFinite(lat)) return;
-        const utm=utmToUtm(lon,lat,Number(zone)||40,hemi==='S');
+        const utm=utmConvert(lat,lon,Number(zone)||40);
         east=utm.easting; north=utm.northing;
         if(elev==null && raw[2]!=null && String(raw[2]).trim()!==''){ const z3=Number(raw[2]); if(Number.isFinite(z3)) elev=z3; }
       }
@@ -4842,7 +4842,7 @@ function surveyParseKml(text){
         const p=c.split(',');
         const lon=Number(p[0]), lat=Number(p[1]);
         if(!Number.isFinite(lon)||!Number.isFinite(lat)) return null;
-        const utm=utmToUtm(lon,lat,Number(zone)||40,hemi==='S');
+        const utm=utmConvert(lat,lon,Number(zone)||40);
         return {easting:utm.easting, northing:utm.northing, elevation:Number(p[2])||0, timestamp:times[i]||new Date().toISOString()};
       }).filter(Boolean);
       if(pts.length) features.push({kind:'track', name, zone:Math.min(60,Math.max(1,Math.round(Number(zone)||40))), hemisphere:hemi, isVisible:vis, points:pts});
